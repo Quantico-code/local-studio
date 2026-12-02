@@ -28,7 +28,7 @@ struct MetricRow: View {
                 .multilineTextAlignment(.trailing)
                 .lineLimit(2)
                 .layoutPriority(1)
-            if let source {
+            if let source, value != "—" {
                 SourceGlyph(source: source)
             }
         }

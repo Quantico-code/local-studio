@@ -17,7 +17,6 @@ final class DebugModel {
     var migrations: [String] = []
     var databaseError: String?
     var copied = false
-    var memory = AppMemorySampler()
     @ObservationIgnored private var listening = false
 
     /// Refresh also retries a failed startup, so a transient storage error is recoverable
@@ -50,7 +49,7 @@ final class DebugModel {
         listening = true
         defer { listening = false }
 
-        let stream = await bus.stream()
+        let stream = await bus.stream(replaying: 50)
         for await event in stream {
             append(event)
         }
@@ -89,7 +88,7 @@ final class DebugModel {
         Metal limit: \(HardwareFormatting.bytes(snapshot?.metalRecommendedWorkingSetBytes))
         Operating system: \(snapshot?.macOSVersion ?? "unknown")
         Apple silicon: \(snapshot.map { $0.isAppleSilicon ? "yes" : "no" } ?? "unknown")
-        App memory: \(HardwareFormatting.measuredBytes(memory.footprintBytes))
+        App memory: \(HardwareFormatting.measuredBytes(environment.appMemory.footprintBytes))
 
         Directories:
         \(rows.joined(separator: "\n"))

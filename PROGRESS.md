@@ -4,12 +4,13 @@ Status legend: `[x]` implemented and checked as far as this host allows · `[~]`
 (build or runtime) · `[ ]` not started · `[!]` blocked (reason given).
 
 **Build environment note (2026-12-02).** The machine this turn ran on is an Intel MacBook Air
-(MacBookAir7,2, 8 GB, macOS 12.7.6) with Command Line Tools only: no full Xcode, no macOS 14 SDK.
+(MacBookAir7,2, 8 GB, macOS 12.7.6) with Command Line Tools only: no full Xcode and only the
+older CLT SDK, so the Swift 6.1 toolchain and macOS 14 deployment target cannot be built here.
 `xcodebuild build` / `xcodebuild test` **cannot run here**, so M0 cannot be compiled, launched or
 memory-profiled on this host. The project itself generates: XcodeGen 2.42.0 (downloaded to a temp
 folder, not installed system-wide) ran successfully against `project.yml` and produced the app,
 helper, test and local-package wiring plus a valid Info.plist. Run `scripts/verify.sh` on a Mac
-with Xcode 16.3+ (Swift 6.1, macOS 14+ SDK) to complete M0. `./scripts/verify.sh` exits 2 when it cannot
+with Xcode 16.3+ (Swift 6.1; macOS 14 deployment target) to complete M0. `./scripts/verify.sh` exits 2 when it cannot
 build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 
 ### Checks actually run on this host (2026-12-02)
@@ -24,8 +25,9 @@ build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 - [x] `catalog.json` valid JSON (schemaVersion 1, zero unverified entries); `project.yml` valid YAML.
 - [x] All Swift files under 400 lines.
 - [!] `xcodebuild build` / `xcodebuild test` — blocked: no Xcode on this host.
-- [!] `swift test --package-path LocalStudioCore` — blocked: CLT-only SwiftPM cannot load
-      `PackageDescription` on this host; the GRDB layer is therefore not type-checked yet.
+- [!] `swift test --package-path LocalStudioCore` — blocked: the installed Swift 5.7.1
+      toolchain cannot build this Swift 6 package (`PackageDescription`/`XCTest` unavailable
+      here); the GRDB layer is therefore not type-checked yet.
 - [!] Launch, idle-memory measurement, Debug-page M2 Max check — require the target Mac.
 
 Target development machine for acceptance: MacBook Pro, Apple M2 Max, 64 GB.
@@ -165,8 +167,8 @@ them. None are used to decide behaviour yet.
 ## Known gaps in M0 (deliberate)
 
 - No app icon/asset catalog yet (M12 polish).
-- Liquid Glass is not used yet: `.ultraThinMaterial` stands in until the deployment toolchain's
-  SDK is confirmed (see DECISIONS D-002). M12 adds the macOS 26 path.
+- Liquid Glass and materials are not used yet: M0 uses opaque theme surfaces (see DECISIONS
+  D-002). M12 adds the macOS 26 glass path.
 - FTS5 search, KV-cache columns' behaviour, engine strip data and notification badges are
   schema/UI placeholders only; no feature pretends to work.
 - `LocalStudioHelper` is a stub target; XPC lands in M5.

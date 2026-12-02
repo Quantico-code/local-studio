@@ -11,8 +11,8 @@ unless you turn on a feature that needs the internet.
 
 - macOS 14 Sonoma or later. Apple Silicon for the full feature set; Intel Macs are supported for
   llama.cpp/Ollama chat only (everything else is greyed out with the reason).
-- Xcode 16.3 or later (Swift 6.1, macOS 14 SDK) — the minimum for GRDB 7.12.0. The app targets
-  macOS 26 Tahoe visually once built with a matching SDK.
+- Xcode 16.3 or later (Swift 6.1; macOS 14 deployment target) — the minimum for GRDB 7.12.0.
+  The app targets macOS 26 Tahoe visually once built with a matching SDK.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`, or download a
   release binary. Homebrew is never required to *use* the app, only to regenerate the project if
   you choose that route.

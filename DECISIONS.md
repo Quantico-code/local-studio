@@ -62,7 +62,9 @@ together with package tests. Duplicating core tests into the app target was reje
 
 Each subscriber gets a bounded `AsyncStream` (newest 1,024 events). A slow or paused view drops
 old progress events instead of pinning memory; consumers that need authoritative state read it
-from services at subscribe time. Event payloads are small Sendable structs.
+from services at subscribe time. The bus also keeps the last 200 events so a late diagnostics
+subscriber can opt into a replay (the Debug page does); this is a bounded convenience, not an
+authoritative store. Event payloads are small Sendable structs.
 
 ## D-009 · App memory metric — 2026-12-02
 

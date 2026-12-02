@@ -7,7 +7,6 @@ import SwiftUI
 struct InspectorPanel: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.studioTheme) private var theme
-    @State private var memory = AppMemorySampler()
 
     var body: some View {
         ScrollView {
@@ -21,7 +20,7 @@ struct InspectorPanel: View {
         }
         .scrollIndicators(.hidden)
         .background(theme.panelBackground)
-        .task { await memory.run() }
+        .task { await environment.appMemory.run() }
     }
 
     private var header: some View {
@@ -62,7 +61,7 @@ struct InspectorPanel: View {
         InspectorCard("App") {
             MetricRow(
                 label: "App memory",
-                value: HardwareFormatting.measuredBytes(memory.footprintBytes),
+                value: HardwareFormatting.measuredBytes(environment.appMemory.footprintBytes),
                 source: .measured
             )
             MetricRow(label: "Startup", value: environment.startup.summary)

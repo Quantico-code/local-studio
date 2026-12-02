@@ -3,6 +3,7 @@ import LocalStudioCore
 import SwiftUI
 
 @main
+@MainActor
 struct LocalStudioApp: App {
     @NSApplicationDelegateAdaptor(TerminationDelegate.self) private var terminationDelegate
     @State private var environment = AppEnvironment.live()

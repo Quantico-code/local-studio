@@ -26,6 +26,7 @@ public final class AppEnvironment {
     public let settings: SettingsStore
     public let events: EventBus
     public let hardware: HardwareProfiler
+    public let appMemory = AppMemorySampler()
 
     public private(set) var snapshot: HardwareSnapshot?
     public private(set) var database: AppDatabase?

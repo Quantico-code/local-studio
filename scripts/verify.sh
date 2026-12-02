@@ -50,7 +50,7 @@ if command -v xcodegen >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1; t
   xcodebuild -scheme LocalStudio -destination 'platform=macOS' -derivedDataPath build build
   xcodebuild test -scheme LocalStudio -destination 'platform=macOS' -derivedDataPath build
   if swift --version 2>/dev/null | grep -q 'Swift version 6'; then
-    swift test --package-path LocalStudioCore
+    swift test --package-path LocalStudioCore -Xswiftc -warnings-as-errors
   else
     echo "swift test: skipped (package requires Swift 6 toolchain)"
   fi

@@ -128,8 +128,10 @@ service ──publish(AppEvent)──► EventBus actor ──AsyncStream──�
 - `hardwareScanned` (M0; also useful to the onboarding/debug UI)
 
 Every subscriber sees the same ordered stream per publisher; the bus uses a bounded buffer
-(newest 1,024) so a stalled UI can never grow memory without limit. Progress bars, the Inspector,
-Pip and the menu bar all derive from this one source, so they cannot disagree.
+(newest 1,024) so a stalled UI can never grow memory without limit. It also keeps the last 200
+events for an optional replay to a late diagnostics subscriber; this is a bounded debug
+convenience, not authoritative state. Progress bars, the Inspector, Pip and the menu bar all
+derive from this one source, so they cannot disagree.
 
 Numbers in the UI carry a source glyph: **engine-reported**, **app-measured**, **estimated**.
 M0 ships the `MetricSource` enum and uses it on hardware/app-memory values.

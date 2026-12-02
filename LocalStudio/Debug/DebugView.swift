@@ -34,7 +34,7 @@ struct DebugView: View {
             await model.listen(to: environment.events)
         }
         .task {
-            await model.memory.run()
+            await environment.appMemory.run()
         }
     }
 
@@ -85,7 +85,7 @@ struct DebugView: View {
             )
             MetricRow(
                 label: "App memory",
-                value: HardwareFormatting.measuredBytes(model.memory.footprintBytes),
+                value: HardwareFormatting.measuredBytes(environment.appMemory.footprintBytes),
                 source: .measured
             )
             MetricRow(label: "Settings", value: environment.settings.lastError ?? "saved")

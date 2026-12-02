@@ -26,6 +26,22 @@ final class EventBusTests: XCTestCase {
         XCTAssertEqual(secondOne, first)
     }
 
+    func testReplaysRecentEventsToANewSubscriber() async {
+        let bus = EventBus()
+        let event = AppEvent.engineState(EngineStateEvent(engineID: "llama.cpp", state: .starting))
+        await bus.publish(event)
+
+        let stream = await bus.stream(replaying: 1)
+        var iterator = stream.makeAsyncIterator()
+        let replayed = await iterator.next()
+
+        guard let replayed else {
+            XCTFail("expected a replayed event")
+            return
+        }
+        XCTAssertEqual(replayed, event)
+    }
+
     func testSlowSubscriberKeepsTheNewestEvents() async {
         let bus = EventBus()
         let stream = await bus.stream(bufferingPolicy: .bufferingNewest(2))
