@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02",
+  "notes": "Entries are added only after their repo IDs, file sizes, licences and capabilities are verified through the Hugging Face API, GGUF headers or Ollama /api/show. See PROGRESS.md.",
+  "models": []
+}

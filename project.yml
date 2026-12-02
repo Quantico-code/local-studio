@@ -1,0 +1,114 @@
+name: LocalStudio
+
+options:
+  minimumXcodeGenVersion: "2.42.0"
+  bundleIdPrefix: com.localstudio
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+  xcodeVersion: "16.3"
+
+packages:
+  LocalStudioCore:
+    path: LocalStudioCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+
+targets:
+  LocalStudio:
+    type: application
+    platform: macOS
+    sources:
+      - path: LocalStudio
+        excludes:
+          - Resources
+      - path: LocalStudio/Resources
+        buildPhase: resources
+    info:
+      path: LocalStudio/Info.plist
+      properties:
+        CFBundleDisplayName: Local Studio
+        CFBundleName: LocalStudio
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "14.0"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHighResolutionCapable: true
+        NSAppleEventsUsageDescription: Local Studio uses Apple Events only when a mode you started needs to control another app.
+        NSMicrophoneUsageDescription: Local Studio uses the microphone only while you record dictation; audio is transcribed on this Mac.
+        NSCameraUsageDescription: Local Studio uses the camera only if you attach a photo or ask a mission to use it.
+        NSDesktopFolderUsageDescription: Local Studio reads files you attach and, in Build or Mission mode, folders you grant.
+        NSDocumentsFolderUsageDescription: Local Studio reads files you attach and, in Build or Mission mode, folders you grant.
+        NSDownloadsFolderUsageDescription: Local Studio reads files you attach and, in Build or Mission mode, folders you grant.
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.localstudio.app
+        PRODUCT_NAME: LocalStudio
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - package: LocalStudioCore
+
+  LocalStudioHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: LocalStudioHelper
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.localstudio.helper
+        PRODUCT_NAME: LocalStudioHelper
+        SKIP_INSTALL: YES
+
+  LocalStudioTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: LocalStudioTests
+    dependencies:
+      - target: LocalStudio
+      - package: LocalStudioCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.localstudio.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LocalStudio.app/Contents/MacOS/LocalStudio"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  LocalStudio:
+    build:
+      targets:
+        LocalStudio: all
+        LocalStudioHelper: all
+        LocalStudioTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: LocalStudioTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

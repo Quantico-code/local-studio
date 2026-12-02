@@ -1,0 +1,25 @@
+# Xcode / XcodeGen
+LocalStudio.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+LocalStudio/Info.plist
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+._*
+
+# Local secrets and scratch
+.env
+.env.*
+*.local
+*.log
+
+# Freebuff project metadata
+.freebuff/
