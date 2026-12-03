@@ -27,22 +27,50 @@ public final class AppEnvironment {
     public let events: EventBus
     public let hardware: HardwareProfiler
     public let appMemory = AppMemorySampler()
+    public let catalog: ModelCatalog
+    public let library: ModelLibrary
+    public let engines: EngineManager
+    public let generation: GenerationService
+    public let chat: ChatController
+    public let agents: AgentStudio
 
     public private(set) var snapshot: HardwareSnapshot?
     public private(set) var database: AppDatabase?
     public private(set) var startup: Startup = .idle
     public private(set) var pathWarning: String?
+    public private(set) var catalogError: String?
 
     public init(
         paths: AppPaths,
         settings: SettingsStore,
         events: EventBus = EventBus(),
-        hardware: HardwareProfiler = HardwareProfiler()
+        hardware: HardwareProfiler = HardwareProfiler(),
+        catalog: ModelCatalog = .empty
     ) {
         self.paths = paths
         self.settings = settings
         self.events = events
         self.hardware = hardware
+        self.catalog = catalog
+
+        let generation = GenerationService(events: events)
+        let library = ModelLibrary(
+            modelsDirectory: paths.modelsDirectory,
+            indexURL: paths.modelsIndexURL
+        )
+        let engines = EngineManager(
+            events: events,
+            runtimeDirectory: paths.runtimesDirectory,
+            logDirectory: paths.logsDirectory
+        )
+        self.generation = generation
+        self.library = library
+        self.engines = engines
+        self.chat = ChatController(engines: engines, generation: generation, library: library)
+        self.agents = AgentStudio(paths: paths, engines: engines, library: library)
+        self.chat.onChatOpened = { [settings] id in
+            settings.values.general.lastOpenedChatID = id
+        }
     }
 
     /// Builds the live environment. Under XCTest it deliberately uses a temporary
@@ -70,8 +98,19 @@ public final class AppEnvironment {
         }
 
         let settings = SettingsStore(fileURL: paths.settingsURL)
-        let environment = AppEnvironment(paths: paths, settings: settings)
+
+        let catalog: ModelCatalog
+        var catalogWarning: String?
+        do {
+            catalog = try ModelCatalog.loadBundled()
+        } catch {
+            catalog = .empty
+            catalogWarning = "The bundled model catalog could not be read: \(error.localizedDescription)"
+        }
+
+        let environment = AppEnvironment(paths: paths, settings: settings, catalog: catalog)
         environment.pathWarning = warning
+        environment.catalogError = catalogWarning
         return environment
     }
 
@@ -95,10 +134,25 @@ public final class AppEnvironment {
         do {
             try paths.prepare()
             settings.saveNow()
+            library.load()
+            chat.ensureSelection()
+            agents.load()
             let databaseURL = paths.databaseURL
-            database = try await Task.detached(priority: .utility) {
+            let openedDatabase = try await Task.detached(priority: .utility) {
                 try AppDatabase(location: .file(databaseURL))
             }.value
+            database = openedDatabase
+            await chat.attachHistory(openedDatabase)
+            if chat.messages.isEmpty {
+                let lastID = settings.values.general.lastOpenedChatID
+                if let lastID {
+                    await chat.openChat(id: lastID)
+                }
+                if chat.currentChatID == nil, let latest = chat.history.recentChats.first {
+                    await chat.openChat(id: latest.id)
+                }
+            }
+            await engines.detect()
             startup = .ready
         } catch {
             startup = .failed(error.localizedDescription)

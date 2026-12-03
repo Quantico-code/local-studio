@@ -5,7 +5,7 @@ final class WorkspacePageTests: XCTestCase {
     func testNavigationStartsAtChatAndHidesDebug() {
         XCTAssertEqual(WorkspacePage.navigation.first, .chat)
         XCTAssertFalse(WorkspacePage.navigation.contains(.debug))
-        XCTAssertEqual(WorkspacePage.navigation.count, 10)
+        XCTAssertEqual(WorkspacePage.navigation.count, 13)
     }
 
     func testEveryPageHasATitleAndSymbol() {
@@ -19,5 +19,7 @@ final class WorkspacePageTests: XCTestCase {
         for page in WorkspacePage.allCases where page != .chat && page != .debug {
             XCTAssertFalse(page.arrivalNote.isEmpty, "missing arrival note for \(page.rawValue)")
         }
+        XCTAssertTrue(WorkspacePage.models.arrivalNote.contains("catalog"))
+        XCTAssertTrue(WorkspacePage.engines.arrivalNote.contains("Detection"))
     }
 }

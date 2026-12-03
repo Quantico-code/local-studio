@@ -1,3 +1,4 @@
+import Foundation
 import LocalStudioCore
 import SwiftUI
 
@@ -5,6 +6,14 @@ struct SidebarView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.studioTheme) private var theme
     @Binding var selection: WorkspacePage
+
+    private var history: ChatHistoryStore { environment.chat.history }
+    private var searchBinding: Binding<String> {
+        Binding(
+            get: { history.searchText },
+            set: { value in history.setSearch(value) }
+        )
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,7 +23,7 @@ struct SidebarView: View {
                     navigationSection
                     emptySection("Projects", note: "Folders of chats with their own instructions and defaults.")
                     emptySection("Pinned", note: "Pinned chats stay at the top.")
-                    emptySection("Recent", note: "Your chats will appear here once you start one.")
+                    recentSection
                 }
                 .padding(.horizontal, 10)
                 .padding(.bottom, theme.spacing.md)
@@ -26,31 +35,37 @@ struct SidebarView: View {
     }
 
     private var newChatButton: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "square.and.pencil")
-                .font(.system(size: 12, weight: .semibold))
-            Text("New chat")
-                .font(theme.fonts.bodyMedium)
-            Spacer(minLength: 0)
-            Text("M1")
-                .font(theme.fonts.caption)
-                .foregroundStyle(theme.textTertiary)
+        Button {
+            Task {
+                await environment.chat.newChat()
+                history.setSearch("")
+                selection = .chat
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "square.and.pencil")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("New chat")
+                    .font(theme.fonts.bodyMedium)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(theme.textSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                theme.cardBackground,
+                in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
+                    .strokeBorder(theme.hairline, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
         }
-        .foregroundStyle(theme.textTertiary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            theme.cardBackground,
-            in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.hairline, lineWidth: 1)
-        )
+        .buttonStyle(.plain)
         .padding(10)
-        .help("New chats arrive with the first local engine in M1")
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("New chat, available in milestone 1")
+        .help("Start a new chat")
+        .accessibilityLabel("New chat")
     }
 
     private var navigationSection: some View {
@@ -88,6 +103,75 @@ struct SidebarView: View {
         }
     }
 
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            sectionLabel("Recent")
+            TextField("Search chats", text: searchBinding)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+                .padding(.horizontal, 10)
+            if history.isLoading {
+                ProgressView()
+                    .controlSize(.mini)
+                    .padding(.horizontal, 10)
+            }
+            if history.recentChats.isEmpty {
+                Text(history.searchText.isEmpty
+                     ? "Your chats will appear here once you start one."
+                     : "No matching chats.")
+                    .font(theme.fonts.caption)
+                    .foregroundStyle(theme.textTertiary)
+                    .padding(.horizontal, 10)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ForEach(history.recentChats) { chat in
+                    recentRow(chat)
+                }
+            }
+            if let error = history.error {
+                Text(error)
+                    .font(theme.fonts.caption)
+                    .foregroundStyle(theme.critical)
+                    .padding(.horizontal, 10)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func recentRow(_ chat: ChatRecord) -> some View {
+        Button {
+            Task {
+                await environment.chat.openChat(id: chat.id)
+                selection = .chat
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(chat.title)
+                    .font(theme.fonts.captionMedium)
+                    .foregroundStyle(theme.textPrimary)
+                    .lineLimit(1)
+                Text(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(theme.fonts.caption)
+                    .foregroundStyle(theme.textTertiary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(
+                environment.chat.currentChatID == chat.id ? theme.selectedBackground : Color.clear,
+                in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 4)
+        .contextMenu {
+            Button("Delete chat", role: .destructive) {
+                Task { await environment.chat.deleteChat(id: chat.id) }
+            }
+        }
+    }
+
     private var footer: some View {
         VStack(spacing: 8) {
             Divider()
@@ -118,7 +202,7 @@ struct SidebarView: View {
                 .help("Hardware and startup diagnostics")
             }
             HStack(spacing: 4) {
-                Text("Engine detection in M1")
+                Text(environment.engines.installState.isFound ? "llama.cpp detected" : "No engine detected")
                 Spacer(minLength: 4)
                 Text("v\(AppIdentity.version)")
             }

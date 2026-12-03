@@ -22,6 +22,7 @@ public struct AppPaths: Sendable, Equatable {
     public var databaseURL: URL { supportDirectory.appendingPathComponent("db.sqlite", isDirectory: false) }
     public var settingsURL: URL { supportDirectory.appendingPathComponent("settings.json", isDirectory: false) }
     public var modelsDirectory: URL { supportDirectory.appendingPathComponent("models", isDirectory: true) }
+    public var modelsIndexURL: URL { supportDirectory.appendingPathComponent("models.json", isDirectory: false) }
     public var runtimesDirectory: URL { supportDirectory.appendingPathComponent("runtimes", isDirectory: true) }
     public var mediaDirectory: URL { supportDirectory.appendingPathComponent("media", isDirectory: true) }
     public var imagesDirectory: URL { mediaDirectory.appendingPathComponent("images", isDirectory: true) }
@@ -31,6 +32,7 @@ public struct AppPaths: Sendable, Equatable {
     public var logsDirectory: URL { supportDirectory.appendingPathComponent("logs", isDirectory: true) }
     public var skillsDirectory: URL { supportDirectory.appendingPathComponent("skills", isDirectory: true) }
     public var connectorsDirectory: URL { supportDirectory.appendingPathComponent("connectors", isDirectory: true) }
+    public var agentsDirectory: URL { supportDirectory.appendingPathComponent("agents", isDirectory: true) }
 
     public var managedDirectories: [URL] {
         [
@@ -44,7 +46,8 @@ public struct AppPaths: Sendable, Equatable {
             kvCacheDirectory,
             logsDirectory,
             skillsDirectory,
-            connectorsDirectory
+            connectorsDirectory,
+            agentsDirectory
         ]
     }
 

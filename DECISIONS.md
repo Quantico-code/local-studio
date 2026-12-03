@@ -110,3 +110,91 @@ retries it). Settings defaults are written at bootstrap and flushed from an app-
 before quitting both behave. Under XCTest the live environment uses a per-process temporary
 support folder, so a hosted test run can never create or mutate
 `~/Library/Application Support/LocalStudio`.
+
+## D-014 · Agent orchestration is local, validated and honest — 2026-12-02
+
+The Agent Studio is its own subsystem (`AgentStudio`, `AgentPlanner`, `AgentScheduler`,
+`AgentWorker`, `AgentEnginePool`) rather than a wrapper around opencode. The orchestrator must
+return a JSON dependency graph, which is validated before jobs exist; workers must return JSON
+with a summary and artifacts, and the app writes the files. This keeps team configuration,
+concurrency, handoffs and the dashboard under our control and testable without a model.
+
+Agent engines use a separate pool: one llama-server per model, started with parallel slots when
+the model has at least 8K of context per slot, so a role-specific model does not evict the chat
+model. Jobs are still limited by both the team ceiling and each role's ceiling. The pool is not a
+promise of unlimited concurrency; llama-server does the actual batching and memory cost is real.
+
+Media, vision, 3D, browser and shell tools are marked unavailable instead of being simulated. A
+role that needs them produces a precise spec/prompt and names the missing runtime. The agent tests
+run as plain compiled assertions on a CLT-only host; the SwiftUI and `@Observable` layers still
+need the Xcode/macOS 14 build.
+
+## D-015 · Chat history is durable but conservative — 2026-12-02
+
+The first chat milestone writes real `chat` and `message` rows while streaming. The user message
+and an assistant placeholder are inserted before inference, then the placeholder is updated with
+the final or partial reply. A partial reply is captured before the live message array can be
+replaced, so stop/open/delete cannot silently lose it. Empty replies delete their placeholder
+rather than leaving a blank transcript row. Titles are deterministic (first prompt, collapsed
+whitespace, 60 characters) rather than a model call, so naming works offline and cannot block a
+chat.
+
+Recent search is a parameterised `LIKE` over titles and message content. Branching, FTS5, pin and
+archive controls, KV-cache resume and compaction are deliberately still later work; the schema is
+ready for them, but the UI does not pretend they exist.
+
+The selected chat is stored as its own `ChatRecord`, not derived from the filtered 40-row Recent
+list, so a search or a limit never changes which transcript is open. `beginChat` takes a commit
+check: a stale request cannot create or select a chat, and a chat created just as its request goes
+stale is deleted rather than orphaned. Per-message usage is passed from the request that produced
+it rather than read from shared controller state. `flush()` writes stopped partials and is awaited
+by the app termination handler; opening or creating another chat still persists the stopped reply
+through the cancelled stream task.
+
+The recent list is reloaded from the database after every local mutation instead of being patched
+at index zero, so a search filter and pinned ordering cannot be bypassed by sending in a
+non-matching chat. Opening a chat has its own load token checked before the store commits its
+`currentChat`, which makes rapid Recent clicks last-write-wins instead of first-fetch-wins. The
+selection-model update carries the target chat ID rather than reading `currentChat` after an
+await. A normal final reply also keeps the stream task alive through its database write, so
+termination's `flush()` waits for it as well as for a stopped partial. Storage opens before engine
+detection and the last opened chat ID is saved in settings, so the first send has history attached
+and a relaunch resumes that conversation even when a pinned chat sorts above it. The list has a
+monotonic revision: a reload that started before a mutation is discarded instead of resurrecting
+deleted rows or overwriting the current chat.
+
+## D-016 · Chat requests cross explicit seams — 2026-12-03
+
+The chat request lifecycle stopped being testable by accident. `ChatController` now depends on
+four narrow, main-actor protocols: `ChatEngineProviding`, `ChatStreaming`, `ChatModelProviding`
+and `ChatPersistence`. Production conformances are the existing `EngineManager`,
+`EngineStreamer` (a thin bridge to the `GenerationService` actor), `ModelLibrary` and
+`ChatHistoryStore`; nothing about the running app changed shape. Tests supply an in-memory
+`ChatPersistence` plus scripted engine/stream fakes, so stop, flush and rapid-switch behaviour
+is executable without GRDB, llama.cpp or SwiftUI.
+
+A stopped reply is captured with the request that produced it, not with the current selection:
+`ActiveRequest` holds the request's chat and model, so changing the model menu or opening
+another chat mid-stream cannot attribute the partial to the wrong conversation. Opening a chat
+writes any captured partial before reading the transcript back, and waits for a completed
+reply's final write (never for a live stream or engine start); creating one clears the live
+state first and then writes from the captured snapshot. A stopped request's partial is written
+from a fresh task, never from the cancelled request task (whose store write may be aborted),
+so stop-then-send is durable. The model menu and Add GGUF both persist through the controller,
+so the controller remains the only writer for the open chat. A stop during
+engine startup cancels the health wait and terminates the child instead of holding the UI for
+up to a minute, and the manager reports a stop rather than a failure. A completed request whose snapshot has
+disappeared (because a newer action already persisted it) writes nothing rather than deleting
+the message. Message append assigns `sortIndex` inside the same SQLite write as the insert, so
+two concurrent appends cannot pick the same index.
+
+Controller-level tests cover stop before the first token and during the first save, a final
+reply and a stopped partial surviving the termination flush, flushing before a stuck engine
+returns, reopening a chat while its final write is in flight, a stop-then-send that stays
+durable with a cancellation-aware store, an engine failure that removes the placeholder, and
+rapid switching that keeps the last click and stores the partial. They are XCTest sources; this host compiled and ran the same sources through a small
+temporary harness with an XCTest shim and fake services (the harness is not checked in), which
+checks the lifecycle but not SwiftUI, GRDB or a real engine. XCTest itself has not been compiled
+or run here. `docs/chat-ui-mock.html` is a static
+transcription of the chat surfaces and theme tokens for visual review only; it is not the app
+and proves nothing about how SwiftUI renders.

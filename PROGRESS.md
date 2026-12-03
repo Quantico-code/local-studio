@@ -15,7 +15,7 @@ build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 
 ### Checks actually run on this host (2026-12-02)
 
-- [x] `swiftc -parse` on all 62 Swift files (Swift 5.7 parser) — no syntax errors.
+- [x] `swiftc -parse` on all 110 Swift files (Swift 5.7 parser) — no syntax errors.
 - [x] `swiftc -typecheck` on the Foundation/IOKit-only core (13 files: identity, paths, modes,
       metric source, byte/hardware formatting, chip table, snapshot, sysctl/GPU probes, profiler,
       app memory, events) — clean, Swift 5.7.
@@ -24,6 +24,11 @@ build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 - [x] `plutil -lint LocalStudio/Info.plist` — OK (usage strings, minimum macOS 14.0).
 - [x] `catalog.json` valid JSON (schemaVersion 1, zero unverified entries); `project.yml` valid YAML.
 - [x] All Swift files under 400 lines.
+- [x] Agent core (roles, jobs, teams, scheduler, output parser, worker, planner and follow-up
+      planner) typechecked with Swift 5.7 against the shared engine types; no diagnostics.
+- [x] `AgentStudio` typechecked with a stripped Observation/stub harness (the host SDK has no
+      Observation macro); scheduler/parser/team and follow-up compiled harnesses passed all
+      assertions.
 - [!] `xcodebuild build` / `xcodebuild test` — blocked: no Xcode on this host.
 - [!] `swift test --package-path LocalStudioCore` — blocked: the installed Swift 5.7.1
       toolchain cannot build this Swift 6 package (`PackageDescription`/`XCTest` unavailable
@@ -33,6 +38,39 @@ build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 Target development machine for acceptance: MacBook Pro, Apple M2 Max, 64 GB.
 
 ## Milestones
+
+### Agent Studio · multi-agent orchestration — source complete, build/runtime unverified
+
+Added a first-class Agent Studio on top of the existing local engine layer. It is not a
+simulation: the orchestrator asks a local OpenAI-compatible model for a JSON plan, validates the
+dependency graph, and the scheduler runs independent jobs concurrently through separate
+llama-server sessions. Each worker writes real files under
+`~/Library/Application Support/LocalStudio/agents/workspace/<team>/<job>/` and returns a JSON
+summary, artifacts and optional handoff.
+
+- [x] Editable role model (mission, kind, model override, tools, concurrency, reports-to, colour,
+      temperature, enabled) and an editable team (goal, default model, concurrency, orchestrator).
+- [x] Game Studio template: director/orchestrator, art director, reference researcher, concept
+      artist, 3D modeller, technical artist, gameplay engineer and QA critic.
+- [x] Dependency-aware scheduler with team and per-role concurrency limits, blocked propagation,
+      retry recovery for blocked dependents, priority ordering and a live job board.
+- [x] Orchestrator planner with a validated JSON contract (no cycles, known/enabled roles,
+      bounded job count) and a worker contract with artifacts, summary and optional handoff.
+- [x] Per-model `AgentEnginePool`, separate from the chat engine, so a role-specific GGUF does not
+      evict the chat model. Agent servers use parallel slots when the model has at least 8K of
+      context per slot; an 8K model falls back to one request at a time rather than starving jobs.
+- [x] Visual topology with orchestrator crown, reports-to edges, live handoff edges, active state,
+      role inspector/editor and activity feed.
+- [x] Snapshot persistence in `agents/state.json`; running jobs stop and engines shut down on app
+      termination.
+- [x] Unit-test sources for scheduler gating/concurrency, template validation, output parsing,
+      plan validation and bounded handoff/review jobs.
+- [x] Pure agent core typechecked with Swift 5.7; `AgentStudio` typechecked with a stripped
+      Observation/stub harness; a compiled scheduler/parser/team harness passed all assertions.
+- [~] SwiftUI views, `@Observable`, XCTest, app launch and real model runs are **not verified** —
+      no full Xcode/macOS 14 SDK and no installed llama-server/GGUF on this host.
+- [!] Image, vision, 3D, browser and shell tools are labelled unavailable in the role editor and
+      worker prompt. Media roles produce production specs/prompts; they do not claim renders.
 
 ### M0 · Skeleton — code complete, verification pending
 
@@ -62,11 +100,40 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 
 ### M1 · First chat on llama.cpp
 
-- [ ] llama.cpp adapter (install from official release, start, health, stop, logs)
-- [ ] Import local GGUF; streaming chat; Markdown; stop button; per-message metrics
-- [ ] First Inspector: phases, speed, tokens
-- [ ] Done when: small GGUF chats end to end and TTFT/prompt/generation speeds match
-      llama-server's own timings
+- [x] llama.cpp adapter source: choose an existing binary, detect, start on loopback, health
+      check, logs, stop (installation remains manual).
+- [x] Import local GGUF; streaming chat; Markdown; stop button; per-request Inspector metrics.
+- [x] First Inspector: phases, speed, tokens.
+- [~] Done when: small GGUF chats end to end and TTFT/prompt/generation speeds match
+      llama-server's own timings — **not run** (no Xcode/macOS 14 SDK or llama-server here).
+
+### M4a · Durable chat history — source complete, build/runtime unverified
+
+- [x] SQLite chat/message persistence while streaming, including partial replies stopped by the
+      user and deletion of empty placeholders.
+- [x] Automatic titles from the first prompt; Recent list with search, resume and delete.
+- [x] The last opened chat reopens at launch; Recent rows, search results and scroll
+      position follow the selected transcript rather than a stale list window.
+- [x] Stored per-message usage JSON, request-scoped usage capture, and updated chat
+      model/timestamp on each turn.
+- [x] A stop-then-quit path flushes captured partial replies through an awaited controller
+      flush in the termination handler.
+- [x] Pure title tests, database round-trip tests (update/sort/delete/search/touch), a
+      store-level create/resume/search/delete test, filtered-Recent and stale-commit tests,
+      and a compiled title harness.
+- [x] Controller-level lifecycle tests behind narrow engine/stream/model/persistence seams:
+      stop before the first token and before the first save, a final reply and stopped partial
+      surviving the termination flush, flush writing before a stuck engine returns, reopening
+      a chat while its final write is in flight, a stop-then-send keeping the partial durable
+      against a cancellation-aware store, an engine failure clearing its placeholder, and rapid
+      switching keeping the last click while storing the partial. The request test
+      sources are compiled and run here against in-memory fakes in a temporary harness that is
+      not checked in; XCTest itself still needs a full Xcode.
+- [x] `docs/chat-ui-mock.html` transcribes the chat, sidebar and Inspector surfaces from the
+      real view code and theme tokens, with a 1280×820 capture for review. It is a mock, not
+      the running app.
+- [~] History UI, GRDB calls and the Xcode build are **not verified** on this host.
+- [ ] Branches, pin/archive controls, FTS5 search, KV-cache resume and compaction remain.
 
 ### M2 · All text engines
 
@@ -77,10 +144,12 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 
 ### M3 · Models
 
-- [ ] Verified catalog.json, Discover + filters, model page, QuantDial, MemoryPlanner,
-      fit badges, HF/Ollama/LM Studio downloads, Install from link, Library, smoke tests
-- [ ] Done when: HF GGUF link shows real quant files; download survives relaunch; smoke test
-      passes; estimates within 10% of measured use for three models
+- [x] Verified catalog.json and structural validation; model page, MemoryPlanner, fit badges
+      and imported-GGUF library source.
+- [ ] Discover + filters, QuantDial, HF/Ollama/LM Studio downloads, Install from link, smoke
+      tests.
+- [~] Done when: HF GGUF link shows real quant files; download survives relaunch; smoke test
+      passes; estimates within 10% of measured use for three models — downloads are not built.
 
 ### M4 · History and resume
 
@@ -163,6 +232,9 @@ them. None are used to decide behaviour yet.
 9. Blender MCP server tool lists — read at connect time in M9; never hard-code.
 10. Model repo IDs, file sizes, licences and capability fields — all catalog entries are empty
     until verified via HF API / GGUF headers / `/api/show` in M3.
+11. llama-server's `--parallel` flag and its per-slot context accounting — verify against the
+    installed llama.cpp build before claiming concurrent same-model jobs. The pool caps slots at
+    one per 8K of configured context and omits the flag when only one slot fits.
 
 ## Known gaps in M0 (deliberate)
 

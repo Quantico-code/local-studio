@@ -99,13 +99,41 @@ public actor AppDatabase {
         }
     }
 
-    public func fetchChats(includeArchived: Bool = false) async throws -> [ChatRecord] {
+    public func fetchChats(
+        includeArchived: Bool = false,
+        search: String = "",
+        limit: Int? = nil
+    ) async throws -> [ChatRecord] {
         try await read { db in
             var request = ChatRecord.order(Column("pinned").desc, Column("updatedAt").desc)
             if !includeArchived {
                 request = request.filter(Column("archived") == false)
             }
+            let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !query.isEmpty {
+                let escaped = query
+                    .replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "%", with: "\\%")
+                    .replacingOccurrences(of: "_", with: "\\_")
+                let pattern = "%\(escaped)%"
+                request = request.filter(
+                    sql: "(title LIKE ? ESCAPE '\\' OR id IN (SELECT chatID FROM message WHERE content LIKE ? ESCAPE '\\'))",
+                    arguments: [pattern, pattern]
+                )
+            }
+            if let limit {
+                request = request.limit(max(1, limit))
+            }
             return try request.fetchAll(db)
+        }
+    }
+
+    public func touchChat(id: String, modelID: String?) async throws {
+        try await write { db in
+            try db.execute(
+                sql: "UPDATE chat SET updatedAt = ?, modelID = COALESCE(?, modelID) WHERE id = ?",
+                arguments: [Date(), modelID, id]
+            )
         }
     }
 
@@ -120,6 +148,41 @@ public actor AppDatabase {
     public func appendMessage(_ message: MessageRecord) async throws {
         try await write { db in
             try message.insert(db)
+        }
+    }
+
+    /// Appends a message at the end of its chat and assigns its `sortIndex` inside the
+    /// same write, so two concurrent appends cannot pick the same index.
+    public func appendMessageAtEnd(_ message: MessageRecord) async throws {
+        try await write { db in
+            var record = message
+            let next = try Int.fetchOne(
+                db,
+                sql: "SELECT MAX(sortIndex) + 1 FROM message WHERE chatID = ?",
+                arguments: [message.chatID]
+            )
+            record.sortIndex = next ?? 0
+            try record.insert(db)
+        }
+    }
+
+    public func updateMessage(
+        id: String,
+        content: String,
+        reasoning: String?,
+        metricsJSON: String?
+    ) async throws {
+        try await write { db in
+            try db.execute(
+                sql: "UPDATE message SET content = ?, reasoning = ?, metricsJSON = ? WHERE id = ?",
+                arguments: [content, reasoning, metricsJSON, id]
+            )
+        }
+    }
+
+    public func deleteMessage(id: String) async throws {
+        try await write { db in
+            try db.execute(sql: "DELETE FROM message WHERE id = ?", arguments: [id])
         }
     }
 

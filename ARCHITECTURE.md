@@ -8,8 +8,9 @@ Last updated: 2026-12-02.
 
 A native SwiftUI macOS app that discovers, downloads, runs, inspects and tunes local models for
 text, images, video, documents and 3D. The app is an **orchestrator**: UI, context management,
-process supervision, metrics and storage. It never implements inference, tokenisation, sampling,
-an agent loop, MCP or diffusion itself. Every model runs in an existing runtime process.
+process supervision, metrics, storage and a local multi-agent scheduler. It never implements
+inference, tokenisation, sampling, MCP or diffusion itself. Every model runs in an existing
+runtime process.
 
 Hard constraints (from the spec):
 
@@ -67,7 +68,9 @@ LocalStudioCore/                Local Swift package: all services, pure logic, u
 LocalStudio/                    app target
   LocalStudioApp.swift          scenes (main window + Settings), termination flush
   Shell/                        WindowShell, page router, right-panel host, sidebar
-  Chat/                         chat home placeholder (real chat lands in M1)
+      Chat/                         chat surface, streaming and engine wiring
+    Agents/                       agent topology, role editor, job board, activity and job detail
+
   Inspector/                    Inspector panel and metric cards
   Preview/                      Preview panel empty state (viewers land in M6)
   Debug/                        M0 hardware/storage/settings/event-log diagnostics
@@ -103,6 +106,7 @@ in the milestone named.
 | `MetricsHub` | Live metrics, source attribution, sampling only while visible | M1/M5 |
 | `MCPHost` | Server lifecycle, tool schemas, permission gate, audit log | M7 |
 | `AgentBridge` | `opencode serve` provider config, agent mapping, session streaming | M7 |
+| `AgentStudio` | Editable roles/teams, orchestrator plan, dependency scheduler, concurrent workers, artifacts and handoffs | Agent Studio |
 | `MediaService` | One-heavy-job queue, CLI progress parsing, outputs in `media/` | M8/M9 |
 | `BlenderBridge` | Link add-on socket, scene cache, attributed diffs, screenshots | M9 |
 | `HelperClient` | XPC to privileged helper | M5 |
@@ -145,6 +149,7 @@ M0 ships the `MetricSource` enum and uses it on hardware/app-memory values.
   models/            user-movable via Settings in M3 (no symlinks)
   runtimes/          native binaries + uv envs + managed node
   media/{images,videos,3d}/  outputs + JSON sidecars
+  agents/{state.json,workspace/}  teams, roles, jobs, messages and generated artifacts
   kv-cache/          saved prompt caches, LRU budget
   logs/              full engine/app logs
   skills/            SKILL.md folders
@@ -156,6 +161,14 @@ branching, JSON columns for attachments/tool calls/metrics, and a per-message mo
 chat may change models mid-conversation. Foreign keys are on; deleting a chat cascades messages.
 FTS5 search is a separate migration in M4 after an `isFTS5Available` probe, so a system SQLite
 without FTS5 degrades to `LIKE` search instead of failing to launch.
+
+Chat history is a real write path, not a preview. `ChatHistoryStore` attaches after the database
+opens, creates a chat on the first send, inserts the user message and an assistant placeholder,
+updates the assistant row when streaming finishes or is stopped, and refreshes the sidebar index.
+An empty reply removes its placeholder; a partial reply survives because the controller captures
+the message snapshot before it can be replaced by opening another chat. Recent search uses a
+parameterised `LIKE` over titles and message content; branching, FTS5 and KV-cache resume remain
+future migration work.
 
 ## 7. Memory governance
 
@@ -205,6 +218,32 @@ fastest engine for that model. Users override per model and per chat.
 
 ## 9. Agent, tools and Blender
 
+### Local Studio Agent Studio
+
+The app owns a small orchestration layer rather than delegating team work to an external agent
+loop. `AgentStudio` (`@MainActor @Observable`) persists a snapshot of teams, roles, jobs and
+messages. `AgentPlanner` asks the selected orchestrator, through a local OpenAI-compatible
+endpoint, for one JSON plan; `AgentPlanValidator` rejects unknown or disabled roles, cycles,
+out-of-range dependencies and oversized plans before a job exists. `AgentScheduler` is a pure
+dependency/concurrency rule set that reopens blocked jobs when a failed dependency is retried;
+`AgentStudio` runs jobs in a task group, with team and per-role
+ceilings, and applies only validated worker output. Each `AgentWorker` writes files below
+`agents/workspace/<team>/<job>/` and returns a summary, artifacts and an optional handoff. A
+completed handoff or reviewer field becomes a bounded, dependency-linked follow-up job through
+`AgentFollowUpPlanner`, not just a message; those jobs appear as topology edges. Replanning passes
+the previous job summaries to the orchestrator so it can resolve failures instead of repeating
+finished work. Worker tools are app-mediated: `readFiles` gates dependency content, while
+`writeFiles`/`review` gate artifact kinds.
+
+`AgentEnginePool` owns one llama-server per model, separate from the chat engine, and starts it
+with parallel slots when the model has enough context (one slot per 8K, capped at four) so
+independent jobs can run at the same time without evicting the chat model.
+The scheduler is honest about capability: media, vision, browser and shell tools are marked
+unavailable in the UI and in the worker prompt; media roles produce specifications and prompt
+packs rather than pretending to render or browse.
+
+### opencode / external agents
+
 - Plan/Build/Mission run through `opencode serve`; its provider points at the active local
   engine's OpenAI-compatible endpoint. Modes map to opencode agents with permissions and prompts.
 - All tools reach models as MCP tools (MCPHost or opencode's MCP config), so approvals, the audit
@@ -231,7 +270,7 @@ Developer ID signed, notarized, hardened runtime, **not sandboxed** (it must spa
 launchd daemon and control other apps). Therefore not Mac App Store. Signing/notarisation script
 and hardened runtime are M12; M0 builds ad-hoc locally.
 
-## 12. Current implementation state (M0)
+## 12. Current implementation state
 
 Implemented in source:
 
@@ -242,9 +281,13 @@ Implemented in source:
   `AppMemoryProbe`.
 - Theme tokens (dark/light/system), brand gradient, mode accents, motion springs.
 - Shell: sidebar, page router, right-panel host (Inspector + Preview, tabbed when narrow),
-  chat home placeholder, Inspector cards with real hardware/app-memory values, Debug page.
+  streaming chat, model/engine pages, Inspector cards with real hardware/app-memory values,
+  Debug page.
 - Initial Settings scene (General, Appearance, Advanced) bound to the real settings store;
   a verification surface for M0, with the full Settings page landing in M12.
+- llama.cpp engine adapter, GGUF import/library, streaming chat, model and engine pages.
+- Agent Studio: editable roles/teams, validated orchestrator plans, dependency-aware concurrent
+  jobs, separate per-model engine pool, artifact writing, handoffs, topology and job board.
 
-Not yet: engines, chat, catalog entries, models, downloads, metrics streams, MCP, media, Blender.
+Not yet: downloads, the full metrics stream, MCP, media/vision/3D/browser/shell tools, Blender.
 See PROGRESS.md for milestone checkboxes and unresolved `// VERIFY:` items.

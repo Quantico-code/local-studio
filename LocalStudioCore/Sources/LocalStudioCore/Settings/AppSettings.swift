@@ -47,15 +47,20 @@ public struct GeneralSettings: Codable, Equatable, Sendable {
     /// 0 means "never". Default 15 minutes, per spec.
     public var idleUnloadMinutes: Int
     public var sendKey: SendKey
+    /// The chat the user last opened or created, so relaunch resumes it rather than
+    /// whichever chat was updated most recently (pinned order can differ).
+    public var lastOpenedChatID: String?
 
     public init(
         defaultMode: ChatMode = .chat,
         idleUnloadMinutes: Int = 15,
-        sendKey: SendKey = .returnKey
+        sendKey: SendKey = .returnKey,
+        lastOpenedChatID: String? = nil
     ) {
         self.defaultMode = defaultMode
         self.idleUnloadMinutes = idleUnloadMinutes
         self.sendKey = sendKey
+        self.lastOpenedChatID = lastOpenedChatID
     }
 
     public static let defaults = GeneralSettings()

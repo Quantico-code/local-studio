@@ -17,6 +17,12 @@ struct LocalStudioApp: App {
                 .task { await environment.bootstrap() }
                 .onAppear {
                     terminationDelegate.flush = { environment.settings.flush() }
+                    terminationDelegate.shutdown = {
+                        environment.agents.stop()
+                        await environment.chat.flush()
+                        await environment.agents.stopEngines()
+                        await environment.engines.stop()
+                    }
                 }
         }
         .defaultSize(width: 1280, height: 820)
@@ -34,8 +40,18 @@ struct LocalStudioApp: App {
 @MainActor
 final class TerminationDelegate: NSObject, NSApplicationDelegate {
     var flush: (() -> Void)?
+    var shutdown: (() async -> Void)?
 
     func applicationWillTerminate(_ notification: Notification) {
         flush?()
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let shutdown else { return .terminateNow }
+        Task { @MainActor in
+            await shutdown()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 }

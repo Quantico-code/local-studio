@@ -4,8 +4,9 @@ A calm, native macOS app for running local AI models — chat, images, video, do
 with every phase, metric and setting visible. Everything runs on your Mac; nothing leaves it
 unless you turn on a feature that needs the internet.
 
-> **Status: M0 (skeleton).** The shell, theme, event bus, hardware profiler, settings and chat
-> database are in place. Engines, model downloads and chat arrive in M1–M3. See `PROGRESS.md`.
+> **Status: early build.** M0 shell/storage is in place, the first llama.cpp chat and model pages
+> are implemented, and a local multi-agent Agent Studio now ships with the app. The views still
+> need a real Xcode/macOS 14 build and runtime pass. See `PROGRESS.md`.
 
 ## Requirements
 
@@ -44,7 +45,7 @@ opt-out for checks that a CLT-only host can perform.
 gitignored; `Package.resolved` is committed after the first resolve (GRDB is pinned exactly at
 7.12.0).
 
-## What exists today (M0)
+## What exists today
 
 - Window shell: 260 pt sidebar, page router, Inspector (300 pt) and Preview (420 pt) panels.
   When both panels are open on a window under 1,500 pt they share one tabbed panel.
@@ -62,14 +63,25 @@ gitignored; `Package.resolved` is committed after the first resolve (GRDB is pin
   window is a small verification surface for the store; the full Settings page arrives in M12.
 - Unit tests for the event bus, hardware lookup/formatting, settings, database migration and
   cascade deletes, paths and theme resolution.
+- **Chat**: import a GGUF, start a loopback llama.cpp session, stream a reply with stop and
+  per-request Inspector metrics, then keep the transcript. Chats get automatic titles and appear
+  in Recent, where they can be searched, reopened or deleted. History is stored in the existing
+  SQLite database and the last chat reopens at launch; nothing is uploaded.
+- **Agents page**: editable Game Studio roles, a dependency-aware plan from the local
+  orchestrator, concurrent jobs with per-role limits, bounded follow-up/review jobs, a live
+  topology with handoffs and an activity feed. Retrying a failed source reopens its blocked
+  dependents, and replanning gives the orchestrator the previous job summaries. Jobs write real
+  files into the app-owned agent workspace; image, vision, 3D, browser and shell adapters are
+  explicitly marked unavailable in this build.
 
-Nothing simulates a feature that is not built: empty lists are empty, and the chat home shows a
-non-interactive composer preview labelled M1.
+Nothing simulates a feature that is not built: empty lists are empty, unreleased pages state
+their milestone, and a missing runtime produces an explicit requirement rather than a fake result.
 
 ## Data and privacy
 
 Everything lives under `~/Library/Application Support/LocalStudio/` (`db.sqlite`, `settings.json`,
 and later `models/`, `runtimes/`, `media/`, `kv-cache/`, `logs/`, `skills/`, `connectors/`).
+Agent teams, jobs and generated artifacts live under `agents/`.
 Moving the models folder to an external drive arrives in M3. Secrets (Hugging Face token, search
 keys, connector OAuth) go to the Keychain only. There is no telemetry, analytics or remote crash
 reporting; servers bind to `127.0.0.1` on random ports.

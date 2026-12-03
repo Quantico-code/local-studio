@@ -1,6 +1,116 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-02",
-  "notes": "Entries are added only after their repo IDs, file sizes, licences and capabilities are verified through the Hugging Face API, GGUF headers or Ollama /api/show. See PROGRESS.md.",
-  "models": []
+  "notes": "Entries are added only after their repo IDs, file sizes, licences and capabilities are verified through the Hugging Face API, GGUF headers or Ollama /api/show. Memory at context is a measured vendor/pack figure where stated; an estimate is labelled as one. See PROGRESS.md.",
+  "models": [
+    {
+      "id": "qwen3.8-flash-next",
+      "name": "Qwen3.8-Flash-Next",
+      "family": "Qwen3.8",
+      "publisher": "Qwen",
+      "released": "2026-08-26",
+      "summary": "A 125B MoE (6B active) with a separate 51B n-gram table and a 4B MTP head. Hybrid Gated DeltaNet + Qwen Sparse Attention, native 262,144-token context, text/image/video input and thinking levels. The n-gram table is the part that can stay on SSD; a 64 GB Mac still needs an expert/streaming engine and a raised GPU limit.",
+      "categories": ["chat", "vision", "coding", "agents", "reasoning"],
+      "capabilities": {
+        "vision": true,
+        "video": true,
+        "tools": true,
+        "thinkingLevels": ["off", "low", "medium", "xhigh"],
+        "contextMax": 262144
+      },
+      "architecture": {
+        "kind": "moe-hybrid",
+        "totalParameters": 125,
+        "activeParameters": 6,
+        "layers": 48,
+        "kvHeads": 2,
+        "headDim": 256,
+        "experts": 512,
+        "activeExperts": 11,
+        "ngramParameters": 51,
+        "mtpParameters": 4
+      },
+      "quality": {
+        "tier": "Measured pack",
+        "kld": 0.025,
+        "top1Agreement": 0.9473,
+        "note": "Sushi-STQ-2.75bpw revision 2.0, eight-category KLD against BF16. This is a pack measurement, not a cross-family tier.",
+        "sources": [
+          "https://huggingface.co/beamster/Qwen3.8-Flash-Next-Sushi-STQ-2.75bpw"
+        ]
+      },
+      "license": {
+        "name": "Qwen Community License 1.0",
+        "commercialUse": true,
+        "conditions": "Commercial use is permitted subject to the licence's conditions on large commercial services; read the licence before distributing a hosted service."
+      },
+      "defaultVariantID": "sushi-stq-2.75bpw",
+      "variants": [
+        {
+          "id": "sushi-stq-2.75bpw",
+          "format": "stq",
+          "quant": "STQ 2.75 bpw",
+          "bitsPerWeight": 2.75,
+          "bytes": 80530636800,
+          "residentBytes": 52800000000,
+          "ssdBytes": 32000000000,
+          "contextWindow": 262144,
+          "measuredAtContext": 262144,
+          "kvBytesPerToken": 22000,
+          "engines": ["sushi"],
+          "minEngineVersions": { "sushi": "1.5.1" },
+          "source": {
+            "label": "Sushi STQ 2.75 bpw",
+            "url": "https://huggingface.co/beamster/Qwen3.8-Flash-Next-Sushi-STQ-2.75bpw"
+          },
+          "minimumMacOS": "26.2",
+          "experimental": false,
+          "notes": "The 64 GB configuration. The 29.8 GiB n-gram table and prompt cache stay on SSD. Sushi's table measures 52.8 GB of GPU memory at 256K with 8-bit KV and MTP, using --qwen-gdn 16. That is under a 56 GB cap with 3.2 GB headroom, but above the default Metal working set, so the wired limit must be raised."
+        },
+        {
+          "id": "atomic-ad-3.84bpw",
+          "format": "gguf",
+          "quant": "AD-3.84bpw-IQ4_XS-M64",
+          "bitsPerWeight": 3.84,
+          "bytes": 84900000000,
+          "residentBytes": 45800000000,
+          "ssdBytes": 39100000000,
+          "contextWindow": 262144,
+          "measuredAtContext": 0,
+          "kvBytesPerToken": 25000,
+          "engines": ["llamacpp"],
+          "minEngineVersions": {},
+          "source": {
+            "label": "Atomic Dynamic GGUF",
+            "url": "https://huggingface.co/AtomicChat/Qwen3.8-Flash-Next-GGUF"
+          },
+          "minimumMacOS": null,
+          "experimental": false,
+          "notes": "The 64 GB llama.cpp alternative. 45.8 GB resident weights are measured; the 262K fit is an estimate (about 6.5 GB of KV, or 25 KB per token), not a measured full-context run. Keep the separate n-gram shard pageable and pass -fit off."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Qwen official model card",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+        },
+        {
+          "label": "Sushi engine",
+          "url": "https://github.com/beamivalice/sushi"
+        },
+        {
+          "label": "Sushi 64 GB launch",
+          "url": "https://github.com/beamivalice/sushi/blob/main/docs/usage.md"
+        },
+        {
+          "label": "Atomic Chat 64 GB guide",
+          "url": "https://atomic.chat/blog/guides/how-to-run-qwen-3-8-flash-next-locally"
+        },
+        {
+          "label": "Unsloth quant notes",
+          "url": "https://unsloth.ai/docs/models/qwen3.8-next"
+        }
+      ]
+    }
+  ]
 }

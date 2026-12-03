@@ -6,7 +6,15 @@ struct PageRouter: View {
     var body: some View {
         switch page {
         case .chat:
-            ChatHomeView()
+            ChatView()
+        case .agents:
+            AgentsView()
+        case .models:
+            ModelsView()
+        case .engines:
+            EnginesView()
+        case .performance:
+            PerformanceView()
         case .debug:
             DebugView()
         default:
