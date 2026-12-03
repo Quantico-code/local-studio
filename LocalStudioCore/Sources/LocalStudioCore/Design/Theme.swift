@@ -164,6 +164,11 @@ public struct Theme: @unchecked Sendable {
         case .ember: return .ember
         case .paper: return .paper
         case .terminal: return .terminal
+        case .inferno: return .inferno
+        case .glacier: return .glacier
+        case .circuit: return .circuit
+        case .arcana: return .arcana
+        case .aurora: return .aurora
         }
     }
 }

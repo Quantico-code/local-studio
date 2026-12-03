@@ -4,7 +4,10 @@ public extension Theme {
     /// The slow backdrop a palette can draw behind chat content. A theme that does
     /// not name one uses `.none` and paints only its `background`; the app never
     /// decides that a palette should animate by its name.
-    struct Ambient: Sendable, Equatable {
+    /// `Color` is an immutable value and Sendable in the macOS 14 SDK; the
+    /// unchecked conformance keeps older SDKs (where Color predates Sendable)
+    /// warning-free, the same way `Theme` itself is declared.
+    struct Ambient: @unchecked Sendable, Equatable {
         public enum Kind: String, Sendable, CaseIterable, Hashable {
             case none
             case embers
