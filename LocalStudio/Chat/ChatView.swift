@@ -139,6 +139,9 @@ struct ChatView: View {
                 scrollToBottom(proxy)
             }
         }
+        .background {
+            AmbientBackdrop(theme: theme)
+        }
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {

@@ -49,8 +49,11 @@ gitignored; `Package.resolved` is committed after the first resolve (GRDB is pin
 
 - Window shell: 260 pt sidebar, page router, Inspector (300 pt) and Preview (420 pt) panels.
   When both panels are open on a window under 1,500 pt they share one tabbed panel.
-- Theme: dark/light/system, the mint→cyan→violet→magenta signature gradient reserved for live
-  things, mode accents, 4 pt spacing grid, spring motion tokens.
+- Theme: 12 palettes chosen from one Settings menu: Dark, Light, System, Midnight, Ember,
+  Paper, Terminal and the animated Inferno, Glacier, Circuit, Arcana and Aurora. Animated
+  palettes draw a slow Canvas backdrop behind chat and freeze under Reduce Motion; every
+  palette shares the 4 pt spacing grid and spring tokens. The signature
+  mint→cyan→violet→magenta gradient stays reserved for live things.
 - `EventBus`: one typed `AsyncStream` broadcast of engine/model/prompt/token/tool/job/Blender
   events, ready for every progress surface to subscribe to.
 - `HardwareProfiler`: chip, CPU/GPU cores, RAM, memory bandwidth, macOS, disk, Metal recommended

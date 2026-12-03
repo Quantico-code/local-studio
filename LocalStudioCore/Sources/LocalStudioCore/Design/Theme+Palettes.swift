@@ -29,7 +29,8 @@ public extension Theme {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 
     /// Warm charcoal with an amber accent.
@@ -57,7 +58,8 @@ public extension Theme {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 
     /// Cream paper with dark ink and a rust accent.
@@ -85,7 +87,8 @@ public extension Theme {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 
     /// Phosphor green on near-black with sharp corners.
@@ -113,7 +116,8 @@ public extension Theme {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 }
 

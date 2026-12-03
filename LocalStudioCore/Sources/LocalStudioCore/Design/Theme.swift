@@ -94,6 +94,8 @@ public struct Theme: @unchecked Sendable {
     public let spacing: Spacing
     public let fonts: Typography
     public let motion: Motion
+    /// The slow backdrop this palette draws behind chat; `.none` for still themes.
+    public let ambient: Ambient
 
     public var isDark: Bool { appearance == .dark }
 
@@ -121,7 +123,8 @@ public struct Theme: @unchecked Sendable {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 
     public static let light = Theme(
@@ -148,7 +151,8 @@ public struct Theme: @unchecked Sendable {
             standard: .spring(response: 0.35, dampingFraction: 0.82),
             snappy: .spring(response: 0.22, dampingFraction: 0.90),
             playful: .spring(response: 0.45, dampingFraction: 0.65)
-        )
+        ),
+        ambient: .none
     )
 
     public static func resolve(mode: ThemeMode, system: ColorScheme) -> Theme {

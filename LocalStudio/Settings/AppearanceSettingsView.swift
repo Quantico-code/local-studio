@@ -1,14 +1,17 @@
 import LocalStudioCore
 import SwiftUI
 
-/// Settings → Appearance. The theme is a menu of complete palettes, each shown
-/// with a live preview drawn from the same tokens the app uses.
+/// Settings → Appearance. The theme is a menu of complete palettes, grouped into
+/// still and animated looks; each is shown with a preview drawn from the same
+/// tokens and the same backdrop the app uses.
 struct AppearanceSettingsView: View {
     @Bindable var store: SettingsStore
     @Environment(\.colorScheme) private var systemScheme
 
     private var selection: ThemeMode { store.values.appearance.theme }
     private var theme: Theme { Theme.resolve(mode: selection, system: systemScheme) }
+    private var stillModes: [ThemeMode] { ThemeMode.allCases.filter { !$0.isAnimated } }
+    private var animatedModes: [ThemeMode] { ThemeMode.allCases.filter(\.isAnimated) }
 
     var body: some View {
         Form {
@@ -16,8 +19,19 @@ struct AppearanceSettingsView: View {
                 HStack(spacing: 12) {
                     ThemeSwatch(theme: theme)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(selection.title)
-                            .font(.system(size: 13, weight: .medium))
+                        HStack(spacing: 6) {
+                            Text(selection.title)
+                                .font(.system(size: 13, weight: .medium))
+                            if selection.isAnimated {
+                                Text("ANIMATED")
+                                    .font(.system(size: 8, weight: .semibold))
+                                    .tracking(0.6)
+                                    .foregroundStyle(theme.accent)
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 2)
+                                    .background(theme.selectedBackground, in: Capsule())
+                            }
+                        }
                         Text(selection.subtitle)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -32,7 +46,7 @@ struct AppearanceSettingsView: View {
             }
 
             Section {
-                Text("A theme swaps surfaces, text, accents and corner radii together: chat, inspector, models, agents and settings all read the same tokens. Liquid Glass, motion and text size arrive with M6.")
+                Text("Animated themes draw a slow backdrop behind chat and stop moving when Reduce Motion is on. A theme swaps surfaces, text, accents and corner radii together; Liquid Glass and text size arrive with M6.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -42,15 +56,14 @@ struct AppearanceSettingsView: View {
 
     private var themeMenu: some View {
         Menu {
-            ForEach(ThemeMode.allCases) { mode in
-                Button {
-                    store.values.appearance.theme = mode
-                } label: {
-                    if mode == selection {
-                        Label(mode.title, systemImage: "checkmark")
-                    } else {
-                        Text(mode.title)
-                    }
+            Section("Still") {
+                ForEach(stillModes) { mode in
+                    themeButton(mode)
+                }
+            }
+            Section("Animated") {
+                ForEach(animatedModes) { mode in
+                    themeButton(mode)
                 }
             }
         } label: {
@@ -64,9 +77,22 @@ struct AppearanceSettingsView: View {
         .fixedSize()
         .accessibilityLabel("Choose theme")
     }
+
+    private func themeButton(_ mode: ThemeMode) -> some View {
+        Button {
+            store.values.appearance.theme = mode
+        } label: {
+            if mode == selection {
+                Label(mode.title, systemImage: "checkmark")
+            } else {
+                Text(mode.title)
+            }
+        }
+    }
 }
 
-/// The palette at a glance: window, sidebar and accent.
+/// The palette at a glance: window, sidebar and accent; animated palettes get a
+/// glow around the accent dot.
 private struct ThemeSwatch: View {
     let theme: Theme
 
@@ -84,6 +110,10 @@ private struct ThemeSwatch: View {
             Circle()
                 .fill(theme.accent)
                 .frame(width: 8, height: 8)
+                .shadow(
+                    color: theme.ambient.isAnimated ? theme.ambient.glow.opacity(0.9) : .clear,
+                    radius: 4
+                )
                 .padding(3)
         }
         .overlay(
@@ -95,7 +125,8 @@ private struct ThemeSwatch: View {
 
 /// A miniature chat window: sidebar rows, a user bubble, an assistant card and a
 /// composer with the accent send mark. Proportions follow ChatView and the
-/// message bubble, scaled to fit; it is a preview, not a running chat.
+/// message bubble, scaled to fit; the chat pane uses the real ambient layer, so
+/// an animated theme previews its motion. It is a preview, not a running chat.
 private struct ThemePreview: View {
     let theme: Theme
 
@@ -112,22 +143,25 @@ private struct ThemePreview: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(theme.sidebarBackground)
 
-            VStack(alignment: .leading, spacing: 6) {
-                bubble(width: 96, fill: theme.selectedBackground, trailing: true)
-                bubble(width: 142, fill: theme.cardBackground, trailing: false)
-                Spacer(minLength: 0)
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                        .fill(theme.fieldBackground)
-                        .frame(height: 20)
-                    Circle()
-                        .fill(theme.accent)
-                        .frame(width: 10, height: 10)
+            ZStack(alignment: .topLeading) {
+                AmbientBackdrop(theme: theme, intensity: 0.75)
+                VStack(alignment: .leading, spacing: 6) {
+                    bubble(width: 96, fill: theme.selectedBackground, trailing: true)
+                    bubble(width: 142, fill: theme.cardBackground, trailing: false)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
+                            .fill(theme.fieldBackground)
+                            .frame(height: 20)
+                        Circle()
+                            .fill(theme.accent)
+                            .frame(width: 10, height: 10)
+                    }
                 }
+                .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(theme.background)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
         .overlay(

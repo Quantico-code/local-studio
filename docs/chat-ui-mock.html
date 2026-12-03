@@ -13,11 +13,15 @@
     LocalStudio/Inspector/InspectorPanel.swift  Now / Last request / App cards
     LocalStudioCore/Design/Theme.swift            dark and light tokens
     LocalStudioCore/Design/Theme+Palettes.swift   midnight, ember, paper, terminal
+    LocalStudioCore/Design/Theme+AnimatedPalettes.swift  inferno, glacier, circuit, arcana, aurora
     LocalStudioCore/Design/Brand.swift            brand accents and mode colours
     LocalStudio/Settings/AppearanceSettingsView.swift  theme menu and its preview
+    LocalStudio/Shell/AmbientBackdrop.swift       animated backdrops
 
-  This is a mock, not the app: no engine, no storage, no behaviour.
-    ?theme=dark|light|midnight|ember|paper|terminal   choose a palette
+  This is a mock, not the app: no engine, no storage, no behaviour. The ambient
+  canvas is a JavaScript transcription of AmbientBackdrop, not a pixel-exact
+  render of SwiftUI's Canvas.
+    ?theme=dark|light|midnight|ember|paper|terminal|inferno|glacier|circuit|arcana|aurora
     ?capture=1                                       full-bleed 1280x820, no shadow
     #empty                                           the empty-chat state
 -->
@@ -55,6 +59,11 @@
       #0A0B0E;
     --window-ring: rgba(255,255,255,0.10);
     --window-shadow: 0 40px 90px rgba(0,0,0,0.55);
+    --ambient-kind: none;
+    --ambient-tint: transparent;
+    --ambient-glow: transparent;
+    --ambient-speed: 1;
+    --ambient-intensity: 1;
   }
 
   html[data-theme="light"] {
@@ -192,6 +201,167 @@
     --window-shadow: 0 40px 90px rgba(0,0,0,0.75);
   }
 
+  html[data-theme="inferno"] {
+    --bg: #140B08;
+    --sidebar: #180D09;
+    --panel: #1B0F0B;
+    --card: #241512;
+    --field: #2C1A16;
+    --titlebar: #160C09;
+    --selected: rgba(255,217,194,0.11);
+    --hairline: rgba(255,217,194,0.10);
+    --text: rgba(255,241,232,0.93);
+    --text-2: rgba(255,241,232,0.62);
+    --text-3: rgba(255,241,232,0.40);
+    --code-bg: rgba(255,138,76,0.14);
+    --accent: #FF8A4C;
+    --positive: #9BD37A;
+    --warning: #F2C14E;
+    --critical: #FF6B5E;
+    --card-radius: 11px;
+    --control-radius: 8px;
+    --composer-radius: 16px;
+    --ambient-kind: embers;
+    --ambient-tint: #FF7A3C;
+    --ambient-glow: #FF2E12;
+    --page-bg:
+      radial-gradient(1200px 700px at 18% 6%, #2A140D 0%, transparent 60%),
+      radial-gradient(900px 620px at 88% 94%, #33150C 0%, transparent 56%),
+      #0B0706;
+    --window-ring: rgba(255,138,76,0.22);
+    --window-shadow: 0 40px 90px rgba(0,0,0,0.66);
+  }
+
+  html[data-theme="glacier"] {
+    --bg: #081318;
+    --sidebar: #0B171D;
+    --panel: #0D1A21;
+    --card: #12232C;
+    --field: #172B35;
+    --titlebar: #091419;
+    --selected: rgba(230,247,255,0.11);
+    --hairline: rgba(230,247,255,0.10);
+    --text: rgba(230,247,255,0.94);
+    --text-2: rgba(230,247,255,0.64);
+    --text-3: rgba(230,247,255,0.42);
+    --code-bg: rgba(127,227,255,0.12);
+    --accent: #7FE3FF;
+    --positive: #63E0C0;
+    --warning: #F0CE6A;
+    --critical: #FF7A8A;
+    --card-radius: 16px;
+    --control-radius: 12px;
+    --composer-radius: 22px;
+    --ambient-kind: snow;
+    --ambient-tint: #DFF6FF;
+    --ambient-glow: #74C8FF;
+    --ambient-speed: 0.7;
+    --ambient-intensity: 0.9;
+    --page-bg:
+      radial-gradient(1200px 700px at 16% 4%, #0E2833 0%, transparent 60%),
+      radial-gradient(900px 620px at 88% 96%, #102C3A 0%, transparent 56%),
+      #050D11;
+    --window-ring: rgba(127,227,255,0.20);
+    --window-shadow: 0 40px 90px rgba(0,0,0,0.68);
+  }
+
+  html[data-theme="circuit"] {
+    --bg: #05090C;
+    --sidebar: #071015;
+    --panel: #081317;
+    --card: #0B1B20;
+    --field: #0E2228;
+    --titlebar: #050B0E;
+    --selected: rgba(59,240,196,0.13);
+    --hairline: rgba(59,240,196,0.16);
+    --text: rgba(217,255,244,0.94);
+    --text-2: rgba(217,255,244,0.62);
+    --text-3: rgba(217,255,244,0.40);
+    --code-bg: rgba(59,240,196,0.12);
+    --accent: #3BF0C4;
+    --positive: #3BF0C4;
+    --warning: #F2D45B;
+    --critical: #FF6B7A;
+    --card-radius: 8px;
+    --control-radius: 6px;
+    --composer-radius: 14px;
+    --ambient-kind: circuit;
+    --ambient-tint: #3BF0C4;
+    --ambient-glow: #2E9BFF;
+    --ambient-speed: 1.1;
+    --page-bg:
+      radial-gradient(1200px 700px at 50% -8%, #062A26 0%, transparent 62%),
+      radial-gradient(900px 620px at 88% 96%, #08203A 0%, transparent 55%),
+      #030708;
+    --window-ring: rgba(59,240,196,0.18);
+    --window-shadow: 0 40px 90px rgba(0,0,0,0.72);
+  }
+
+  html[data-theme="arcana"] {
+    --bg: #0C0716;
+    --sidebar: #100A1D;
+    --panel: #120C22;
+    --card: #191130;
+    --field: #201640;
+    --titlebar: #0B0614;
+    --selected: rgba(246,239,255,0.12);
+    --hairline: rgba(246,239,255,0.10);
+    --text: rgba(246,239,255,0.94);
+    --text-2: rgba(246,239,255,0.64);
+    --text-3: rgba(246,239,255,0.42);
+    --code-bg: rgba(201,166,255,0.13);
+    --accent: #C9A6FF;
+    --positive: #74E8B8;
+    --warning: #F6C761;
+    --critical: #FF7BA8;
+    --card-radius: 18px;
+    --control-radius: 13px;
+    --composer-radius: 30px;
+    --ambient-kind: arcana;
+    --ambient-tint: #D3B4FF;
+    --ambient-glow: #FF6FD8;
+    --ambient-speed: 0.55;
+    --page-bg:
+      radial-gradient(1200px 700px at 20% 4%, #1C1038 0%, transparent 60%),
+      radial-gradient(900px 620px at 88% 94%, #2A1030 0%, transparent 58%),
+      #07040E;
+    --window-ring: rgba(201,166,255,0.20);
+    --window-shadow: 0 40px 90px rgba(3,1,10,0.72);
+  }
+
+  html[data-theme="aurora"] {
+    --bg: #050B10;
+    --sidebar: #071017;
+    --panel: #08131B;
+    --card: #0C1A24;
+    --field: #10212C;
+    --titlebar: #060C12;
+    --selected: rgba(233,251,246,0.11);
+    --hairline: rgba(233,251,246,0.10);
+    --text: rgba(233,251,246,0.94);
+    --text-2: rgba(233,251,246,0.64);
+    --text-3: rgba(233,251,246,0.42);
+    --code-bg: rgba(111,242,196,0.12);
+    --accent: #6FF2C4;
+    --positive: #6FF2C4;
+    --warning: #F0D070;
+    --critical: #FF7C8E;
+    --card-radius: 16px;
+    --control-radius: 12px;
+    --composer-radius: 26px;
+    --ambient-kind: aurora;
+    --ambient-tint: #62F2C0;
+    --ambient-glow: #8B7DFF;
+    --ambient-speed: 0.5;
+    --ambient-intensity: 0.9;
+    --page-bg:
+      radial-gradient(1200px 700px at 22% 0%, #062A24 0%, transparent 60%),
+      radial-gradient(900px 620px at 86% 96%, #101A3A 0%, transparent 58%),
+      #03070A;
+    --window-ring: rgba(111,242,196,0.18);
+    --window-shadow: 0 40px 90px rgba(0,0,0,0.70);
+  }
+
   * { box-sizing: border-box; }
 
   html, body {
@@ -213,7 +383,8 @@
   }
 
   /* ?capture=1: exactly the app window, 1280x820, for a clean screenshot. */
-  html[data-capture] body { padding: 0; height: 820px; }
+  html[data-capture] { height: 820px; overflow: hidden; }
+  html[data-capture] body { padding: 0; height: 820px; overflow: hidden; }
   html[data-capture] .window { border-radius: 0; box-shadow: none; }
 
   .window {
@@ -401,8 +572,22 @@
 
   .divider { height: 1px; background: var(--hairline); flex: 0 0 1px; }
 
-  .message-area { flex: 1; min-height: 0; overflow: hidden; padding: 24px; }
+  .message-area { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 24px; }
+
+  /* The animated layer AmbientBackdrop draws behind chat; content sits above. */
+  .ambient-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .message-column {
+    position: relative;
+    z-index: 1;
     max-width: 820px;
     margin: 0 auto;
     display: flex;
@@ -513,6 +698,8 @@
 
   /* Empty state from ChatView.emptyState */
   .empty-state {
+    position: relative;
+    z-index: 1;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -697,6 +884,7 @@
       <div class="divider"></div>
 
       <div class="message-area" id="conversation">
+        <canvas class="ambient-canvas" aria-hidden="true"></canvas>
         <div class="message-column">
           <div class="row user">
             <div class="bubble">
@@ -739,6 +927,7 @@
 
       <!-- ChatView.emptyState -->
       <div class="message-area hidden" id="empty">
+        <canvas class="ambient-canvas" aria-hidden="true"></canvas>
         <div class="empty-state">
           <div>
             <div class="greeting">What are we making?</div>
@@ -826,9 +1015,303 @@
     document.getElementById("ttft-source").classList.toggle("hidden", empty);
     document.getElementById("generate-value").textContent = empty ? "\u2014" : "7.50 s";
     document.getElementById("generate-source").classList.toggle("hidden", empty);
+    // The hash names a state, not an anchor; never let it scroll the canvas.
+    window.scrollTo(0, 0);
   }
   applyState();
   window.addEventListener("hashchange", applyState);
+  // A fragment such as #empty is state, not a scroll target.
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+</script>
+<script>
+  // The animated theme layer. A transcription of AmbientBackdrop.swift: same
+  // seeds, same formulas, one canvas at ~24 Hz; Reduce Motion freezes one frame.
+  (function () {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canvases = Array.from(document.querySelectorAll(".ambient-canvas"));
+    const styles = getComputedStyle(document.documentElement);
+    const numeric = (name, fallback) => {
+      const value = parseFloat(styles.getPropertyValue(name));
+      return Number.isFinite(value) ? value : fallback;
+    };
+    const ambient = {
+      kind: styles.getPropertyValue("--ambient-kind").trim() || "none",
+      tint: styles.getPropertyValue("--ambient-tint").trim(),
+      glow: styles.getPropertyValue("--ambient-glow").trim(),
+      speed: numeric("--ambient-speed", 1),
+      intensity: numeric("--ambient-intensity", 1)
+    };
+    if (ambient.kind === "none") return;
+
+    function rgba(hex, alpha) {
+      if (!hex || hex[0] !== "#") return `rgba(255,255,255,${alpha})`;
+      const value = parseInt(hex.slice(1), 16);
+      return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+    }
+
+    function unit(index, salt) {
+      const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+      return value - Math.floor(value);
+    }
+
+    function wash(ctx, width, height, power) {
+      const anchors = { embers: [0.5, 0.96], snow: [0.24, 0.08], circuit: [0.5, 0.42], arcana: [0.72, 0.28], aurora: [0.5, 0.16] };
+      const anchor = anchors[ambient.kind];
+      if (!anchor) return;
+      const x = width * anchor[0];
+      const y = height * anchor[1];
+      const radius = Math.max(width, height) * 0.9;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, rgba(ambient.glow, Math.min(1, 0.26 * power)));
+      gradient.addColorStop(0.45, rgba(ambient.glow, Math.min(1, 0.05 * power)));
+      gradient.addColorStop(1, rgba(ambient.glow, 0));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function embers(ctx, width, height, power, time) {
+      const count = Math.max(10, Math.floor(48 * power));
+      ctx.globalCompositeOperation = "lighter";
+      for (let index = 0; index < count; index += 1) {
+        const lane = unit(index, 11);
+        const offset = unit(index, 12);
+        const pace = ambient.speed * (0.018 + unit(index, 13) * 0.026);
+        const rise = (offset + time * pace) % 1;
+        const sway = Math.sin(time * 0.5 + index * 1.7) * 0.018;
+        const x = width * (lane + sway);
+        const y = height * (1.04 - rise * 1.12);
+        const radius = (0.7 + unit(index, 14) * 2.2) * power;
+        const fade = Math.min(1, Math.sin(rise * Math.PI) * (0.30 + unit(index, 15) * 0.5) * power);
+        ctx.fillStyle = rgba(ambient.tint, fade);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function snow(ctx, width, height, power, time) {
+      const count = Math.max(18, Math.floor(78 * power));
+      ctx.globalCompositeOperation = "lighter";
+      for (let index = 0; index < count; index += 1) {
+        const lane = unit(index, 21);
+        const offset = unit(index, 22);
+        const pace = ambient.speed * (0.012 + unit(index, 23) * 0.020);
+        const fall = (offset + time * pace) % 1;
+        const sway = Math.sin(time * 0.4 + index * 0.9) * 0.024;
+        const x = width * (lane + sway);
+        const y = height * (fall * 1.08 - 0.04);
+        const radius = 1.0 + unit(index, 24) * 2.4;
+        const fade = Math.min(1, (0.22 + unit(index, 25) * 0.5) * power * (0.45 + 0.55 * Math.sin(fall * Math.PI)));
+        ctx.fillStyle = rgba(ambient.tint, fade);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function circuit(ctx, width, height, power, time) {
+      const spacing = Math.max(28, Math.min(width, height) / 7);
+      ctx.strokeStyle = rgba(ambient.tint, Math.min(1, 0.05 * power));
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = spacing * 0.5; x < width; x += spacing) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+      }
+      for (let y = spacing * 0.5; y < height; y += spacing) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+      ctx.stroke();
+
+      const columns = Math.max(2, Math.floor(width / spacing));
+      const rows = Math.max(2, Math.floor(height / spacing));
+      for (let index = 0; index < 8; index += 1) {
+        const vertical = index % 2 === 0;
+        const travel = (unit(index, 32) + time * ambient.speed * (0.05 + unit(index, 33) * 0.05)) % 1;
+        const laneIndex = Math.floor(unit(index, 31) * 1000) % (vertical ? columns : rows);
+        const lane = spacing * (laneIndex + 0.5);
+        const head = vertical ? { x: lane, y: height * travel } : { x: width * travel, y: lane };
+        const tail = vertical ? { x: lane, y: head.y - 30 } : { x: head.x - 30, y: lane };
+        const pulse = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+        pulse.addColorStop(0, rgba(ambient.tint, 0));
+        pulse.addColorStop(1, rgba(ambient.tint, Math.min(1, 0.55 * power)));
+        ctx.strokeStyle = pulse;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(tail.x, tail.y);
+        ctx.lineTo(head.x, head.y);
+        ctx.stroke();
+        ctx.fillStyle = rgba(ambient.tint, Math.min(1, 0.85 * power));
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sweep = height * ((time * ambient.speed * 0.035) % 1);
+      const band = ctx.createLinearGradient(0, sweep - 50, 0, sweep + 50);
+      band.addColorStop(0, rgba(ambient.glow, 0));
+      band.addColorStop(0.5, rgba(ambient.glow, Math.min(1, 0.09 * power)));
+      band.addColorStop(1, rgba(ambient.glow, 0));
+      ctx.fillStyle = band;
+      ctx.fillRect(0, sweep - 50, width, 100);
+
+      for (let index = 0; index < 10; index += 1) {
+        const x = spacing * (Math.floor(unit(index, 41) * 1000) % columns + 0.5);
+        const y = spacing * (Math.floor(unit(index, 42) * 1000) % rows + 0.5);
+        const blink = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.9 + index * 1.4));
+        ctx.fillStyle = rgba(ambient.tint, Math.min(1, blink * power));
+        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+    }
+
+    function sparkle(ctx, x, y, radius, alpha) {
+      ctx.strokeStyle = rgba(ambient.glow, alpha);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - radius, y);
+      ctx.lineTo(x + radius, y);
+      ctx.moveTo(x, y - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.stroke();
+    }
+
+    function arcana(ctx, width, height, power, time) {
+      const centers = [
+        { x: width * 0.72, y: height * 0.30 },
+        { x: width * 0.26, y: height * 0.72 }
+      ];
+      centers.forEach((center, ring) => {
+        const radius = Math.min(width, height) * (0.18 + ring * 0.10);
+        ctx.strokeStyle = rgba(ambient.tint, Math.min(1, 0.10 * power));
+        ctx.lineWidth = 1;
+        ctx.setLineDash([1.5, 6]);
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      ctx.globalCompositeOperation = "lighter";
+      const count = Math.max(12, Math.floor(32 * power));
+      for (let index = 0; index < count; index += 1) {
+        const center = centers[index % centers.length];
+        const orbit = Math.min(width, height) * (0.14 + unit(index, 51) * 0.28);
+        const pace = ambient.speed * (0.10 + unit(index, 52) * 0.22);
+        const direction = index % 2 === 0 ? 1 : -1;
+        const angle = unit(index, 53) * 2 * Math.PI + time * pace * direction;
+        const x = center.x + Math.cos(angle) * orbit;
+        const y = center.y + Math.sin(angle) * orbit * 0.72;
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 1.1 + index * 2.3));
+        const radius = (0.8 + unit(index, 54) * 2.0) * (0.7 + 0.3 * twinkle);
+        ctx.fillStyle = rgba(ambient.tint, Math.min(1, twinkle * power));
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let index = 0; index < 6; index += 1) {
+        const center = centers[index % centers.length];
+        const orbit = Math.min(width, height) * (0.20 + unit(index, 55) * 0.24);
+        const pace = ambient.speed * (0.06 + unit(index, 56) * 0.10);
+        const angle = unit(index, 57) * 2 * Math.PI - time * pace;
+        sparkle(
+          ctx,
+          center.x + Math.cos(angle) * orbit,
+          center.y + Math.sin(angle) * orbit * 0.7,
+          (3 + unit(index, 58) * 5) * power,
+          Math.min(1, twinkle * power)
+        );
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function aurora(ctx, width, height, power, time) {
+      ctx.globalCompositeOperation = "lighter";
+      for (let index = 0; index < 36; index += 1) {
+        const x = width * unit(index, 71);
+        const y = height * unit(index, 72) * 0.7;
+        const twinkle = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.7 + index));
+        ctx.fillStyle = rgba(ambient.tint, Math.min(1, twinkle * power));
+        ctx.beginPath();
+        ctx.arc(x, y, 0.4 + unit(index, 73) * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "screen";
+      const bands = Math.max(2, Math.floor(5 * power));
+      for (let band = 0; band < bands; band += 1) {
+        const base = height * (0.10 + band * 0.075);
+        const amplitude = height * (0.05 + unit(band, 61) * 0.05);
+        const frequency = 1.1 + unit(band, 62) * 1.6;
+        const drift = time * ambient.speed * (0.12 + unit(band, 63) * 0.10) + unit(band, 64) * 6;
+        const steps = 24;
+        const ribbonHeight = height * 0.16;
+        ctx.beginPath();
+        for (let step = 0; step <= steps; step += 1) {
+          const progress = step / steps;
+          const wave = Math.sin(progress * frequency * 2 * Math.PI + drift) * amplitude;
+          const ripple = Math.sin(progress * 8 + drift * 1.7) * amplitude * 0.25;
+          const x = width * progress;
+          const y = base + wave + ripple;
+          if (step === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let step = steps; step >= 0; step -= 1) {
+          const progress = step / steps;
+          const wave = Math.sin(progress * frequency * 2 * Math.PI + drift) * amplitude;
+          const ripple = Math.sin(progress * 8 + drift * 1.7) * amplitude * 0.25;
+          ctx.lineTo(width * progress, base + wave + ripple + ribbonHeight);
+        }
+        ctx.closePath();
+        const gradient = ctx.createLinearGradient(0, base, 0, base + ribbonHeight);
+        gradient.addColorStop(0, rgba(ambient.tint, 0));
+        gradient.addColorStop(0.33, rgba(ambient.tint, Math.min(1, 0.16 * power)));
+        gradient.addColorStop(0.66, rgba(ambient.glow, Math.min(1, 0.07 * power)));
+        gradient.addColorStop(1, rgba(ambient.glow, 0));
+        ctx.fillStyle = gradient;
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function draw(canvas, time) {
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (width < 2 || height < 2) return;
+      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const power = Math.min(1.4, ambient.intensity);
+      wash(ctx, width, height, power);
+      if (ambient.kind === "embers") embers(ctx, width, height, power, time);
+      if (ambient.kind === "snow") snow(ctx, width, height, power, time);
+      if (ambient.kind === "circuit") circuit(ctx, width, height, power, time);
+      if (ambient.kind === "arcana") arcana(ctx, width, height, power, time);
+      if (ambient.kind === "aurora") aurora(ctx, width, height, power, time);
+    }
+
+    let handle = 0;
+    function start() {
+      cancelAnimationFrame(handle);
+      // Draw before the first frame so a still capture and Reduce Motion both
+      // show the theme, not an empty canvas.
+      canvases.forEach((canvas) => draw(canvas, 0));
+      if (reduce.matches) return;
+      const tick = (now) => {
+        canvases.forEach((canvas) => draw(canvas, now / 1000));
+        handle = requestAnimationFrame(tick);
+      };
+      handle = requestAnimationFrame(tick);
+    }
+    start();
+    reduce.addEventListener("change", start);
+  })();
 </script>
 </body>
 </html>

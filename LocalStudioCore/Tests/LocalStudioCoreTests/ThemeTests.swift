@@ -14,9 +14,10 @@ final class ThemeTests: XCTestCase {
     }
 
     func testNamedPalettesIgnoreTheSystem() {
-        XCTAssertEqual(Theme.resolve(mode: .midnight, system: .light).appearance, .dark)
-        XCTAssertEqual(Theme.resolve(mode: .ember, system: .light).appearance, .dark)
-        XCTAssertEqual(Theme.resolve(mode: .terminal, system: .light).appearance, .dark)
+        let darkModes: [ThemeMode] = [.midnight, .ember, .terminal, .inferno, .glacier, .circuit, .arcana, .aurora]
+        for mode in darkModes {
+            XCTAssertEqual(Theme.resolve(mode: mode, system: .light).appearance, .dark, mode.title)
+        }
         XCTAssertEqual(Theme.resolve(mode: .paper, system: .dark).appearance, .light)
     }
 
@@ -34,11 +35,56 @@ final class ThemeTests: XCTestCase {
     }
 
     func testNamedPalettesKeepTheRadiusOrder() {
-        for theme in [Theme.midnight, Theme.ember, Theme.paper, Theme.terminal] {
+        let themes: [Theme] = [
+            .midnight, .ember, .paper, .terminal,
+            .inferno, .glacier, .circuit, .arcana, .aurora
+        ]
+        for theme in themes {
             XCTAssertLessThan(theme.corners.control, theme.corners.card)
             XCTAssertLessThan(theme.corners.card, theme.corners.composer)
             XCTAssertEqual(theme.spacing.md, Theme.dark.spacing.md)
         }
+    }
+
+    func testAnimatedThemesCarryABackdrop() {
+        XCTAssertEqual(
+            ThemeMode.allCases.filter(\.isAnimated).map(\.title),
+            ["Inferno", "Glacier", "Circuit", "Arcana", "Aurora"]
+        )
+        for mode in ThemeMode.allCases where mode.isAnimated {
+            let ambient = Theme.resolve(mode: mode, system: .dark).ambient
+            XCTAssertTrue(ambient.isAnimated)
+            XCTAssertNotEqual(ambient.kind, .none)
+            XCTAssertGreaterThan(ambient.intensity, 0)
+            XCTAssertGreaterThan(ambient.speed, 0)
+        }
+    }
+
+    func testStillThemesHaveNoBackdrop() {
+        for mode in ThemeMode.allCases where !mode.isAnimated {
+            XCTAssertEqual(Theme.resolve(mode: mode, system: .dark).ambient, Theme.Ambient.none)
+        }
+    }
+
+    func testAnimatedThemesCoverEveryBackdropKind() {
+        let kinds = Set(
+            ThemeMode.allCases
+                .filter(\.isAnimated)
+                .map { Theme.resolve(mode: $0, system: .dark).ambient.kind }
+        )
+        XCTAssertEqual(kinds, Set([.embers, .snow, .circuit, .arcana, .aurora]))
+    }
+
+    func testRawValuesStayStableForTheSettingsFile() {
+        // These strings are on-disk keys; renaming one would silently reset a
+        // user's choice through the section fallback.
+        XCTAssertEqual(
+            ThemeMode.allCases.map(\.rawValue),
+            [
+                "system", "light", "dark", "midnight", "ember", "paper", "terminal",
+                "inferno", "glacier", "circuit", "arcana", "aurora"
+            ]
+        )
     }
 
     func testTokensAreOrderedAndConsistent() {

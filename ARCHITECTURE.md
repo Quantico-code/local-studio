@@ -58,7 +58,7 @@ LocalStudioCore/                Local Swift package: all services, pure logic, u
   Package.swift                 GRDB 7 only (approved dependency)
   Sources/LocalStudioCore/
     App/                        AppIdentity, AppPaths, AppEnvironment (composition root)
-    Design/                     Theme tokens, brand gradient, mode accents, motion
+    Design/                     Theme tokens and palettes, ambient descriptors, brand gradient, mode accents, motion
     Database/                   GRDB actor, migrations, records
     Events/                     AppEvent, EventBus
     Hardware/                   HardwareProfiler, ChipDatabase, system probes, app memory
@@ -67,7 +67,7 @@ LocalStudioCore/                Local Swift package: all services, pure logic, u
   Tests/LocalStudioCoreTests/   full unit suite (SPM)
 LocalStudio/                    app target
   LocalStudioApp.swift          scenes (main window + Settings), termination flush
-  Shell/                        WindowShell, page router, right-panel host, sidebar
+  Shell/                        WindowShell, page router, right-panel host, sidebar, ambient renderer
       Chat/                         chat surface, streaming and engine wiring
     Agents/                       agent topology, role editor, job board, activity and job detail
 
@@ -279,7 +279,10 @@ Implemented in source:
 - GRDB `AppDatabase` with v1 migration and chat/message/project records.
 - `HardwareProfiler` (sysctl + Metal + IOKit + disk), chip bandwidth lookup, byte formatting,
   `AppMemoryProbe`.
-- Theme tokens (dark/light/system plus Midnight, Ember, Paper, Terminal), brand gradient, mode accents, motion springs.
+- Theme tokens (12 palettes: dark/light/system plus Midnight, Ember, Paper, Terminal and the
+  animated Inferno, Glacier, Circuit, Arcana and Aurora), brand gradient, mode accents, motion
+  springs. `AmbientBackdrop` draws the animated palettes' backdrop in one 24 Hz Canvas behind the
+  chat transcript and freezes it under Reduce Motion.
 - Shell: sidebar, page router, right-panel host (Inspector + Preview, tabbed when narrow),
   streaming chat, model/engine pages, Inspector cards with real hardware/app-memory values,
   Debug page.

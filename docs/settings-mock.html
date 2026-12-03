@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Studio — Settings → Appearance</title>
+<!--
+  A static transcription of Settings → Appearance for review without Xcode.
+
+  Source of every value below:
+    LocalStudio/Settings/SettingsView.swift          540x420 Settings window, tab items
+    LocalStudio/Settings/AppearanceSettingsView.swift theme row, menu, swatch, 104pt preview
+    LocalStudioCore/Design/Theme.swift               dark and light tokens
+    LocalStudioCore/Design/Theme+Palettes.swift      midnight, ember, paper, terminal
+    LocalStudioCore/Design/Theme+AnimatedPalettes.swift  inferno, glacier, circuit, arcana, aurora
+    LocalStudioCore/Design/ThemeMode.swift           titles, subtitles, Still/Animated grouping
+    LocalStudio/Shell/AmbientBackdrop.swift          the preview canvas formulas
+
+  This is a mock, not the app: no settings storage, no SwiftUI, no engine. The
+  preview canvas is a JavaScript transcription of AmbientBackdrop, not a
+  pixel-exact render of SwiftUI's Canvas.
+    ?theme=system|light|dark|midnight|ember|paper|terminal|inferno|glacier|circuit|arcana|aurora
+    ?menu=1     open the theme menu
+    ?capture=1  exactly the 540x420 window, no page chrome
+  Click Change to try the menu; every choice updates the whole mock.
+-->
+<style>
+  :root {
+    /* Dark defaults, so the first paint is already the right palette. */
+    --bg: #0E0F12;
+    --sidebar: #121317;
+    --panel: #14161A;
+    --card: #191B21;
+    --field: #1F2229;
+    --selected: rgba(255,255,255,0.10);
+    --hairline: rgba(255,255,255,0.08);
+    --text: rgba(255,255,255,0.92);
+    --text-2: rgba(255,255,255,0.60);
+    --text-3: rgba(255,255,255,0.38);
+    --accent: #2EC4F1;
+    --positive: #3DDC97;
+    --card-radius: 14px;
+    --control-radius: 10px;
+    --composer-radius: 22px;
+    --badge-radius: 7px;
+    --ambient-glow: transparent;
+
+    --stage:
+      radial-gradient(720px 460px at 18% 0%, #1B2130 0%, transparent 62%),
+      radial-gradient(620px 420px at 86% 100%, #211A2B 0%, transparent 58%),
+      #08090C;
+    --stage-text: rgba(255,255,255,0.42);
+    --window-ring: rgba(255,255,255,0.10);
+    --window-shadow: 0 30px 70px rgba(0,0,0,0.55);
+    --menu-shadow: 0 18px 44px rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--stage);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px;
+  }
+
+  /* ---------------- the Settings window ---------------- */
+  .settings-window {
+    width: 540px;
+    height: 420px;
+    flex: 0 0 auto;
+    background: var(--bg);
+    border-radius: 10px;
+    box-shadow: var(--window-shadow), 0 0 0 1px var(--window-ring);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .titlebar {
+    height: 50px;
+    flex: 0 0 50px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 14px;
+  }
+
+  .traffic { display: flex; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.close { background: #FF5F57; }
+  .dot.min { background: #FEBC2E; }
+  .dot.max { background: #28C840; }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--selected);
+    border-radius: 7px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 5px;
+    cursor: default;
+  }
+  .tab svg { width: 13px; height: 13px; opacity: 0.85; }
+  .tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+  }
+  .titlebar-end { justify-self: end; width: 52px; }
+
+  /* ---------------- grouped form ---------------- */
+  .pane {
+    flex: 1;
+    min-height: 0;
+    padding: 4px 20px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .group-title {
+    margin: 8px 2px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .group {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .theme-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .swatch {
+    width: 34px;
+    height: 26px;
+    flex: 0 0 34px;
+    display: flex;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+  }
+  .swatch-side { width: 11px; background: var(--sidebar); }
+  .swatch-body { flex: 1; background: var(--bg); position: relative; }
+  .swatch-dot {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--ambient-glow);
+  }
+  .swatch-dot[data-animated="1"] { box-shadow: 0 0 7px 1px var(--ambient-glow); }
+
+  .theme-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .theme-name-line { display: flex; align-items: center; gap: 6px; }
+  .theme-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .badge {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--accent);
+    background: var(--selected);
+    border-radius: 999px;
+    padding: 2px 5px;
+    line-height: 1;
+  }
+  .badge[hidden] { display: none !important; }
+  .theme-sub { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .change {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 2px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .change:hover { color: var(--text); }
+  .change:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .change svg { width: 9px; height: 9px; }
+
+  /* ---------------- preview ---------------- */
+  .preview {
+    margin-top: 12px;
+    height: 104px;
+    display: flex;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--hairline);
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .preview-sidebar {
+    width: 82px;
+    flex: 0 0 82px;
+    background: var(--sidebar);
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: flex-start;
+  }
+  .nav-pill { padding: 3px 5px; border-radius: 999px; width: fit-content; }
+  .nav-pill.selected { background: var(--selected); }
+  .nav-line { display: block; height: 5px; border-radius: 999px; background: var(--text-3); }
+  .nav-pill.selected .nav-line { background: var(--text-2); }
+
+  .preview-chat { position: relative; flex: 1; min-width: 0; background: var(--bg); }
+  .preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .preview-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+  }
+  .preview-bubble {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--badge-radius);
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .preview-bubble.user { align-self: flex-end; width: 96px; background: var(--selected); }
+  .preview-bubble.assistant { width: 142px; }
+  .line { height: 4px; border-radius: 999px; background: var(--text-3); }
+  .line.strong { background: var(--text); opacity: 0.75; }
+  .preview-spacer { flex: 1; }
+  .preview-composer { display: flex; align-items: center; gap: 6px; }
+  .preview-field {
+    flex: 1;
+    height: 20px;
+    border-radius: var(--control-radius);
+    background: var(--field);
+  }
+  .preview-send { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+
+  .footnote {
+    margin: 12px 2px 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  /* ---------------- theme menu ---------------- */
+  .menu {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    z-index: 40;
+    width: 210px;
+    max-height: 348px;
+    overflow-y: auto;
+    padding: 5px;
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 9px;
+    box-shadow: var(--menu-shadow);
+  }
+  .menu[hidden] { display: none !important; }
+
+  .menu-header {
+    padding: 6px 8px 3px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 22px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu-item:hover, .menu-item:focus-visible { background: var(--selected); outline: none; }
+  .menu-item .check { width: 10px; color: var(--accent); font-size: 11px; }
+  .menu-item .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-left: auto;
+    flex: 0 0 6px;
+  }
+
+  /* ---------------- page chrome ---------------- */
+  .caption {
+    font-size: 11px;
+    color: var(--stage-text);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .caption b { font-weight: 600; color: var(--text-2); }
+  .caption kbd {
+    font: inherit;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--hairline);
+    background: var(--selected);
+  }
+  body[data-menu] .caption { display: none; }
+
+  html[data-capture] body { background: var(--bg); }
+  html[data-capture] .stage { min-height: 100vh; padding: 0; gap: 0; }
+  html[data-capture] .settings-window { box-shadow: none; border-radius: 0; }
+  html[data-capture] .caption { display: none; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="settings-window" role="dialog" aria-label="Settings, Appearance">
+      <header class="titlebar">
+        <div class="traffic" aria-hidden="true">
+          <span class="dot close"></span><span class="dot min"></span><span class="dot max"></span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Settings sections">
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            General
+          </button>
+          <button class="tab active" role="tab" aria-selected="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8a6.2 6.2 0 1 0 0 12.4c1 0 1.6-.7 1.6-1.5 0-.5-.2-.8-.5-1.1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.5-1.4h1.2c1.3 0 2.3-1 2.3-2.3C13.6 4.1 11.1 1.8 8 1.8Z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="5.2" cy="6" r="0.9" fill="currentColor"/><circle cx="8.2" cy="4.6" r="0.9" fill="currentColor"/><circle cx="11" cy="6.2" r="0.9" fill="currentColor"/></svg>
+            Appearance
+          </button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 4h10.8M2.6 8h10.8M2.6 12h10.8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="4" r="1.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.2"/><circle cx="10.6" cy="8" r="1.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.2"/><circle cx="5.2" cy="12" r="1.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.2"/></svg>
+            Advanced
+          </button>
+        </div>
+        <div class="titlebar-end"></div>
+      </header>
+
+      <main class="pane">
+        <h2 class="group-title">Theme</h2>
+        <section class="group">
+          <div class="theme-row">
+            <div class="swatch" aria-hidden="true">
+              <span class="swatch-side"></span>
+              <span class="swatch-body"><span class="swatch-dot" data-animated="0"></span></span>
+            </div>
+            <div class="theme-copy">
+              <div class="theme-name-line">
+                <span class="theme-name" id="theme-name">Dark</span>
+                <span class="badge" id="animated-badge" hidden>ANIMATED</span>
+              </div>
+              <div class="theme-sub" id="theme-sub">Graphite surfaces, soft white text, cyan accent.</div>
+            </div>
+            <button class="change" id="change" aria-haspopup="menu" aria-expanded="false">
+              Change
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.4 6.2 3.6 3.6 3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+            <div class="menu" id="menu" role="menu" aria-label="Choose theme" hidden></div>
+          </div>
+
+          <div class="preview" role="img" aria-label="Theme preview">
+            <div class="preview-sidebar" aria-hidden="true">
+              <div class="nav-pill selected"><span class="nav-line" style="width: 40px"></span></div>
+              <div class="nav-pill"><span class="nav-line" style="width: 34px"></span></div>
+              <div class="nav-pill"><span class="nav-line" style="width: 44px"></span></div>
+            </div>
+            <div class="preview-chat">
+              <canvas class="preview-canvas" id="preview-canvas" aria-hidden="true"></canvas>
+              <div class="preview-content" aria-hidden="true">
+                <div class="preview-bubble user">
+                  <div class="line strong" style="width: 80px"></div>
+                  <div class="line" style="width: 48px"></div>
+                </div>
+                <div class="preview-bubble assistant">
+                  <div class="line strong" style="width: 126px"></div>
+                  <div class="line" style="width: 76px"></div>
+                </div>
+                <div class="preview-spacer"></div>
+                <div class="preview-composer">
+                  <div class="preview-field"></div>
+                  <div class="preview-send"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="footnote">
+          Animated themes draw a slow backdrop behind chat and stop moving when Reduce Motion is on.
+          A theme swaps surfaces, text, accents and corner radii together; Liquid Glass and text size
+          arrive with M6.
+        </p>
+      </main>
+    </div>
+
+    <p class="caption">
+      <b>Settings → Appearance</b>, transcribed from <code>AppearanceSettingsView.swift</code>.
+      Click <kbd>Change</kbd> to open the real menu; the preview canvas uses the same formulas as
+      <code>AmbientBackdrop.swift</code>. This is a mock, not the app.
+    </p>
+  </div>
+<script>
+  // --- token tables, transcribed from the Swift palettes -------------------
+  const MODES = [
+    { id: "system",   title: "System",   sub: "Follows your Mac's appearance.", animated: false },
+    { id: "light",    title: "Light",    sub: "Cool grey surfaces, white cards, cyan accent.", animated: false },
+    { id: "dark",     title: "Dark",     sub: "Graphite surfaces, soft white text, cyan accent.", animated: false },
+    { id: "midnight", title: "Midnight", sub: "Deep indigo surfaces with a violet accent.", animated: false },
+    { id: "ember",    title: "Ember",    sub: "Warm charcoal with an amber accent.", animated: false },
+    { id: "paper",    title: "Paper",    sub: "Cream paper, dark ink, rust accent.", animated: false },
+    { id: "terminal", title: "Terminal", sub: "Phosphor green on near-black, sharp corners.", animated: false },
+    { id: "inferno",  title: "Inferno",  sub: "Embers rise through warm black.", animated: true },
+    { id: "glacier",  title: "Glacier",  sub: "Snow drifts over glacial blue.", animated: true },
+    { id: "circuit",  title: "Circuit",  sub: "Pulses run through a living grid.", animated: true },
+    { id: "arcana",   title: "Arcana",   sub: "Slow motes and rings of violet light.", animated: true },
+    { id: "aurora",   title: "Aurora",   sub: "Slow ribbons of polar light.", animated: true }
+  ];
+
+  const TOKENS = {
+    light: {
+      light: true,
+      vars: {
+        "--bg": "#F6F6F8", "--sidebar": "#EFEFF3", "--panel": "#F9F9FB", "--card": "#FFFFFF",
+        "--field": "#FFFFFF", "--selected": "rgba(0,0,0,0.07)", "--hairline": "rgba(0,0,0,0.08)",
+        "--text": "rgba(0,0,0,0.90)", "--text-2": "rgba(0,0,0,0.58)", "--text-3": "rgba(0,0,0,0.38)",
+        "--accent": "#2EC4F1", "--positive": "#18A96F",
+        "--card-radius": "14px", "--control-radius": "10px", "--composer-radius": "22px", "--badge-radius": "7px"
+      }
+    },
+    dark: {
+      light: false,
+      vars: {
+        "--bg": "#0E0F12", "--sidebar": "#121317", "--panel": "#14161A", "--card": "#191B21",
+        "--field": "#1F2229", "--selected": "rgba(255,255,255,0.10)", "--hairline": "rgba(255,255,255,0.08)",
+        "--text": "rgba(255,255,255,0.92)", "--text-2": "rgba(255,255,255,0.60)", "--text-3": "rgba(255,255,255,0.38)",
+        "--accent": "#2EC4F1", "--positive": "#3DDC97",
+        "--card-radius": "14px", "--control-radius": "10px", "--composer-radius": "22px", "--badge-radius": "7px"
+      }
+    },
+    midnight: {
+      light: false,
+      vars: {
+        "--bg": "#0B0E1A", "--sidebar": "#0F1324", "--panel": "#121730", "--card": "#171C38",
+        "--field": "#1D2344", "--selected": "rgba(255,255,255,0.12)", "--hairline": "rgba(255,255,255,0.09)",
+        "--text": "rgba(242,241,255,0.94)", "--text-2": "rgba(242,241,255,0.62)", "--text-3": "rgba(242,241,255,0.40)",
+        "--accent": "#A78BFA", "--positive": "#5EE2B0",
+        "--card-radius": "16px", "--control-radius": "12px", "--composer-radius": "22px", "--badge-radius": "7px"
+      }
+    },
+    ember: {
+      light: false,
+      vars: {
+        "--bg": "#15100E", "--sidebar": "#1A1412", "--panel": "#1D1714", "--card": "#241C18",
+        "--field": "#2C221E", "--selected": "rgba(255,235,220,0.11)", "--hairline": "rgba(255,235,220,0.10)",
+        "--text": "rgba(247,239,231,0.93)", "--text-2": "rgba(247,239,231,0.62)", "--text-3": "rgba(247,239,231,0.40)",
+        "--accent": "#F09A5C", "--positive": "#93C46B",
+        "--card-radius": "12px", "--control-radius": "9px", "--composer-radius": "18px", "--badge-radius": "6px"
+      }
+    },
+    paper: {
+      light: true,
+      vars: {
+        "--bg": "#F4EFE6", "--sidebar": "#EDE6DA", "--panel": "#F7F3EB", "--card": "#FFFCF6",
+        "--field": "#FFFFFF", "--selected": "rgba(36,30,23,0.08)", "--hairline": "rgba(36,30,23,0.12)",
+        "--text": "rgba(36,30,23,0.92)", "--text-2": "rgba(36,30,23,0.66)", "--text-3": "rgba(36,30,23,0.48)",
+        "--accent": "#B26A3C", "--positive": "#2F7D4F",
+        "--card-radius": "16px", "--control-radius": "12px", "--composer-radius": "26px", "--badge-radius": "8px"
+      }
+    },
+    terminal: {
+      light: false,
+      vars: {
+        "--bg": "#07090A", "--sidebar": "#0A0D0E", "--panel": "#0B0F10", "--card": "#0E1314",
+        "--field": "#111718", "--selected": "rgba(42,227,138,0.14)", "--hairline": "rgba(42,227,138,0.16)",
+        "--text": "rgba(215,251,232,0.94)", "--text-2": "rgba(215,251,232,0.64)", "--text-3": "rgba(215,251,232,0.46)",
+        "--accent": "#2AE38A", "--positive": "#2AE38A",
+        "--card-radius": "5px", "--control-radius": "5px", "--composer-radius": "6px", "--badge-radius": "4px"
+      }
+    },
+    inferno: {
+      light: false,
+      vars: {
+        "--bg": "#140B08", "--sidebar": "#180D09", "--panel": "#1B0F0B", "--card": "#241512",
+        "--field": "#2C1A16", "--selected": "rgba(255,217,194,0.11)", "--hairline": "rgba(255,217,194,0.10)",
+        "--text": "rgba(255,241,232,0.93)", "--text-2": "rgba(255,241,232,0.62)", "--text-3": "rgba(255,241,232,0.40)",
+        "--accent": "#FF8A4C", "--positive": "#9BD37A",
+        "--card-radius": "11px", "--control-radius": "8px", "--composer-radius": "16px", "--badge-radius": "6px"
+      },
+      ambient: { kind: "embers", tint: "#FF7A3C", glow: "#FF2E12", speed: 1, intensity: 1 }
+    },
+    glacier: {
+      light: false,
+      vars: {
+        "--bg": "#081318", "--sidebar": "#0B171D", "--panel": "#0D1A21", "--card": "#12232C",
+        "--field": "#172B35", "--selected": "rgba(230,247,255,0.11)", "--hairline": "rgba(230,247,255,0.10)",
+        "--text": "rgba(230,247,255,0.94)", "--text-2": "rgba(230,247,255,0.64)", "--text-3": "rgba(230,247,255,0.42)",
+        "--accent": "#7FE3FF", "--positive": "#63E0C0",
+        "--card-radius": "16px", "--control-radius": "12px", "--composer-radius": "22px", "--badge-radius": "8px"
+      },
+      ambient: { kind: "snow", tint: "#DFF6FF", glow: "#74C8FF", speed: 0.7, intensity: 0.9 }
+    },
+    circuit: {
+      light: false,
+      vars: {
+        "--bg": "#05090C", "--sidebar": "#071015", "--panel": "#081317", "--card": "#0B1B20",
+        "--field": "#0E2228", "--selected": "rgba(59,240,196,0.13)", "--hairline": "rgba(59,240,196,0.16)",
+        "--text": "rgba(217,255,244,0.94)", "--text-2": "rgba(217,255,244,0.62)", "--text-3": "rgba(217,255,244,0.40)",
+        "--accent": "#3BF0C4", "--positive": "#3BF0C4",
+        "--card-radius": "8px", "--control-radius": "6px", "--composer-radius": "14px", "--badge-radius": "4px"
+      },
+      ambient: { kind: "circuit", tint: "#3BF0C4", glow: "#2E9BFF", speed: 1.1, intensity: 1 }
+    },
+    arcana: {
+      light: false,
+      vars: {
+        "--bg": "#0C0716", "--sidebar": "#100A1D", "--panel": "#120C22", "--card": "#191130",
+        "--field": "#201640", "--selected": "rgba(246,239,255,0.12)", "--hairline": "rgba(246,239,255,0.10)",
+        "--text": "rgba(246,239,255,0.94)", "--text-2": "rgba(246,239,255,0.64)", "--text-3": "rgba(246,239,255,0.42)",
+        "--accent": "#C9A6FF", "--positive": "#74E8B8",
+        "--card-radius": "18px", "--control-radius": "13px", "--composer-radius": "30px", "--badge-radius": "9px"
+      },
+      ambient: { kind: "arcana", tint: "#D3B4FF", glow: "#FF6FD8", speed: 0.55, intensity: 1 }
+    },
+    aurora: {
+      light: false,
+      vars: {
+        "--bg": "#050B10", "--sidebar": "#071017", "--panel": "#08131B", "--card": "#0C1A24",
+        "--field": "#10212C", "--selected": "rgba(233,251,246,0.11)", "--hairline": "rgba(233,251,246,0.10)",
+        "--text": "rgba(233,251,246,0.94)", "--text-2": "rgba(233,251,246,0.64)", "--text-3": "rgba(233,251,246,0.42)",
+        "--accent": "#6FF2C4", "--positive": "#6FF2C4",
+        "--card-radius": "16px", "--control-radius": "12px", "--composer-radius": "26px", "--badge-radius": "8px"
+      },
+      ambient: { kind: "aurora", tint: "#62F2C0", glow: "#8B7DFF", speed: 0.5, intensity: 0.9 }
+    }
+  };
+
+  const params = new URLSearchParams(location.search);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  const previewCanvas = document.getElementById("preview-canvas");
+  const previewContext = previewCanvas.getContext("2d");
+  const changeButton = document.getElementById("change");
+  const menu = document.getElementById("menu");
+  const badge = document.getElementById("animated-badge");
+  const nameLabel = document.getElementById("theme-name");
+  const subLabel = document.getElementById("theme-sub");
+  const swatchDot = document.querySelector(".swatch-dot");
+  const modeIds = MODES.map((mode) => mode.id);
+  let current = params.get("theme") || "dark";
+  if (!modeIds.includes(current)) current = "dark";
+
+  // --- helpers -------------------------------------------------------------
+  function rgba(hex, alpha) {
+    const value = parseInt(hex.slice(1), 16);
+    return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+  }
+
+  function tokensFor(mode) {
+    if (mode === "system") {
+      return window.matchMedia("(prefers-color-scheme: light)").matches ? TOKENS.light : TOKENS.dark;
+    }
+    return TOKENS[mode];
+  }
+
+  function unit(index, salt) {
+    const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  // --- ambient canvas: the same formulas as AmbientBackdrop.swift ----------
+  function wash(ctx, width, height, ambient, power) {
+    const anchors = { embers: [0.5, 0.96], snow: [0.24, 0.08], circuit: [0.5, 0.42], arcana: [0.72, 0.28], aurora: [0.5, 0.16] };
+    const anchor = anchors[ambient.kind];
+    if (!anchor) return;
+    const x = width * anchor[0];
+    const y = height * anchor[1];
+    const radius = Math.max(width, height) * 0.9;
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, rgba(ambient.glow, Math.min(1, 0.26 * power)));
+    gradient.addColorStop(0.45, rgba(ambient.glow, Math.min(1, 0.05 * power)));
+    gradient.addColorStop(1, rgba(ambient.glow, 0));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  function drawEmbers(ctx, width, height, ambient, power, time) {
+    const count = Math.max(10, Math.floor(48 * power));
+    ctx.globalCompositeOperation = "lighter";
+    for (let index = 0; index < count; index += 1) {
+      const lane = unit(index, 11);
+      const offset = unit(index, 12);
+      const pace = ambient.speed * (0.018 + unit(index, 13) * 0.026);
+      const rise = (offset + time * pace) % 1;
+      const sway = Math.sin(time * 0.5 + index * 1.7) * 0.018;
+      const x = width * (lane + sway);
+      const y = height * (1.04 - rise * 1.12);
+      const radius = (0.7 + unit(index, 14) * 2.2) * power;
+      const fade = Math.min(1, Math.sin(rise * Math.PI) * (0.30 + unit(index, 15) * 0.5) * power);
+      ctx.fillStyle = rgba(ambient.tint, fade);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawSnow(ctx, width, height, ambient, power, time) {
+    const count = Math.max(18, Math.floor(78 * power));
+    ctx.globalCompositeOperation = "lighter";
+    for (let index = 0; index < count; index += 1) {
+      const lane = unit(index, 21);
+      const offset = unit(index, 22);
+      const pace = ambient.speed * (0.012 + unit(index, 23) * 0.020);
+      const fall = (offset + time * pace) % 1;
+      const sway = Math.sin(time * 0.4 + index * 0.9) * 0.024;
+      const x = width * (lane + sway);
+      const y = height * (fall * 1.08 - 0.04);
+      const radius = 1.0 + unit(index, 24) * 2.4;
+      const fade = Math.min(1, (0.22 + unit(index, 25) * 0.5) * power * (0.45 + 0.55 * Math.sin(fall * Math.PI)));
+      ctx.fillStyle = rgba(ambient.tint, fade);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawCircuit(ctx, width, height, ambient, power, time) {
+    const spacing = Math.max(28, Math.min(width, height) / 7);
+    ctx.strokeStyle = rgba(ambient.tint, Math.min(1, 0.05 * power));
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = spacing * 0.5; x < width; x += spacing) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = spacing * 0.5; y < height; y += spacing) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+
+    const columns = Math.max(2, Math.floor(width / spacing));
+    const rows = Math.max(2, Math.floor(height / spacing));
+    for (let index = 0; index < 8; index += 1) {
+      const vertical = index % 2 === 0;
+      const travel = (unit(index, 32) + time * ambient.speed * (0.05 + unit(index, 33) * 0.05)) % 1;
+      const laneIndex = Math.floor(unit(index, 31) * 1000) % (vertical ? columns : rows);
+      const lane = spacing * (laneIndex + 0.5);
+      const head = vertical
+        ? { x: lane, y: height * travel }
+        : { x: width * travel, y: lane };
+      const tail = vertical
+        ? { x: lane, y: head.y - 30 }
+        : { x: head.x - 30, y: lane };
+      const pulse = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+      pulse.addColorStop(0, rgba(ambient.tint, 0));
+      pulse.addColorStop(1, rgba(ambient.tint, Math.min(1, 0.55 * power)));
+      ctx.strokeStyle = pulse;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tail.x, tail.y);
+      ctx.lineTo(head.x, head.y);
+      ctx.stroke();
+      ctx.fillStyle = rgba(ambient.tint, Math.min(1, 0.85 * power));
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const sweep = height * ((time * ambient.speed * 0.035) % 1);
+    const sweepGradient = ctx.createLinearGradient(0, sweep - 50, 0, sweep + 50);
+    sweepGradient.addColorStop(0, rgba(ambient.glow, 0));
+    sweepGradient.addColorStop(0.5, rgba(ambient.glow, Math.min(1, 0.09 * power)));
+    sweepGradient.addColorStop(1, rgba(ambient.glow, 0));
+    ctx.fillStyle = sweepGradient;
+    ctx.fillRect(0, sweep - 50, width, 100);
+
+    for (let index = 0; index < 10; index += 1) {
+      const x = spacing * (Math.floor(unit(index, 41) * 1000) % columns + 0.5);
+      const y = spacing * (Math.floor(unit(index, 42) * 1000) % rows + 0.5);
+      const blink = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.9 + index * 1.4));
+      ctx.fillStyle = rgba(ambient.tint, Math.min(1, blink * power));
+      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    }
+  }
+
+  function drawSparkle(ctx, x, y, radius, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - radius, y);
+    ctx.lineTo(x + radius, y);
+    ctx.moveTo(x, y - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.stroke();
+  }
+
+  function drawArcana(ctx, width, height, ambient, power, time) {
+    const centers = [
+      { x: width * 0.72, y: height * 0.30 },
+      { x: width * 0.26, y: height * 0.72 }
+    ];
+    centers.forEach((center, ring) => {
+      const radius = Math.min(width, height) * (0.18 + ring * 0.10);
+      ctx.strokeStyle = rgba(ambient.tint, Math.min(1, 0.10 * power));
+      ctx.lineWidth = 1;
+      ctx.setLineDash([1.5, 6]);
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    ctx.globalCompositeOperation = "lighter";
+    const count = Math.max(12, Math.floor(32 * power));
+    for (let index = 0; index < count; index += 1) {
+      const center = centers[index % centers.length];
+      const orbit = Math.min(width, height) * (0.14 + unit(index, 51) * 0.28);
+      const pace = ambient.speed * (0.10 + unit(index, 52) * 0.22);
+      const direction = index % 2 === 0 ? 1 : -1;
+      const angle = unit(index, 53) * 2 * Math.PI + time * pace * direction;
+      const x = center.x + Math.cos(angle) * orbit;
+      const y = center.y + Math.sin(angle) * orbit * 0.72;
+      const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 1.1 + index * 2.3));
+      const radius = (0.8 + unit(index, 54) * 2.0) * (0.7 + 0.3 * twinkle);
+      ctx.fillStyle = rgba(ambient.tint, Math.min(1, twinkle * power));
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let index = 0; index < 6; index += 1) {
+      const center = centers[index % centers.length];
+      const orbit = Math.min(width, height) * (0.20 + unit(index, 55) * 0.24);
+      const pace = ambient.speed * (0.06 + unit(index, 56) * 0.10);
+      const angle = unit(index, 57) * 2 * Math.PI - time * pace;
+      const twinkle = 0.30 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.8 + index * 1.9));
+      drawSparkle(
+        ctx,
+        center.x + Math.cos(angle) * orbit,
+        center.y + Math.sin(angle) * orbit * 0.7,
+        (3 + unit(index, 58) * 5) * power,
+        rgba(ambient.glow, Math.min(1, twinkle * power))
+      );
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawAurora(ctx, width, height, ambient, power, time) {
+    ctx.globalCompositeOperation = "lighter";
+    for (let index = 0; index < 36; index += 1) {
+      const x = width * unit(index, 71);
+      const y = height * unit(index, 72) * 0.7;
+      const twinkle = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.7 + index));
+      ctx.fillStyle = rgba(ambient.tint, Math.min(1, twinkle * power));
+      ctx.beginPath();
+      ctx.arc(x, y, 0.4 + unit(index, 73) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "screen";
+    const bands = Math.max(2, Math.floor(5 * power));
+    for (let band = 0; band < bands; band += 1) {
+      const base = height * (0.10 + band * 0.075);
+      const amplitude = height * (0.05 + unit(band, 61) * 0.05);
+      const frequency = 1.1 + unit(band, 62) * 1.6;
+      const drift = time * ambient.speed * (0.12 + unit(band, 63) * 0.10) + unit(band, 64) * 6;
+      const steps = 24;
+      const ribbonHeight = height * 0.16;
+      ctx.beginPath();
+      for (let step = 0; step <= steps; step += 1) {
+        const progress = step / steps;
+        const wave = Math.sin(progress * frequency * 2 * Math.PI + drift) * amplitude;
+        const ripple = Math.sin(progress * 8 + drift * 1.7) * amplitude * 0.25;
+        const x = width * progress;
+        const y = base + wave + ripple;
+        if (step === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let step = steps; step >= 0; step -= 1) {
+        const progress = step / steps;
+        const wave = Math.sin(progress * frequency * 2 * Math.PI + drift) * amplitude;
+        const ripple = Math.sin(progress * 8 + drift * 1.7) * amplitude * 0.25;
+        ctx.lineTo(width * progress, base + wave + ripple + ribbonHeight);
+      }
+      ctx.closePath();
+      const gradient = ctx.createLinearGradient(0, base, 0, base + ribbonHeight);
+      gradient.addColorStop(0, rgba(ambient.tint, 0));
+      gradient.addColorStop(0.33, rgba(ambient.tint, Math.min(1, 0.16 * power)));
+      gradient.addColorStop(0.66, rgba(ambient.glow, Math.min(1, 0.07 * power)));
+      gradient.addColorStop(1, rgba(ambient.glow, 0));
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawPreview(time) {
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const width = previewCanvas.clientWidth;
+    const height = previewCanvas.clientHeight;
+    if (width < 2 || height < 2) return;
+    if (previewCanvas.width !== Math.round(width * ratio) || previewCanvas.height !== Math.round(height * ratio)) {
+      previewCanvas.width = Math.round(width * ratio);
+      previewCanvas.height = Math.round(height * ratio);
+    }
+    previewContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    previewContext.clearRect(0, 0, width, height);
+    const ambient = tokensFor(current).ambient;
+    if (!ambient) return;
+    const power = Math.min(1.4, ambient.intensity * 0.75);
+    wash(previewContext, width, height, ambient, power);
+    if (ambient.kind === "embers") drawEmbers(previewContext, width, height, ambient, power, time);
+    if (ambient.kind === "snow") drawSnow(previewContext, width, height, ambient, power, time);
+    if (ambient.kind === "circuit") drawCircuit(previewContext, width, height, ambient, power, time);
+    if (ambient.kind === "arcana") drawArcana(previewContext, width, height, ambient, power, time);
+    if (ambient.kind === "aurora") drawAurora(previewContext, width, height, ambient, power, time);
+  }
+
+  let frameHandle = 0;
+  function startPreview() {
+    cancelAnimationFrame(frameHandle);
+    // Draw at once: the first paint must not wait for an animation frame, and a
+    // snapshot renderer may never run one.
+    drawPreview(0);
+    if (reduce.matches) return;
+    const tick = (now) => {
+      drawPreview(now / 1000);
+      frameHandle = requestAnimationFrame(tick);
+    };
+    frameHandle = requestAnimationFrame(tick);
+  }
+
+  // --- the pane ------------------------------------------------------------
+  function applyTheme() {
+    const tokens = tokensFor(current);
+    const meta = MODES.find((mode) => mode.id === current);
+    Object.entries(tokens.vars).forEach(([name, value]) => root.style.setProperty(name, value));
+    root.dataset.light = tokens.light ? "1" : "0";
+    const glow = tokens.ambient ? tokens.ambient.glow : tokens.vars["--accent"];
+    root.style.setProperty("--ambient-glow", glow);
+    root.style.setProperty(
+      "--stage",
+      `radial-gradient(720px 460px at 18% 0%, ${rgba(tokens.vars["--accent"], 0.12)} 0%, transparent 64%), ` +
+      `radial-gradient(620px 420px at 86% 100%, ${rgba(glow, 0.10)} 0%, transparent 58%), ${tokens.vars["--bg"]}`
+    );
+    root.style.setProperty("--stage-text", tokens.light ? "rgba(36,30,23,0.52)" : "rgba(255,255,255,0.42)");
+    root.style.setProperty("--window-ring", tokens.light ? "rgba(20,26,40,0.16)" : "rgba(255,255,255,0.10)");
+    root.style.setProperty(
+      "--window-shadow",
+      tokens.light ? "0 26px 64px rgba(20,26,40,0.22)" : "0 30px 70px rgba(0,0,0,0.55)"
+    );
+    nameLabel.textContent = meta.title;
+    subLabel.textContent = meta.sub;
+    badge.hidden = !meta.animated;
+    swatchDot.dataset.animated = meta.animated ? "1" : "0";
+    buildMenu();
+    startPreview();
+  }
+
+  function buildMenu() {
+    menu.innerHTML = "";
+    const groups = [
+      { label: "Still", items: MODES.filter((mode) => !mode.animated) },
+      { label: "Animated", items: MODES.filter((mode) => mode.animated) }
+    ];
+    for (const group of groups) {
+      const header = document.createElement("div");
+      header.className = "menu-header";
+      header.textContent = group.label;
+      menu.appendChild(header);
+      for (const mode of group.items) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "menu-item";
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", String(mode.id === current));
+        const check = document.createElement("span");
+        check.className = "check";
+        check.textContent = mode.id === current ? "\u2713" : "";
+        const label = document.createElement("span");
+        label.textContent = mode.title;
+        item.append(check, label);
+        // Mock-only cue for the animated group: the native menu shows checkmarks only.
+        if (mode.animated) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.style.background = TOKENS[mode.id].vars["--accent"];
+          dot.style.boxShadow = `0 0 6px ${TOKENS[mode.id].ambient.glow}`;
+          item.appendChild(dot);
+        }
+        item.addEventListener("click", () => {
+          current = mode.id;
+          applyTheme();
+          closeMenu();
+        });
+        menu.appendChild(item);
+      }
+    }
+  }
+
+  function openMenu() {
+    menu.hidden = false;
+    changeButton.setAttribute("aria-expanded", "true");
+    const checked = menu.querySelector('[aria-checked="true"]');
+    if (checked) checked.focus({ preventScroll: true });
+  }
+
+  function closeMenu() {
+    menu.hidden = true;
+    changeButton.setAttribute("aria-expanded", "false");
+  }
+
+  changeButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (menu.hidden) openMenu();
+    else closeMenu();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (menu.hidden) return;
+    if (menu.contains(event.target) || changeButton.contains(event.target)) return;
+    closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      closeMenu();
+      changeButton.focus();
+    }
+  });
+
+  reduce.addEventListener("change", startPreview);
+  window.addEventListener("resize", () => drawPreview(performance.now() / 1000));
+
+  if (params.has("capture")) root.dataset.capture = "";
+  applyTheme();
+  if (params.get("menu") === "1") {
+    document.body.dataset.menu = "1";
+    openMenu();
+  }
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

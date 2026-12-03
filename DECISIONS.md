@@ -216,3 +216,22 @@ values (accent `Brand.cyan`), so this adds choices without changing either exist
 `docs/chat-ui-mock.html` carries the same palettes as CSS variables and selects them with
 `?theme=`; those values are a transcription for review and are not read by the app, so a palette
 change must be made in `Theme+Palettes.swift` first and mirrored in the mock.
+
+## D-018 · Animated themes are palette data plus one renderer — 2026-12-03
+
+Five palettes (Inferno, Glacier, Circuit, Arcana, Aurora) carry a `Theme.Ambient` descriptor:
+kind, tint, glow, intensity and speed. The theme stays the single source of truth and no view
+names a palette by hand: `AmbientBackdrop` switches on the kind and draws one `Canvas` at 24 Hz.
+
+- The layer sits behind the chat transcript only. Sidebars, cards, the inspector and Settings stay
+  opaque, so text never has to stay legible over a moving translucent surface.
+- Every position is a pure function of a seeded index and the timeline date. Resizing or redrawing
+  cannot reshuffle particles, and no per-frame `random()` can flicker.
+- Reduce Motion pauses the timeline and draws one representative frame; the tint stays, motion
+  stops. There is no separate "animate" setting to keep in sync with the system one.
+- Still palettes carry `.none` and keep painting only `background`, so Dark, Light, Midnight,
+  Ember, Paper and Terminal are unchanged. Spacing and springs remain shared (D-017).
+- Cost is one Canvas, no timers, no retained state and no per-window observers. It has not been
+  measured on the target Mac; the app build is blocked on this host.
+- `docs/settings-mock.html` and `docs/chat-ui-mock.html` reproduce the same formulas in JavaScript
+  for review. They are transcriptions, not the app; a renderer change must update both.

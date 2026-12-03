@@ -12,6 +12,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
     case ember
     case paper
     case terminal
+    case inferno
+    case glacier
+    case circuit
+    case arcana
+    case aurora
 
     public var id: String { rawValue }
 
@@ -24,6 +29,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .ember: return "Ember"
         case .paper: return "Paper"
         case .terminal: return "Terminal"
+        case .inferno: return "Inferno"
+        case .glacier: return "Glacier"
+        case .circuit: return "Circuit"
+        case .arcana: return "Arcana"
+        case .aurora: return "Aurora"
         }
     }
 
@@ -37,6 +47,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .ember: return "Warm charcoal with an amber accent."
         case .paper: return "Cream paper, dark ink, rust accent."
         case .terminal: return "Phosphor green on near-black, sharp corners."
+        case .inferno: return "Embers rise through warm black."
+        case .glacier: return "Snow drifts over glacial blue."
+        case .circuit: return "Pulses run through a living grid."
+        case .arcana: return "Slow motes and rings of violet light."
+        case .aurora: return "Slow ribbons of polar light."
         }
     }
 
@@ -45,6 +60,16 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .system: return nil
         case .light, .paper: return .light
         case .dark, .midnight, .ember, .terminal: return .dark
+        case .inferno, .glacier, .circuit, .arcana, .aurora: return .dark
+        }
+    }
+
+    /// Animated palettes draw a backdrop; still ones only paint tokens. The
+    /// Settings menu groups by this, so a new case must answer it deliberately.
+    public var isAnimated: Bool {
+        switch self {
+        case .inferno, .glacier, .circuit, .arcana, .aurora: return true
+        case .system, .light, .dark, .midnight, .ember, .paper, .terminal: return false
         }
     }
 }
