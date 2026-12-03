@@ -93,6 +93,9 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 - [~] Animated backdrops in the running app, the Settings menu rendering and Reduce Motion are
       **not verified** — blocked on the same missing Xcode/macOS 14 SDK; only the HTML mocks were
       viewed, and the Xcode build is still required.
+- [x] The design layer and `AmbientBackdrop` typechecked against the installed macOS SDK
+      (Swift 5.7, 0 warnings), and `ThemeTests` typechecked with an XCTest shim; the full
+      Swift 6.1/Xcode build remains blocked on this host.
 - [x] Window shell: 260 pt sidebar, centre page, Inspector and Preview panels, tabbed when narrow
 - [x] EventBus actor + `AppEvent` with every case required by section 4
 - [x] GRDB `AppDatabase` (WAL) with `v1_initial` migration for project/chat/message
