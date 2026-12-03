@@ -79,6 +79,8 @@ public struct Theme: @unchecked Sendable {
     public let panelBackground: Color
     public let cardBackground: Color
     public let fieldBackground: Color
+    /// The theme's one prominent colour: send, onboarding buttons, live marks.
+    public let accent: Color
     public let hoverBackground: Color
     public let selectedBackground: Color
     public let hairline: Color
@@ -102,6 +104,7 @@ public struct Theme: @unchecked Sendable {
         panelBackground: Color(studioHex: 0x14161A),
         cardBackground: Color(studioHex: 0x191B21),
         fieldBackground: Color(studioHex: 0x1F2229),
+        accent: Brand.cyan,
         hoverBackground: Color.white.opacity(0.06),
         selectedBackground: Color.white.opacity(0.10),
         hairline: Color.white.opacity(0.08),
@@ -128,6 +131,7 @@ public struct Theme: @unchecked Sendable {
         panelBackground: Color(studioHex: 0xF9F9FB),
         cardBackground: Color.white,
         fieldBackground: Color(studioHex: 0xFFFFFF),
+        accent: Brand.cyan,
         hoverBackground: Color.black.opacity(0.04),
         selectedBackground: Color.black.opacity(0.07),
         hairline: Color.black.opacity(0.08),
@@ -149,9 +153,13 @@ public struct Theme: @unchecked Sendable {
 
     public static func resolve(mode: ThemeMode, system: ColorScheme) -> Theme {
         switch mode {
-        case .dark: return .dark
-        case .light: return .light
         case .system: return system == .dark ? .dark : .light
+        case .light: return .light
+        case .dark: return .dark
+        case .midnight: return .midnight
+        case .ember: return .ember
+        case .paper: return .paper
+        case .terminal: return .terminal
         }
     }
 }

@@ -279,7 +279,7 @@ Implemented in source:
 - GRDB `AppDatabase` with v1 migration and chat/message/project records.
 - `HardwareProfiler` (sysctl + Metal + IOKit + disk), chip bandwidth lookup, byte formatting,
   `AppMemoryProbe`.
-- Theme tokens (dark/light/system), brand gradient, mode accents, motion springs.
+- Theme tokens (dark/light/system plus Midnight, Ember, Paper, Terminal), brand gradient, mode accents, motion springs.
 - Shell: sidebar, page router, right-panel host (Inspector + Preview, tabbed when narrow),
   streaming chat, model/engine pages, Inspector cards with real hardware/app-memory values,
   Debug page.

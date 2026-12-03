@@ -198,3 +198,21 @@ checks the lifecycle but not SwiftUI, GRDB or a real engine. XCTest itself has n
 or run here. `docs/chat-ui-mock.html` is a static
 transcription of the chat surfaces and theme tokens for visual review only; it is not the app
 and proves nothing about how SwiftUI renders.
+
+## D-017 · Themes are token palettes, not per-view skins — 2026-12-03
+
+The theme menu in Settings offers complete palettes rather than a colour picker: Dark, Light,
+System, Midnight (indigo/violet), Ember (warm charcoal/amber), Paper (cream/rust ink) and Terminal
+(phosphor green, sharp corners). A palette sets every `Theme` token, including one `accent` used
+for the send button and onboarding buttons, so no view names a palette or reads a brand colour for
+chrome. `ThemeMode`'s raw values stay stable for the settings file; an unknown case still resets
+only the appearance section through the existing decode fallback. `system` remains the only case
+that follows the Mac.
+
+Palettes deliberately do not change spacing or motion: rhythm and springs are shared, so a theme
+cannot make the app feel like a different application. Dark and Light keep their exact previous
+values (accent `Brand.cyan`), so this adds choices without changing either existing look.
+
+`docs/chat-ui-mock.html` carries the same palettes as CSS variables and selects them with
+`?theme=`; those values are a transcription for review and are not read by the app, so a palette
+change must be made in `Theme+Palettes.swift` first and mirrored in the mock.

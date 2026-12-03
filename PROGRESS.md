@@ -79,7 +79,9 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 
 - [x] `project.yml` with LocalStudio, LocalStudioCore package, LocalStudioHelper stub, LocalStudioTests
 - [x] One scheme (`LocalStudio`) with build/test/run/archive actions
-- [x] Theme tokens + brand gradient + mode accents + motion springs, dark/light/system
+- [x] Theme tokens + brand gradient + mode accents + motion springs, dark/light/system, plus
+      four named palettes (Midnight, Ember, Paper, Terminal) chosen from a menu in Settings →
+      Appearance; the chat's accent now comes from the theme (`Theme.accent`).
 - [x] Window shell: 260 pt sidebar, centre page, Inspector and Preview panels, tabbed when narrow
 - [x] EventBus actor + `AppEvent` with every case required by section 4
 - [x] GRDB `AppDatabase` (WAL) with `v1_initial` migration for project/chat/message

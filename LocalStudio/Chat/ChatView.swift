@@ -189,7 +189,7 @@ struct ChatView: View {
                 .frame(maxWidth: 420)
             Button("Add GGUF…") { chooseModel() }
                 .buttonStyle(.borderedProminent)
-                .tint(Brand.cyan)
+                .tint(theme.accent)
         }
         .padding(theme.spacing.lg)
         .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous))
@@ -217,7 +217,7 @@ struct ChatView: View {
                 .foregroundStyle(theme.textTertiary)
             Link("Get llama.cpp", destination: URL(string: "https://github.com/ggml-org/llama.cpp/releases/latest")!)
                 .buttonStyle(.borderedProminent)
-                .tint(Brand.cyan)
+                .tint(theme.accent)
         }
         .padding(theme.spacing.lg)
         .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous))
@@ -278,7 +278,7 @@ struct ChatView: View {
                             .font(.system(size: 22))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(chat.canSend ? Brand.cyan : theme.textTertiary)
+                    .foregroundStyle(chat.canSend ? theme.accent : theme.textTertiary)
                     .disabled(!chat.canSend)
                     .keyboardShortcut(.return, modifiers: [.command])
                     .help("Send")
