@@ -65,16 +65,8 @@ struct MessageBubble: View {
             Text(message.isStreaming ? "…" : "No content")
                 .font(theme.fonts.body)
                 .foregroundStyle(theme.textTertiary)
-        } else if let attributed = try? AttributedString(markdown: message.content) {
-            Text(attributed)
-                .font(theme.fonts.body)
-                .foregroundStyle(theme.textPrimary)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(message.content)
-                .font(theme.fonts.body)
-                .foregroundStyle(theme.textPrimary)
+            MarkdownText(markdown: message.content)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

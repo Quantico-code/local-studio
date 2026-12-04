@@ -9,7 +9,7 @@ struct SidebarTelemetry: View {
     @Environment(\.studioTheme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
                 Text("TELEMETRY")
                     .font(.system(size: 10, weight: .semibold))
@@ -44,7 +44,7 @@ struct SidebarTelemetry: View {
                     color: Brand.cyan,
                     lineWidth: 5
                 )
-                .frame(width: 50, height: 50)
+                .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("CONTEXT (SAMPLE)")
                         .font(.system(size: 9, weight: .semibold))
@@ -80,7 +80,7 @@ struct SidebarTelemetry: View {
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(10)
+        .padding(8)
         .background(
             theme.cardBackground.opacity(theme.isLit ? 0.78 : 1),
             in: RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
@@ -103,7 +103,7 @@ struct SidebarTelemetry: View {
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundStyle(theme.textSecondary)
             }
-            Sparkline(values: values, color: color, height: 20)
+            Sparkline(values: values, color: color, height: 18)
         }
     }
 

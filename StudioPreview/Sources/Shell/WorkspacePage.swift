@@ -51,7 +51,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .video: return "film"
         case .threeD: return "cube.transparent"
         case .knowledge: return "books.vertical"
-        case .missions: return "flag.checkered"
+        case .missions: return "flag.fill"
         case .browser: return "globe"
         case .connectors: return "puzzlepiece.extension"
         case .skills: return "sparkles"

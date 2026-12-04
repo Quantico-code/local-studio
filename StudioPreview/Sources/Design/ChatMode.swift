@@ -32,7 +32,7 @@ enum ChatMode: String, Codable, CaseIterable, Identifiable {
         case .chat: return "bubble.left"
         case .plan: return "list.bullet.rectangle"
         case .build: return "hammer"
-        case .mission: return "flag.checkered"
+        case .mission: return "flag.fill"
         }
     }
 }

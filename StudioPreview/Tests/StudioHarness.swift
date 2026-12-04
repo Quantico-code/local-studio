@@ -138,6 +138,37 @@ struct StudioHarness {
             check(gpu >= 0 && gpu <= 100, "live GPU reading is a percentage")
         }
 
+        // Markdown: every block type used by the sample replies survives parsing.
+        let markdown = """
+        Intro paragraph.
+
+        - **Bold** bullet
+        - second
+
+        1. first
+        2. second
+
+        ```swift
+        let x = 1
+        ```
+
+        | Figure | Meaning |
+        | --- | --- |
+        | Download | what lands |
+        | Resident | memory |
+        """
+        let blocks = MarkdownParser.blocks(from: markdown)
+        check(blocks.count == 7, "markdown keeps one block per construct")
+        check(blocks.first == .paragraph("Intro paragraph."), "markdown keeps paragraphs")
+        check(blocks.filter { if case .bullet = $0 { return true } else { return false } }.count == 2,
+              "markdown keeps bullet items")
+        check(blocks.contains(.ordered(marker: "2.", text: "second")), "markdown keeps ordered items")
+        check(blocks.contains(.code("let x = 1")), "markdown keeps fenced code")
+        check(blocks.contains(.table(
+            header: ["Figure", "Meaning"],
+            rows: [["Download", "what lands"], ["Resident", "memory"]]
+        )), "markdown keeps tables")
+
         // Xenon bridge result decoding and token-speed arithmetic.
         let xenonJSON = """
         {"ok": true, "prompt": "expanded", "tokens": 42, "token_seconds": 0.5,
