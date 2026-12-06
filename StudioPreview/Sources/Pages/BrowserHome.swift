@@ -9,7 +9,7 @@ enum BrowserHome {
     <html lang="en">
     <head>
     <meta charset="utf-8">
-    <title>Local Studio · research</title>
+    <title>Hearth · research</title>
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
@@ -57,7 +57,7 @@ enum BrowserHome {
     <main>
       <div class="eyebrow">Agent browser · local start page</div>
       <h1>Read the source, not the summary.</h1>
-      <p class="lede">This page ships inside Local Studio Shell. Type an address above to load a real page;
+      <p class="lede">This page ships inside Hearth. Type an address above to load a real page;
       links below open in this view. Remote loading can be switched off in the side panel.</p>
       <div class="grid">
         <a class="card" href="https://developer.apple.com/documentation/webkit/wkwebview">

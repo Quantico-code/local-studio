@@ -45,6 +45,27 @@ final class XenonStore: ObservableObject {
     private var generation = UUID()
     private var buffer = ""
 
+    init() {
+        // Read state once at launch instead of mutating it from onAppear: on
+        // macOS 12 a published change during the Models page's first layout
+        // can re-enter the layout pass and keep the window from appearing.
+        installedTierIDs = Self.findInstalledTiers(tiers)
+    }
+
+    private static func findInstalledTiers(_ tiers: [XenonTier]) -> Set<String> {
+        var found: Set<String> = []
+        for tier in tiers {
+            let directory = XenonPaths.tierDirectory(tier.id)
+            let script = directory.appendingPathComponent("xenon.py")
+            let python = directory.appendingPathComponent(".venv/bin/python")
+            if FileManager.default.fileExists(atPath: script.path),
+               FileManager.default.isExecutableFile(atPath: python.path) {
+                found.insert(tier.id)
+            }
+        }
+        return found
+    }
+
     var selectedTier: XenonTier {
         tiers.first { $0.id == selectedTierID } ?? tiers[0]
     }
@@ -75,17 +96,7 @@ final class XenonStore: ObservableObject {
     }
 
     func refreshInstallations() {
-        var found: Set<String> = []
-        for tier in tiers {
-            let directory = XenonPaths.tierDirectory(tier.id)
-            let script = directory.appendingPathComponent("xenon.py")
-            let python = directory.appendingPathComponent(".venv/bin/python")
-            if FileManager.default.fileExists(atPath: script.path),
-               FileManager.default.isExecutableFile(atPath: python.path) {
-                found.insert(tier.id)
-            }
-        }
-        installedTierIDs = found
+        installedTierIDs = Self.findInstalledTiers(tiers)
     }
 
     // MARK: - Install

@@ -10,8 +10,8 @@ fi
 
 DEST="${HOME}/Applications"
 mkdir -p "${DEST}"
-rm -rf "${DEST}/Local Studio Shell.app"
-cp -R "build/Local Studio Shell.app" "${DEST}/Local Studio Shell.app"
+rm -rf "${DEST}/Hearth.app"
+cp -R "build/Hearth.app" "${DEST}/Hearth.app"
 
-echo "installed ${DEST}/Local Studio Shell.app"
-open "${DEST}/Local Studio Shell.app"
+echo "installed ${DEST}/Hearth.app"
+open "${DEST}/Hearth.app"

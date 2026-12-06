@@ -41,14 +41,6 @@ struct DemoChat: Identifiable {
     var messages: [DemoMessage]
 }
 
-struct DemoLibraryFile: Identifiable {
-    let id = UUID()
-    let name: String
-    let size: String
-    let folder: String
-    var exists: Bool
-}
-
 struct DemoRole: Identifiable {
     let id: String
     let name: String
@@ -109,7 +101,7 @@ struct DemoJob: Identifiable {
 
 enum DemoData {
     static let greeting =
-        "This is the Local Studio shell: the real window, sidebar, chat, inspector, theme tokens and ambient renderer, running against sample data. Nothing talks to an engine."
+        "This is Hearth: a real harness UI for local models. Pick Ollama, Strata, pi, the DeepSeek Harness or an OpenAI-compatible server in Harnesses. Until you do, replies are clearly labelled samples."
 
     static let replies: [String] = [
         """

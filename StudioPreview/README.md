@@ -1,11 +1,15 @@
-# Local Studio Shell (preview)
+# Hearth (preview)
 
-A standalone macOS app that runs the Local Studio UI against sample data, so the
-whole window can be tried without Xcode or the macOS 14 build. It is a **shell**:
-no engine, no database and no bundled model files. Generated image and video
-results are labelled sample simulations and the illustrations ship in the app;
-the Browser page is a real `WKWebView`, and the optional Xenon card can drive a
-user-installed text-to-3D pipeline. Nothing else leaves the Mac.
+A local AI studio for macOS 12+: chat, agents, models, image, video, 3D and
+knowledge in one window, with a **real harness layer** underneath chat. Pick
+Ollama, Strata, the DeepSeek Harness, pi, oh-my-pi, llama.cpp, LM Studio, vLLM
+or any OpenAI-compatible server; Hearth submits each request in that harness's
+own format and shows the live metrics it can actually observe. An offline sample
+route keeps the tour working when no runtime is installed.
+
+Hearth is a supervisor, not an inference engine. It bundles no weights and
+reimplements no model runtime. Xenon-1 remains an optional, gated external
+text-to-3D pipeline with its own installer and bridge.
 
 Built for **macOS 12 or later** with whatever Swift toolchain is installed
 (Command Line Tools are enough). On this machine: macOS 12.7.6, Swift 5.7.2,
@@ -14,130 +18,197 @@ SDK 13.1.
 ## Run
 
 ```bash
-./build.sh          # compiles Sources into build/Local Studio Shell.app
-./test.sh           # headless checks plus the Xenon bridge fixture
-./install.sh        # builds, copies to ~/Applications and opens it
+./build.sh                  # compiles Sources into build/Hearth.app
+./test.sh                   # headless checks plus the Xenon and harness fixtures
+./live_harness.sh           # optional: real Ollama load + chat, needs a running server
+./live_cli_harness.sh       # optional: one real prompt through pi, dsh and omp
+./install.sh                # builds, copies to ~/Applications/Hearth.app, opens it
 ./install.sh --skip-build   # copies the existing build and opens it
 ```
 
-`test.sh` compiles the same sources minus `App.swift` into a small command-line
-harness and drives the state directly, so no window (or Screen Time allowance) is
-needed. It covers indexed-only knowledge search, imported citations, URL scheme
-refusal, image/video timer completion, mission approval and timer ownership,
-connector grants, the shared blockout counts, the GPU parser and the Xenon
-bridge output. The bridge test runs against a local stand-in module, so it needs
-no GPU, model download or network.
+`test.sh` compiles the same sources minus `App.swift` into a command-line
+harness and drives the state directly, so no window is needed. It covers the
+feature simulations, Markdown, the Xenon bridge, every harness request encoder,
+the NDJSON/SSE/JSONL parsers, Ollama model decoding and the download catalogue.
+The bridge test runs against a local stand-in module, so it needs no GPU, model
+download or network.
 
-The first build is slow on an older Mac (about 4–5 minutes at `-O`); later runs
-reuse nothing because each build starts clean. `--page=image` (or any page raw
-value) opens that page directly; it is how every screen is checked:
+The first build is slow on an older Mac (about 4–5 minutes at `-O`). `--page=image`
+(or any page raw value) opens that page directly:
 
 ```bash
-open -n "$HOME/Applications/Local Studio Shell.app" --args --page=image
+open -n "$HOME/Applications/Hearth.app" --args --page=image
 ```
 
-## What actually works
+## Harnesses that actually run
 
-- **All 17 themes**, still and animated, from the Settings window, the toolbar
-  palette menu, the Theme menu, or `⌘,` → Appearance. The choice persists in
-  `UserDefaults`.
-- **Ten ambient renderers** on one 24 Hz `Canvas`: embers, snow, circuit, arcana,
-  aurora, nebula, petals, rain with lightning, bubbles and a neon horizon. They
-  draw behind chat *and* behind the rest of the shell for lit palettes. Reduce
-  Motion freezes the frame and keeps the tint.
-- **Theme character**: lit palettes change card borders, glows, selection edges,
-  message entrance travel and animation tempo, not only colour.
-- **Chat** with a real composer (`NSTextView`), streaming sample replies, phase
-  transitions (engine → load → read → first token → write), stop, new chat and
-  chat history. Nothing is generated; the reply text is canned and says so.
-- **Inspector** with live phase, sample token counts and this Mac's measured
-  memory.
-- **Models**: fit calculator for the sample catalogue entry, variant picker, a
-  real `NSOpenPanel` import that lists the chosen GGUF and its size, and the two
-  Xenon-1 text-to-3D recipes with gated install/status controls. The GGUF file is
-  not read or loaded.
-- **Agents**: topology graph, role inspector, goal editor, and a simulated
-  scheduler that moves jobs across the board when you press Run team.
-- **Image**: prompt box, negative prompt, style chips, aspect, steps and seed.
-  Generate runs a 2.2 s local simulation and adds one of four bundled
-  illustrations to the gallery; results keep their seed and steps, and the
-  selected still can be shown in the Preview panel.
-- **Video**: storyboard player with a moving playhead (stills, not decoded
-  frames), shot list, project queue and a simulated 3 s storyboard generation.
-- **3D**: a live Canvas wireframe ridge with orbit/pitch/zoom, four material
-  tints, triangle budget and a real Wavefront OBJ export of a generated blockout.
-  A Xenon-1 card can run an installed Prime/Apex recipe, show its generated PNG,
-  token count/speed when exposed, image and mesh stage times, and open the GLB.
-  The sample viewport and the Xenon GLB are separate and labelled as such. The
-  Blender button only changes a sample status; no socket is opened.
-- **Live telemetry** in the left sidebar: GPU utilization from the accelerator's
-  IOReport statistics, a live sample-stream token-rate sparkline, a context
-  donut with prompt/completion counts, and image/mesh/Xenon timings. Missing
-  values are em dashes; nothing is filled with fake samples.
-- **Knowledge**: import a text, Markdown, CSV, JSON or Swift file (or any file by
-  name), read its paragraphs locally, reindex sample documents and search only
-  indexed chunks. Hand-authored documents cite real pages; imports are split
-  into sections and honestly cite page 1 because the shell cannot know a page
-  count.
-- **Missions**: a sample mission plan with visible steps, token count, an
-  approval gate, run/pause/approve/reset and a new-mission sheet. A timer
-  advances the sample steps; no model is called.
-- **Browser**: a real `WKWebView` with back/forward, reload, address bar, a
-  bundled start page, session log, a non-persistent data store and a switch that
-  cancels remote HTTP(S) navigation.
-- **Preview** (toolbar eye): shows the still selected on the Image page. With
-  both right panels open on a window under 1,700 pt they share one tabbed panel,
-  so the page keeps a usable width; two-column pages switch to one column when
-  the centre is narrower than 700 pt.
-- **Connectors**: four sample MCP-style services with per-tool risk and allow
-  switches; disconnecting clears write/execute grants. Add connector creates a
-  local definition only.
-- **Skills**: list and editor for name, trigger, instructions and enabled state,
-  with add, save, revert and delete. Definitions are local; use counts are
-  sample values.
-- **Engines**: detection state and a real file picker for a `llama-server`
-  binary; no process is started.
-- **Performance / Debug**: measured chip, cores, memory, OS and the app's own
-  footprint via `task_info`; every shell event is listed.
-- Settings: General, Appearance and Advanced, with a live 104-pt theme preview.
+The **Harnesses** page selects the chat route. Each card states its transport and
+wire format; the page shows the exact request Hearth builds.
 
-## What is deliberately not here
+| Harness | How Hearth talks to it |
+| --- | --- |
+| **Ollama** | `POST /api/chat`, streaming NDJSON, `keep_alive` and final `eval_count` / `eval_duration` metrics. Installed tags come from `/api/tags`, resident models from `/api/ps`. |
+| **Strata** | Strata's local OpenAI-compatible server on `127.0.0.1:8080`, `POST /v1/chat/completions` with SSE. Start it with `strata launch … --no-tui`. |
+| **DeepSeek Harness** | The official `dsh` CLI in `--profile headless --json` mode; NDJSON `text` events are streamed into the transcript, with the `final` event as fallback. |
+| **DeepSeek API** | `POST /chat/completions` at `api.deepseek.com`, current `deepseek-flash` / `deepseek-v4-pro` model IDs. The key lives in the login Keychain. |
+| **pi** | `pi --mode json` in the background; `message_update.text_delta` events stream tokens and `message_end` is the fallback. |
+| **oh-my-pi** | `omp --model <provider/model> -p` with stdout streamed as it arrives. Its built-in `ollama/` route speaks the OpenAI Responses API, so it needs Ollama 0.13.3+; older servers need a chat-completions provider in `~/.omp/agent/models.yml`. |
+| **llama.cpp / LM Studio / vLLM / custom** | Their OpenAI-compatible `/v1/chat/completions` SSE endpoints, with a configurable base URL, model and optional bearer token. |
+| **Offline sample** | The canned preview replies. Clearly labelled SAMPLE; no socket is opened. |
 
-- No llama.cpp, no built-in inference, no bundled model weights, no database, no
-  project storage, no diffusion or video engine, no 3D renderer and no Blender
-  socket. Xenon is an optional, user-installed external pipeline; the app ships
-  only its installer and bridge, not the closed Xenon code or weights.
+The chat header shows **LIVE** or **SAMPLE**, the active harness and model, and a
+menu to switch either. Stop cancels the HTTP task or terminates the CLI process.
+
+### DeepSeek Harness against a local server
+
+`dsh` ships a DeepSeek route; pointing it at Ollama takes three settings, all
+outside Hearth. It also needs `pnpm` on `PATH` for its plugin manager, and the
+provider adapter has to come from the `next` tag so it matches the runtime:
+
+```bash
+npm install -g pnpm @deepseek-ai/dsh@latest
+dsh plugin --profile headless add @deepseek-ai/dsh-llm-pi-ai@next
+```
+
+Then declare the route in `~/.dsh/settings.yaml` (the plugin's `latest` tag is a
+stale pre-release that fails to load; `@next` matches `dsh` itself):
+
+```yaml
+llm-pi-ai:
+  providers:
+    ollama:
+      apiKeyEnv: OLLAMA_API_KEY
+      api: openai-completions
+      baseURL: http://127.0.0.1:11434/v1
+      compat: { supportsDeveloperRole: false, maxTokensField: max_tokens }
+      models:
+        - { id: qwen3:4b, contextWindow: 8192, maxTokens: 2048 }
+agent-default-model: { provider: ollama, model: qwen3:4b }
+```
+
+`apiKeyEnv` is required even for loopback: the adapter reads the reference, not
+the variable, and a bare `apiKey` is not part of its schema. Hearth exports the
+key from the harness row as both `DEEPSEEK_API_KEY` and `OLLAMA_API_KEY`, so
+either name works without touching `launchctl`. Pick a tag whose Ollama template
+supports tools — `dsh` always sends tool definitions, so a model without them
+answers `400 … does not support tools`.
+Errors are shown in the transcript as errors, never replaced with a fake answer.
+Token counts and speeds come from the harness's usage data (or wall time for a
+CLI run); missing values stay em dashes.
+
+### oh-my-pi against Ollama
+
+`omp` finds Ollama on `127.0.0.1:11434` and needs no key, but its built-in
+`ollama/` provider speaks the OpenAI **Responses** API (`POST /v1/responses`),
+which Ollama only serves from **0.13.3**. On an older server every prompt ends in
+`404 404 page not found`; Hearth's error text names this workaround. Declare a
+chat-completions provider in `~/.omp/agent/models.yml` instead:
+
+```yaml
+providers:
+  ollama-chat:
+    baseUrl: http://127.0.0.1:11434/v1
+    api: openai-completions
+    auth: none
+    compat: { maxTokensField: max_tokens, supportsToolChoice: false }
+```
+
+`omp models refresh ollama-chat` then lists the installed tags, and a selector
+like `ollama-chat/qwen3:4b` works in the harness row.
+
+**Load into RAM**: the Models page lists installed Ollama tags. `Load` sends
+`keep_alive: -1` through `/api/generate`; `Unload` sends `0`. A plain prompt also
+loads the model with a 15-minute keep-alive, so the first request is simply
+slower. The resident size comes from `/api/ps`.
+
+**Context window**: Ollama allocates its KV cache from `num_ctx`, so reserving one
+large window for a short chat wastes memory that could hold weights. Hearth's
+**Auto** mode estimates the conversation it is about to send and grows `num_ctx`
+in coarse steps (2k, 3k, 4k, 6k, 8k … up to a 32k ceiling by default), keeping
+1.25× plus 768 tokens of headroom for the reply. Steps matter: changing `num_ctx` reloads the model, so
+the window only moves when a chat crosses a step. The estimate is a character
+heuristic and is calibrated from the `prompt_eval_count` Ollama reports, so it
+converges on the real tokenizer. **Fixed** always reserves the chosen ceiling.
+The Harnesses page shows the last prompt's estimate, the reserved window, the
+model-card maximum and a warning when a chat reaches the ceiling. Only Ollama
+takes a per-request window; Strata, llama.cpp, LM Studio, vLLM and custom servers
+allocate theirs at launch, and Hearth says so instead of pretending to resize it.
+
+## Model downloads
+
+The Models page carries a checked catalogue (**4 Dec 2026**) of official Hugging
+Face repositories:
+
+- **Qwen4-35B-A3B** (featured, Apache-2.0, 1M context, text/image/video) and its
+  FP8 checkpoint.
+- The Qwen3.8 line, Qwen3 dense 0.6B–32B, Qwen3-30B-A3B, Qwen3-Coder,
+  Qwen3-VL, Qwen3-Omni, Qwen3-Embedding, Qwen2.5, Qwen2.5-Coder, Qwen2.5-VL,
+  QwQ, Qwen-Image, Qwen3-TTS and Qwen3-ASR.
+- Major open models: Llama 4 Scout/Maverick, Llama 3.3, DeepSeek V4.1 Flash and
+  R1, Gemma 4, Mistral Small 4, Magistral, Devstral, GPT-OSS, Kimi K2.6, GLM-5,
+  MiniMax M2.5, Phi-4, Granite 4.2 and Nemotron 3.
+
+Each row opens the model card and copies the matching `ollama pull` command when
+an official Ollama tag exists. Hearth itself does not download weights.
+
+## What else works
+
+- **17 themes**, still and animated, persisted in `UserDefaults`; ten ambient
+  Canvas renderers; reduce-motion support.
+- **Chat** with a real composer, Markdown blocks (paragraphs, lists, tables,
+  fenced code, inline code), sample streaming, history, Stop and new chat.
+- **Live sidebar telemetry**: GPU utilization, token rate, context donut and
+  image/Xenon timings. Missing readings stay em dashes.
+- **Models**: live Ollama inventory and loading, the 47-model download
+  catalogue, and the two gated Xenon-1 Prime/Apex recipes.
+- **Agents / Missions**: simulated topology, scheduler and approval gate. No
+  model is called.
+- **Image / Video**: local sample simulations over bundled stills, each labelled.
+- **3D**: orbitable sample blockout with a real OBJ export; Xenon runs a real
+  user-installed pipeline and opens its PNG/GLB.
+- **Knowledge**: local text/Markdown/CSV/JSON import and indexed-only search.
+- **Browser**: a real `WKWebView` with a non-persistent store and a remote-URL
+  switch.
+- **Connectors / Skills / Performance / Debug**: local definitions and measured
+  hardware, with no remote calls.
+
+## Network and privacy
+
+- Chat uses whichever harness you select. Local harnesses are addressed on
+  loopback; DeepSeek API and any custom HTTP endpoint receive only the requests
+  you send through them.
+- The Browser is the other network surface, using the Mac's normal access.
+- API keys are stored in the login Keychain (`com.hearth.harness`), not in
+  `UserDefaults`, the project, logs or chat.
+- No telemetry, account or database.
 - Xenon's official setup supports Apple Silicon with 24 GB+ unified memory, or
-  Linux with a 24 GB+ CUDA GPU. This preview app targets macOS 12 and does not
-  run the pipeline on an Intel Mac; the UI explains that instead of faking a run.
-- Image and video generation are local sample simulations over bundled
-  illustrations; the pages say so, and every result is marked as a sample.
-- Agent jobs and mission steps are timers over sample data; no model is called.
-- The Browser is the only network surface. It uses the Mac's normal access and
-  says which pages loaded or failed.
-- The sample catalogue numbers are from the repo's catalogue entry, not measured
-  on this Mac. Xenon timings only appear after a real run; the Prime/Apex model
-  sizes and memory fit are deliberately not invented.
-- Only the app's own theme preference is written to disk.
-- The full app's macOS 14-only surfaces (Liquid Glass, `@Observable`, newer
-  `NavigationSplitView`) are not used; this shell has its own window chrome.
+  Linux with a 24 GB+ CUDA GPU. This Mac is Intel, so the UI explains that
+  instead of faking a run.
+
+## Deliberately not here
+
+No embedded inference, no bundled weights, no database, no project storage, no
+diffusion or video engine, no 3D renderer and no Blender socket. Image, video,
+agent and mission results are samples and say so. The full app's macOS 14-only
+surfaces are not used.
 
 ## Layout
 
 ```
-Resources/Samples  four bundled illustrations used by Image, Video and 3D
-Resources/Xenon    setup script, Python bridge and Xenon integration notes
-Sources/Design     theme tokens, 17 palettes, ambient descriptors, brand
-Sources/Render     AmbientBackdrop + the ten Canvas effects
-Sources/State      PreviewStore, FeatureStore, sample data, measured MachineInfo
-Sources/Shell      window, sidebar, page router, right panel
-Sources/Chat       chat view, message bubble, NSTextView composer
-Sources/Pages      every page: agents, models, image, video, 3D, knowledge,
-                   missions, browser, connectors, skills, engines, performance,
-                   debug
-Sources/Inspector  inspector panel, cards, hardware
-Sources/Preview    Preview panel (shows the selected still on Image)
-Sources/Settings   custom Settings window and Appearance
+Resources/AppIcon.icns  Hearth app icon
+Resources/Samples       four bundled illustrations used by Image, Video and 3D
+Resources/Xenon         setup script, Python bridge and Xenon integration notes
+Sources/Design          theme tokens, 17 palettes, ambient descriptors, brand
+Sources/Render          AmbientBackdrop + the ten Canvas effects
+Sources/State           PreviewStore, HarnessStore/Client/Formats, ModelCatalog,
+                        FeatureStore, sample data, measured MachineInfo
+Sources/Shell           window, sidebar, page router, right panel
+Sources/Chat            chat view, message bubble, Markdown, NSTextView composer
+Sources/Pages           every page, including Harnesses, Models, the download
+                        catalogue and installed-model loading
+Sources/Inspector       inspector panel, cards, hardware
+Sources/Preview         Preview panel (shows the selected still on Image)
+Sources/Settings        custom Settings window and Appearance
 ```
 
 The design files are a copy of `LocalStudioCore/Sources/.../Design` with Swift 6

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="Local Studio Shell"
+APP_NAME="Hearth"
 BUNDLE="build/${APP_NAME}.app"
 ARCH="$(uname -m)"
 SDK="$(xcrun --show-sdk-path)"
@@ -35,6 +35,7 @@ if ! swiftc \
 fi
 
 cp Resources/Info.plist "${BUNDLE}/Contents/Info.plist"
+cp Resources/AppIcon.icns "${BUNDLE}/Contents/Resources/AppIcon.icns"
 if [ -d Resources/Samples ]; then
   cp -R Resources/Samples "${BUNDLE}/Contents/Resources/"
 fi

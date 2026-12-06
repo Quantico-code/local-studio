@@ -11,6 +11,7 @@ enum ChatPhase: String {
     case think
     case write
     case done
+    case failed
 
     var title: String {
         switch self {
@@ -22,6 +23,7 @@ enum ChatPhase: String {
         case .think: return "Thinking"
         case .write: return "Writing"
         case .done: return "Done"
+        case .failed: return "Harness error"
         }
     }
 
@@ -35,20 +37,22 @@ enum ChatPhase: String {
         case .think: return "brain"
         case .write: return "pencil"
         case .done: return "checkmark.circle"
+        case .failed: return "exclamationmark.triangle"
         }
     }
 
     var isLive: Bool {
         switch self {
         case .engine, .load, .read, .firstToken, .think, .write: return true
-        case .idle, .done: return false
+        case .idle, .done, .failed: return false
         }
     }
 }
 
 /// All shell state in one observable object: selection, panels, the sample
 /// conversation, the simulated team run and the chosen theme. No engine and no
-/// database; the only network surface is the Browser page.
+/// database; network traffic only leaves the Mac through the chosen harness or
+/// the Browser page.
 final class PreviewStore: ObservableObject {
     static let shared = PreviewStore()
 
@@ -72,21 +76,11 @@ final class PreviewStore: ObservableObject {
     @Published var lastSeconds = 1.8
     @Published var liveTokensPerSecond: Double = 0
     @Published var liveTokenCount = 0
-    @Published var capGB = 56
     @Published var goalDraft = "A cold-light title screen for a small exploration game: one ridge, one figure, a slow parallax drift, and a playable loop that starts the game."
-    @Published var library: [DemoLibraryFile] = [
-        DemoLibraryFile(
-            name: "Qwen3.8-Flash-Next-STQ-2.75bpw.gguf",
-            size: "48.2 GB",
-            folder: "~/Models",
-            exists: true
-        )
-    ]
     @Published var jobs: [DemoJob] = DemoData.jobs
     @Published var teamRunning = false
     @Published var selectedRoleID: String? = "director"
     @Published var selectedJobID: String?
-    @Published var engineDetected = true
     @Published var selectedMode: ChatMode = .chat
     @Published var defaultMode: ChatMode = .chat
     @Published var idleUnload = 15
@@ -94,9 +88,9 @@ final class PreviewStore: ObservableObject {
     @Published var eventLog: [String] = [
         "launch · hardware scan complete",
         "settings · appearance restored",
-        "catalog · 1 verified entry",
-        "engine · llama.cpp detected"
+        "harness · select a route to go live"
     ]
+    @Published var lastError: String?
 
     private let defaults = UserDefaults.standard
     private static let themeKey = "preview.theme"
@@ -105,6 +99,11 @@ final class PreviewStore: ObservableObject {
     private var pendingWords: [String] = []
     private var assistantID: UUID?
     private var jobTimer: Timer?
+    var usingHarness = false
+    var liveStart = Date()
+    var liveAssistantID: UUID?
+    var liveUsageTokens: Int?
+    var liveUsageSeconds: Double?
 
     var theme: Theme {
         Theme.resolve(mode: themeMode, system: systemScheme)
@@ -130,6 +129,15 @@ final class PreviewStore: ObservableObject {
         if CommandLine.arguments.contains("--preview") {
             previewVisible = true
         }
+        // A live harness starts on a blank chat: the shipped transcript is a
+        // sample, and mixing it with real tokens would misreport the session.
+        if !HarnessStore.shared.isSample {
+            messages = []
+            currentTitle = "New chat"
+            lastPromptTokens = 0
+            lastCompletionTokens = 0
+            lastSeconds = 0
+        }
     }
 
     // MARK: - Chat
@@ -139,12 +147,26 @@ final class PreviewStore: ObservableObject {
         guard !text.isEmpty, !isStreaming else { return }
         draft = ""
         messages.append(DemoMessage(role: .user, content: text))
-        beginReply(for: text)
+        if HarnessStore.shared.isSample {
+            beginReply(for: text)
+        } else {
+            beginHarnessReply()
+        }
     }
 
     func stop() {
         guard isStreaming else {
             phase = .idle
+            return
+        }
+        if usingHarness {
+            HarnessStore.shared.cancel()
+            finalizeLivePartial()
+            usingHarness = false
+            isStreaming = false
+            phase = .idle
+            commitCurrentChat()
+            log("chat · harness run stopped by the user")
             return
         }
         streamTimer?.invalidate()
@@ -173,6 +195,7 @@ final class PreviewStore: ObservableObject {
     }
 
     private func beginReply(for prompt: String) {
+        usingHarness = false
         let reply = DemoData.replies[abs(prompt.hashValue % 997) % DemoData.replies.count]
         pendingWords = reply.split(separator: " ").map(String.init)
         assistantID = nil
@@ -251,7 +274,7 @@ final class PreviewStore: ObservableObject {
         }
     }
 
-    private func commitCurrentChat() {
+    func commitCurrentChat() {
         guard let lastUser = messages.last(where: { $0.role == .user }) else { return }
         let title = String(lastUser.content.prefix(42))
         if let id = currentChatID, let index = chats.firstIndex(where: { $0.id == id }) {

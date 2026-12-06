@@ -8,6 +8,7 @@ struct StudioPreviewApp: App {
     @ObservedObject private var features = FeatureStore.shared
     @ObservedObject private var telemetry = TelemetryStore.shared
     @ObservedObject private var xenon = XenonStore.shared
+    @ObservedObject private var harness = HarnessStore.shared
 
     var body: some Scene {
         WindowGroup {
@@ -16,6 +17,7 @@ struct StudioPreviewApp: App {
                 .environmentObject(features)
                 .environmentObject(telemetry)
                 .environmentObject(xenon)
+                .environmentObject(harness)
         }
         .commands { commands }
 
@@ -67,9 +69,13 @@ final class PreviewAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: url) {
+            NSApp.applicationIconImage = icon
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
-            window.title = "Local Studio Shell"
+            window.title = "Hearth"
             window.setContentSize(NSSize(width: 1320, height: 860))
             window.center()
             window.makeKeyAndOrderFront(nil)

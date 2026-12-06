@@ -55,8 +55,8 @@ struct DebugView: View {
     private var startupInfo: some View {
         InspectorCard("Startup") {
             MetricRow(label: "State", value: "ready")
-            MetricRow(label: "App", value: "Local Studio Shell 0.1 preview")
-            MetricRow(label: "Bundle", value: "com.localstudio.shell.preview")
+            MetricRow(label: "App", value: "Hearth 0.2 preview")
+            MetricRow(label: "Bundle", value: "com.hearth.studio")
             MetricRow(label: "Support folder", value: supportFolder)
             MetricRow(label: "Database", value: "not opened (preview)")
             MetricRow(label: "Counts", value: "\(store.chats.count) chats · \(store.messages.count) messages · 0 projects")
@@ -73,7 +73,6 @@ struct DebugView: View {
                 .fixedSize(horizontal: false, vertical: true)
             pathRow("Application Support", exists: FileManager.default.fileExists(atPath: supportFolder))
             pathRow("Theme preference", exists: true)
-            MetricRow(label: "Models on disk", value: "\(store.library.filter(\.exists).count) in library")
         }
     }
 
@@ -117,7 +116,7 @@ struct DebugView: View {
 
     private func copyReport() {
         let text = """
-        Local Studio Shell preview
+        Hearth preview
         Model: \(MachineInfo.model)
         Chip: \(MachineInfo.chip)
         Cores: \(MachineInfo.cores)

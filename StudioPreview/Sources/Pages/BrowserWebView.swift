@@ -57,7 +57,7 @@ struct BrowserWebView: NSViewRepresentable {
                 features.browserAddress = url.absoluteString
                 loadedAddress = url.absoluteString
             } else {
-                features.browserDidLoad(title: webView.title ?? "Local Studio · research")
+                features.browserDidLoad(title: webView.title ?? "Hearth · research")
                 features.browserAddress = "localstudio://home"
                 loadedAddress = "localstudio://home"
             }

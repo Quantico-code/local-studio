@@ -248,7 +248,7 @@ struct ThreeDView: View {
         panel.nameFieldStringValue = "ridge-blockout.obj"
         panel.allowedContentTypes = [UTType(filenameExtension: "obj") ?? .data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        var lines = ["# Local Studio Shell · sample ridge blockout", "o ridge"]
+        var lines = ["# Hearth · sample ridge blockout", "o ridge"]
         let columns = RidgeBlockout.columns
         let rows = RidgeBlockout.rows
         for row in 0...rows {

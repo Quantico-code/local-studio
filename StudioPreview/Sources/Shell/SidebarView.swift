@@ -4,6 +4,7 @@ import SwiftUI
 struct SidebarView: View {
     @EnvironmentObject private var store: PreviewStore
     @EnvironmentObject private var telemetry: TelemetryStore
+    @ObservedObject private var harness = HarnessStore.shared
     @Environment(\.studioTheme) private var theme
     @State private var search = ""
 
@@ -14,6 +15,7 @@ struct SidebarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            brandHeader
             newChatButton
             ScrollView {
                 VStack(alignment: .leading, spacing: theme.spacing.lg) {
@@ -29,7 +31,55 @@ struct SidebarView: View {
             footer
         }
         .background(theme.sidebarBackground.opacity(theme.isLit ? 0.90 : 1))
-        .onAppear { telemetry.start() }
+        .onAppear {
+            telemetry.start()
+            harness.start()
+        }
+    }
+
+    private var brandIcon: NSImage? {
+        guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") else { return nil }
+        return NSImage(contentsOf: url)
+    }
+
+    private var brandHeader: some View {
+        HStack(spacing: 8) {
+            Group {
+                if let icon = brandIcon {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .interpolation(.high)
+                } else {
+                    Image(systemName: "flame.fill")
+                        .resizable()
+                        .foregroundStyle(Brand.gradient)
+                }
+            }
+            .frame(width: 22, height: 22)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Hearth")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.textPrimary)
+                Text("LOCAL AI STUDIO")
+                    .font(.system(size: 7, weight: .semibold))
+                    .tracking(0.9)
+                    .foregroundStyle(theme.textTertiary)
+            }
+            Spacer(minLength: 4)
+            Text(harness.isSample ? "sample" : "live")
+                .font(.system(size: 8, weight: .medium))
+                .foregroundStyle(harness.isSample ? theme.warning : theme.positive)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(
+                    (harness.isSample ? theme.warning : theme.positive).opacity(0.12),
+                    in: Capsule()
+                )
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 2)
     }
 
     private var newChatButton: some View {
@@ -197,9 +247,9 @@ struct SidebarView: View {
                 .help("Hardware and startup diagnostics")
             }
             HStack(spacing: 4) {
-                Text(store.engineDetected ? "llama.cpp detected" : "No engine detected")
+                Text(harness.footerStatus)
                 Spacer(minLength: 4)
-                Text("preview")
+                Text("v0.2")
             }
             .font(theme.fonts.caption)
             .foregroundStyle(theme.textTertiary)

@@ -197,6 +197,253 @@ struct StudioHarness {
             failures += 1
         }
 
+        // Harness formats: each request is encoded in the harness's own shape.
+        if let data = try? HarnessFormats.ollamaChatBody(
+            model: "qwen3:4b",
+            messages: [ChatTurn(role: "user", content: "Hello")],
+            keepAlive: "15m"
+        ), let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            check(object["model"] as? String == "qwen3:4b", "Ollama body carries the model tag")
+            check(object["stream"] as? Bool == true, "Ollama body asks for NDJSON streaming")
+            check(object["keep_alive"] as? String == "15m", "Ollama body keeps the model warm")
+            let messages = object["messages"] as? [[String: Any]]
+            check(messages?.first?["content"] as? String == "Hello", "Ollama body carries chat turns")
+            let options = object["options"] as? [String: Any]
+            check(options?["num_ctx"] as? Int == 8192, "Ollama body sets a real context window")
+        } else {
+            print("FAIL  Ollama request encodes")
+            failures += 1
+        }
+
+        if let data = try? HarnessFormats.ollamaKeepAliveBody(model: "qwen3:4b", keepAlive: -1),
+           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            check(object["keep_alive"] as? Int == -1, "load pins the model in RAM indefinitely")
+        } else {
+            print("FAIL  Ollama load request encodes")
+            failures += 1
+        }
+
+        if let preset = HarnessPreset.find("strata") {
+            check(HarnessFormats.chatEndpoint(preset: preset, base: "http://127.0.0.1:8080")?.absoluteString
+                  == "http://127.0.0.1:8080/v1/chat/completions", "Strata uses OpenAI chat completions")
+        }
+        if let preset = HarnessPreset.find("deepseek") {
+            check(HarnessFormats.chatEndpoint(preset: preset, base: "https://api.deepseek.com")?.absoluteString
+                  == "https://api.deepseek.com/chat/completions", "DeepSeek uses its documented chat path")
+        }
+        if let preset = HarnessPreset.find("ollama") {
+            check(HarnessFormats.chatEndpoint(preset: preset, base: "http://127.0.0.1:11434")?.absoluteString
+                  == "http://127.0.0.1:11434/api/chat", "Ollama uses its native chat API")
+        }
+
+        let ollamaChunk = """
+        {"model":"qwen3:4b","message":{"role":"assistant","content":"Hi"},"done":false}
+        """
+        check(HarnessFormats.parseOllamaLine(ollamaChunk) == [.text("Hi")], "Ollama NDJSON yields a text delta")
+        let ollamaFinal = """
+        {"model":"qwen3:4b","message":{"role":"assistant","content":""},"done":true,"eval_count":18,"eval_duration":52479709,"prompt_eval_count":11}
+        """
+        let finalEvents = HarnessFormats.parseOllamaLine(ollamaFinal)
+        check(finalEvents.contains(.usage(tokens: 18, seconds: 0.052479709, promptTokens: 11)),
+              "Ollama final chunk exposes real token metrics")
+        check(finalEvents.contains(.done), "Ollama final chunk closes the stream")
+
+        let openAILine = "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"},\"finish_reason\":null}]}"
+        check(HarnessFormats.parseOpenAILine(openAILine) == [.text("Hello")], "OpenAI SSE yields a delta")
+        check(HarnessFormats.parseOpenAILine("data: [DONE]") == [.done], "OpenAI SSE terminates on DONE")
+
+        let piLine = """
+        {"type":"message_update","assistantMessageEvent":{"type":"text_delta","delta":"Hel"}}
+        """
+        check(HarnessFormats.parsePiLine(piLine) == [.text("Hel")], "Pi JSONL yields text deltas")
+        let piFinal = """
+        {"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Hello"}]}}
+        """
+        check(HarnessFormats.parsePiLine(piFinal) == [.finalText("Hello")], "Pi final message is a fallback")
+        check(HarnessFormats.parseDshLine("{\"type\":\"text\",\"text\":\"Done\"}") == [.text("Done")],
+              "DeepSeek Harness NDJSON yields text")
+
+        if let pi = HarnessPreset.find("pi") {
+            let args = HarnessFormats.cliArguments(preset: pi, prompt: "Review this", model: "qwen3:4b")
+            check(args.contains("--mode") && args.contains("json"), "Pi runs in JSONL mode")
+            check(args.last == "Review this", "Pi receives the prompt as one argument")
+        }
+        if let dsh = HarnessPreset.find("deepseek-harness") {
+            let args = HarnessFormats.cliArguments(preset: dsh, prompt: "Fix it", model: "")
+            check(args.prefix(3) == ["--profile", "headless", "--json"], "DSH uses its headless profile")
+            check(!dsh.acceptsPromptModel, "DSH hides the unused model field")
+        }
+        if let omp = HarnessPreset.find("omp") {
+            check(omp.acceptsPromptModel, "oh-my-pi accepts a provider/model selector")
+            let args = HarnessFormats.cliArguments(preset: omp, prompt: "Hi", model: "ollama/qwen3:4b")
+            check(args.contains("--model") && args.contains("ollama/qwen3:4b"),
+                  "oh-my-pi receives its model flag before the prompt")
+            check(args.last == "Hi" && args.contains("-p"), "oh-my-pi runs one-shot print mode")
+        }
+
+        // CLI transport: stream NDJSON from a real child process, not just a parser.
+        let fixturePath = NSTemporaryDirectory() + "hearth-cli-fixture.sh"
+        try? "#!/bin/sh\nprintf '%s\\n' '{\"type\":\"text\",\"text\":\"Hello\"}'\nprintf '%s\\n' '{\"type\":\"text\",\"text\":\" world\"}'\n"
+            .write(toFile: fixturePath, atomically: true, encoding: .utf8)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fixturePath)
+        var cliText = ""
+        var cliDone = false
+        var cliFailure: String?
+        let cliRun = HarnessCLIRun(
+            executable: fixturePath,
+            arguments: [],
+            environment: ProcessInfo.processInfo.environment,
+            workingDirectory: NSTemporaryDirectory(),
+            parseLines: true,
+            parser: HarnessFormats.parseDshLine,
+            onEvents: { events in
+                for event in events {
+                    if case .text(let text) = event { cliText += text }
+                }
+            },
+            onFailure: { cliFailure = $0 },
+            onComplete: { cliDone = true }
+        )
+        do {
+            try cliRun.start()
+        } catch {
+            cliFailure = error.localizedDescription
+        }
+        let cliDeadline = Date().addingTimeInterval(2)
+        while !cliDone && cliFailure == nil && Date() < cliDeadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+        check(cliText == "Hello world", "CLI transport streams child-process NDJSON")
+        check(cliDone && cliFailure == nil, "CLI transport completes cleanly")
+        try? FileManager.default.removeItem(atPath: fixturePath)
+        if let custom = HarnessPreset.find("custom") {
+            check(custom.needsKey, "custom endpoint offers a bearer token field")
+            check(!custom.requiresKey, "custom endpoint keeps its bearer token optional")
+        }
+        check(HarnessFormats.bearerHeaders(apiKey: "secret")["Authorization"] == "Bearer secret",
+              "custom bearer token produces an Authorization header")
+        check(HarnessFormats.bearerHeaders(apiKey: nil).isEmpty,
+              "absent custom token sends no Authorization header")
+        let cliPath = HarnessStore.cliPath(existing: "/usr/bin:/bin")
+        check(cliPath.hasSuffix("/usr/bin:/bin"), "CLI harnesses keep the inherited PATH")
+        check(HarnessStore.executableFolders.contains { $0.hasSuffix(".local/bin") },
+              "CLI harnesses see the user binary folder")
+        check(HarnessStore.executableFolders.contains { $0.hasSuffix("pi-node/current/bin") },
+              "CLI harnesses see the Node.js pi installed")
+
+        let tagsJSON = """
+        {"models":[{"name":"qwen3:4b","model":"qwen3:4b","size":2497293931,
+        "modified_at":"2026-11-21T12:51:17Z","details":{"family":"qwen3","parameter_size":"4.0B","quantization_level":"Q4_K_M"}}]}
+        """
+        if let data = tagsJSON.data(using: .utf8) {
+            let models = HarnessFormats.parseOllamaTags(data)
+            check(models.count == 1, "Ollama tags decode")
+            check(models.first?.name == "qwen3:4b", "Ollama tag keeps its name")
+            check(models.first?.quantization == "Q4_K_M", "Ollama tag keeps its quantisation")
+        }
+        let psJSON = """
+        {"models":[{"name":"qwen3:4b","size":2497293931,"size_vram":2497293931,"expires_at":"2026-12-04T20:00:00Z"}]}
+        """
+        if let data = psJSON.data(using: .utf8) {
+            let loaded = HarnessFormats.parseOllamaPS(data)
+            check(loaded.first?.sizeVRAM == 2497293931, "Ollama loaded model reports resident bytes")
+        }
+
+        // Model catalogue: official links, unique ids and full Qwen coverage.
+        check(ModelCatalog.all.count >= 45, "model catalogue is broad")
+        check(ModelCatalog.all.filter { $0.family == .qwen }.count >= 25, "Qwen family is well covered")
+        check(ModelCatalog.all.filter { $0.family == .major }.count >= 18, "major open models are covered")
+        check(Set(ModelCatalog.all.map(\.id)).count == ModelCatalog.all.count, "catalogue ids are unique")
+        check(ModelCatalog.all.allSatisfy { $0.url.scheme == "https" && $0.repo.contains("/") },
+              "every catalogue entry has an official https repo")
+        check(ModelCatalog.featured?.repo == "Qwen/Qwen4-35B-A3B", "Qwen4-35B-A3B is featured with the official repo")
+        check(ModelCatalog.featured?.ollamaTag == "qwen4:35b-a3b", "Qwen4 has an Ollama tag")
+
+        // Context budget: auto grows the window with the chat instead of reserving one large window.
+        check(ContextBudget.estimateTokens("") == 1, "empty text still costs one token")
+        let latinEstimate = ContextBudget.estimateTokens(String(repeating: "a", count: 400))
+        check(latinEstimate >= 100 && latinEstimate <= 120, "latin text estimates near four characters per token")
+        check(ContextBudget.estimateTokens(String(repeating: "模", count: 40)) >= 40,
+              "wide characters cost at least one token each")
+        check(ContextBudget.window(required: 100, ceiling: 32_768) == 2_048, "short chat reserves the smallest window")
+        check(ContextBudget.window(required: 2_000, ceiling: 32_768) == 4_096, "a 2k prompt reserves 4k")
+        check(ContextBudget.window(required: 4_000, ceiling: 32_768) == 6_144, "a 4k prompt reserves 6k")
+        check(ContextBudget.window(required: 100_000, ceiling: 32_768) == 32_768, "auto never exceeds the ceiling")
+        check(ContextBudget.window(required: 100_000, ceiling: 5_000) == 4_096,
+              "a ceiling between steps uses the step below it")
+        check(ContextBudget.window(required: 20_000, ceiling: 32_768) > ContextBudget.window(required: 2_000, ceiling: 32_768),
+              "the auto window grows with the prompt")
+        check(ContextBudget.window(required: 0, ceiling: 32_768) == 2_048, "an empty chat starts at the floor")
+        check(ContextBudget.label(512) == "512", "small windows stay exact")
+        check(ContextBudget.label(8_192) == "8k", "window labels are compact")
+        check(ContextBudget.label(1_048_576) == "1M", "million-token labels are compact")
+        check(ContextBudget.overflows(required: 40_000, window: 32_768), "overflow is reported, not silent")
+        check(!ContextBudget.overflows(required: 1_000, window: 2_048), "short prompts do not overflow")
+        let tight = ContextBudget.window(required: 6_000, ceiling: 8_192)
+        check(ContextBudget.overflows(required: 6_000, window: tight),
+              "a capped window still reports the overflow")
+        check(ContextBudget.summary(required: 6_000, window: tight) == "8k · 0 headroom",
+              "the headroom line uses the same reserve as the warning")
+        check(ContextBudget.calibrate(1, actual: 200, estimated: 100) > 1, "a low estimate raises the calibration")
+        check(ContextBudget.calibrate(1, actual: 50, estimated: 100) < 1, "a high estimate lowers the calibration")
+        let hi = [ChatTurn(role: "user", content: "Hi")]
+        let longChat = [ChatTurn(role: "user", content: String(repeating: "context ", count: 500))]
+        check(ContextBudget.estimate(messages: longChat) > ContextBudget.estimate(messages: hi),
+              "the estimate grows with the conversation")
+        check(ContextBudget.estimate(messages: hi, calibration: 2) > ContextBudget.estimate(messages: hi),
+              "calibration scales the estimate")
+        check(ModelCatalog.contextTokens("1M") == 1_048_576, "model card windows parse")
+        check(ModelCatalog.contextTokens("256K → 1M") == 1_048_576, "ranged model card windows use the maximum")
+        check(ModelCatalog.advertisedContext(ollamaTag: "qwen4:35b-a3b") == 1_048_576,
+              "the featured model advertises its window")
+
+        // The store honours both modes for the harness that takes num_ctx.
+        let contextStore = HarnessStore()
+        let savedMode = contextStore.contextMode
+        let savedCeiling = contextStore.contextCeiling
+        if let ollama = HarnessPreset.find("ollama") {
+            contextStore.contextMode = .auto
+            contextStore.contextCeiling = 32_768
+            let small = contextStore.planContext(for: hi, preset: ollama)
+            let large = contextStore.planContext(for: longChat, preset: ollama)
+            check(small == 2_048, "auto context starts at the smallest window")
+            check(large > small, "auto context grows the reserved window")
+            contextStore.contextMode = .fixed
+            check(contextStore.planContext(for: hi, preset: ollama) == 32_768,
+                  "fixed context always reserves the ceiling")
+            contextStore.contextMode = .auto
+            check(contextStore.planContext(for: hi, preset: ollama) == 2_048,
+                  "switching back to auto shrinks a short chat")
+        }
+        if let strata = HarnessPreset.find("strata") {
+            check(contextStore.planContext(for: longChat, preset: strata) == 0,
+                  "servers that own their window report no size")
+            check(contextStore.contextCeiling(for: strata) == 0,
+                  "servers that own their window have no ceiling to size")
+        }
+        contextStore.contextMode = savedMode
+        contextStore.contextCeiling = savedCeiling
+
+        // A 404 from oh-my-pi names the version gap instead of a bare status.
+        if let omp = HarnessPreset.find("omp"), let dsh = HarnessPreset.find("deepseek-harness") {
+            let hint = HarnessStore.explain("omp 404 404 page not found", preset: omp)
+            check(hint?.contains("0.13.3") == true, "an oh-my-pi 404 names the Ollama version gap")
+            check(hint?.contains("models.yml") == true, "the 404 hint names the chat-completions escape hatch")
+            check(HarnessStore.explain("boom", preset: omp) == nil, "an oh-my-pi failure without a 404 is left alone")
+            check(HarnessStore.explain("404 page not found", preset: dsh) == nil,
+                  "another harness keeps its own 404 text")
+            check(omp.modelHint.contains("chat-completions"), "the oh-my-pi model hint names the provider escape hatch")
+
+            // dsh resolves its key through the variable its settings name, and a
+            // local Ollama route there usually names OLLAMA_API_KEY.
+            let env = HarnessStore.cliEnvironment(preset: dsh, apiKey: "k")
+            check(env["DEEPSEEK_API_KEY"] == "k", "dsh receives the key it documents")
+            check(env["OLLAMA_API_KEY"] == "k", "dsh also receives the local Ollama key variable")
+            check(HarnessStore.cliEnvironment(preset: dsh, apiKey: " ").isEmpty, "a blank key exports nothing")
+            check(HarnessStore.cliEnvironment(preset: omp, apiKey: "k").isEmpty,
+                  "oh-my-pi reads its own config rather than a key variable")
+        }
+
         print(failures == 0 ? "HARNESS PASS" : "HARNESS FAILURES: \(failures)")
         exit(failures == 0 ? 0 : 1)
     }

@@ -4,6 +4,7 @@ import SwiftUI
 /// values that are not there stay em dashes.
 struct InspectorPanel: View {
     @EnvironmentObject private var store: PreviewStore
+    @ObservedObject private var harness = HarnessStore.shared
     @Environment(\.studioTheme) private var theme
 
     var body: some View {
@@ -35,17 +36,17 @@ struct InspectorPanel: View {
                     .foregroundStyle(theme.textSecondary)
             }
             Spacer(minLength: 4)
-            Text("live")
+            Text(harness.isSample ? "sample" : (harness.activeReady ? "live" : "offline"))
                 .font(theme.fonts.caption)
-                .foregroundStyle(theme.textTertiary)
+                .foregroundStyle(harness.activeReady ? theme.positive : theme.textTertiary)
         }
     }
 
     private var phaseCard: some View {
         InspectorCard("Now") {
             MetricRow(
-                label: "Engine",
-                value: store.engineDetected ? "llama.cpp found" : "Not found",
+                label: "Harness",
+                value: harness.routeStatusLine,
                 phase: .engine,
                 isActive: store.phase == .engine
             )
@@ -63,7 +64,7 @@ struct InspectorPanel: View {
             )
             MetricRow(
                 label: "First token",
-                value: store.phase == .idle ? "—" : "0.31 s",
+                value: store.phase == .firstToken ? "arrived" : "—",
                 phase: .firstToken,
                 isActive: store.phase == .firstToken
             )
@@ -84,16 +85,20 @@ struct InspectorPanel: View {
 
     private var usageCard: some View {
         InspectorCard("Last request") {
-            MetricRow(label: "Model", value: store.modelName)
-            MetricRow(label: "Prompt tokens", value: "\(store.lastPromptTokens)", source: .engine)
-            MetricRow(label: "Cached", value: "\(store.lastPromptTokens - 80)", source: .engine)
-            MetricRow(label: "Completion", value: "\(store.lastCompletionTokens)", source: .engine)
-            MetricRow(label: "Generate", value: String(format: "%.2f s", store.lastSeconds), source: .measured)
+            MetricRow(label: "Model", value: harness.isSample ? store.modelName : harness.activeModel)
+            MetricRow(label: "Prompt tokens", value: store.lastPromptTokens > 0 ? "\(store.lastPromptTokens)" : "—", source: .engine)
+            MetricRow(label: "Completion", value: store.lastCompletionTokens > 0 ? "\(store.lastCompletionTokens)" : "—", source: .engine)
+            MetricRow(label: "Generate", value: store.lastSeconds > 0 ? String(format: "%.2f s", store.lastSeconds) : "—", source: .measured)
             MetricRow(
                 label: "Tok/s",
-                value: String(format: "%.1f", Double(store.lastCompletionTokens) / max(0.1, store.lastSeconds)),
+                value: store.lastSeconds > 0
+                    ? String(format: "%.1f", Double(store.lastCompletionTokens) / max(0.1, store.lastSeconds))
+                    : "—",
                 source: .measured
             )
+            if !harness.isSample {
+                MetricRow(label: "Context", value: harness.contextSummary)
+            }
         }
     }
 
@@ -104,9 +109,8 @@ struct InspectorPanel: View {
                 value: MachineInfo.bytes(MachineInfo.footprintBytes),
                 source: .measured
             )
-            MetricRow(label: "Startup", value: "ready · preview shell")
+            MetricRow(label: "Startup", value: "ready · \(harness.isSample ? "sample" : "harness")")
             MetricRow(label: "Messages", value: "\(store.messages.count)")
-            MetricRow(label: "Imported models", value: "1")
             if store.theme.isLit {
                 MetricRow(label: "Motion", value: "\(store.theme.character.chrome.rawValue) · \(String(format: "%.2f", store.theme.character.tempo))×")
             }

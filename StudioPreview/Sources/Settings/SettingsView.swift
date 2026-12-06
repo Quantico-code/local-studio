@@ -62,7 +62,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
                 Spacer()
-                Text("Local Studio Shell\npreview 0.1")
+                Text("Hearth\n0.2 · preview")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
                     .padding(.horizontal, 9)
@@ -182,8 +182,8 @@ private struct AdvancedSettings: View {
                     .foregroundStyle(theme.textPrimary)
 
                 InspectorCard("Version") {
-                    MetricRow(label: "Local Studio Shell", value: "0.1 · preview")
-                    MetricRow(label: "Bundle", value: "com.localstudio.shell.preview")
+                    MetricRow(label: "Hearth", value: "0.2 · preview")
+                    MetricRow(label: "Bundle", value: "com.hearth.studio")
                     MetricRow(label: "Built for", value: "macOS 12 or later")
                     MetricRow(label: "App memory", value: MachineInfo.bytes(MachineInfo.footprintBytes), source: .measured)
                 }
@@ -191,8 +191,8 @@ private struct AdvancedSettings: View {
                 InspectorCard("Storage") {
                     MetricRow(label: "Theme preference", value: "UserDefaults")
                     MetricRow(label: "Database", value: "not opened")
-                    MetricRow(label: "Models", value: "\(store.library.count) in the sample library")
-                    Text("The shell never writes to the app's real support folder, so it cannot disturb an installed Local Studio.")
+                    MetricRow(label: "Model storage", value: "managed by Ollama")
+                    Text("Hearth keeps preview preferences separate from the full app's support folder.")
                         .font(.caption)
                         .foregroundStyle(theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

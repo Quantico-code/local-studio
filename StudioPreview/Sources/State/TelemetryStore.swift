@@ -39,7 +39,7 @@ final class TelemetryStore: ObservableObject {
         let store = PreviewStore.shared
         let features = FeatureStore.shared
         contextUsed = store.lastPromptTokens + store.lastCompletionTokens
-        contextLimit = 262_144
+        contextLimit = HarnessStore.shared.isSample ? 262_144 : HarnessStore.shared.contextLimit
 
         let speed = store.isStreaming ? store.liveTokensPerSecond : 0
         append(speed, to: &tokenHistory, limit: 40)

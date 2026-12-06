@@ -36,7 +36,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .browser: return "Browser"
         case .connectors: return "Connectors"
         case .skills: return "Skills"
-        case .engines: return "Engines"
+        case .engines: return "Harnesses"
         case .performance: return "Performance"
         case .debug: return "Debug"
         }
@@ -55,7 +55,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .browser: return "globe"
         case .connectors: return "puzzlepiece.extension"
         case .skills: return "sparkles"
-        case .engines: return "power"
+        case .engines: return "bolt.horizontal"
         case .performance: return "speedometer"
         case .debug: return "ladybug"
         }

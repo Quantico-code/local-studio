@@ -98,6 +98,5 @@ struct XenonModelsCard: View {
                 secondaryButton: .cancel()
             )
         }
-        .onAppear { xenon.refreshInstallations() }
     }
 }

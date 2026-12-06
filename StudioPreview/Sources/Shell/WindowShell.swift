@@ -51,7 +51,7 @@ struct WindowShell: View {
         .background(theme.background)
         .environment(\.studioTheme, theme)
         .preferredColorScheme(store.themeMode.colorScheme)
-        .navigationTitle(store.page.title)
+        .navigationTitle("Hearth")
         .toolbar { toolbar }
         .onAppear { store.systemScheme = systemScheme }
         .onChange(of: systemScheme) { store.systemScheme = $0 }
@@ -86,7 +86,7 @@ struct WindowShell: View {
             Button {
                 withAnimation(panelAnimation) { store.toggleInspector() }
             } label: {
-                Image(systemName: "sidebar.trailing")
+                Image(systemName: "rectangle.righthalf.inset.filled")
             }
             .help("Toggle Inspector (Option-Command-I)")
             .keyboardShortcut("i", modifiers: [.option, .command])

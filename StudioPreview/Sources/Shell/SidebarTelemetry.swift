@@ -6,6 +6,7 @@ import SwiftUI
 struct SidebarTelemetry: View {
     @EnvironmentObject private var telemetry: TelemetryStore
     @EnvironmentObject private var store: PreviewStore
+    @ObservedObject private var harness = HarnessStore.shared
     @Environment(\.studioTheme) private var theme
 
     var body: some View {
@@ -32,7 +33,7 @@ struct SidebarTelemetry: View {
                 color: Brand.mint
             )
             metricRow(
-                "TOKENS (SAMPLE)",
+                harness.isSample ? "TOKENS (SAMPLE)" : "TOKENS",
                 value: String(format: "%.1f tok/s", store.liveTokensPerSecond),
                 values: telemetry.tokenHistory,
                 color: theme.accent
@@ -46,11 +47,13 @@ struct SidebarTelemetry: View {
                 )
                 .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("CONTEXT (SAMPLE)")
+                    Text(harness.isSample ? "CONTEXT (SAMPLE)" : "CONTEXT")
                         .font(.system(size: 9, weight: .semibold))
                         .tracking(0.6)
                         .foregroundStyle(theme.textTertiary)
-                    Text("\(telemetry.contextUsed.formatted()) / \(telemetry.contextLimit.formatted())")
+                    Text(telemetry.contextLimit > 0
+                         ? "\(telemetry.contextUsed.formatted()) / \(telemetry.contextLimit.formatted())"
+                         : "\(telemetry.contextUsed.formatted()) tokens · window unknown")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(theme.textSecondary)
                     Text("\(store.lastPromptTokens) prompt · \(store.lastCompletionTokens) out")

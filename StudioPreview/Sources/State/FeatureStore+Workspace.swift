@@ -86,7 +86,7 @@ extension FeatureStore {
         guard !trimmed.isEmpty else { return }
         if trimmed == "localstudio://home" {
             browserAddress = trimmed
-            browserTitle = "Local Studio · research"
+            browserTitle = "Hearth · research"
             browserLog.append("navigate · local research page")
             return
         }

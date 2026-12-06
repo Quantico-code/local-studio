@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject private var store: PreviewStore
+    @ObservedObject private var harness = HarnessStore.shared
     @Environment(\.studioTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Reported by ComposerField from its laid-out text: the box grows with the
@@ -23,6 +24,7 @@ struct ChatView: View {
             composer
         }
         .background(theme.contentBackground)
+        .onAppear { harness.start() }
     }
 
     private var header: some View {
@@ -32,14 +34,13 @@ struct ChatView: View {
                     .font(theme.fonts.pageTitle)
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
-                Text(store.engineDetected
-                     ? "llama.cpp · 127.0.0.1 · preview data"
-                     : "llama.cpp not detected · add a GGUF and choose the binary")
+                Text(harness.summaryLine)
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
+            harnessMenu
             modelMenu
             Button {
                 store.newChat()
@@ -53,25 +54,89 @@ struct ChatView: View {
         .padding(.vertical, theme.spacing.md)
     }
 
-    private var modelMenu: some View {
+    private var harnessMenu: some View {
         Menu {
-            ForEach(models, id: \.self) { name in
+            ForEach(HarnessPreset.all) { preset in
                 Button {
-                    store.modelName = name
-                    store.modelFile = "\(name).gguf"
+                    harness.select(preset.id)
                 } label: {
-                    if store.modelName == name {
-                        Label(name, systemImage: "checkmark")
+                    if harness.activeID == preset.id {
+                        Label(preset.name, systemImage: "checkmark")
                     } else {
-                        Text(name)
+                        Text(preset.name)
                     }
                 }
             }
             Divider()
-            Button("Manage models…") { store.page = .models }
+            Button("Offline sample") { harness.select("sample") }
+            Button("Manage harnesses…") { store.page = .engines }
         } label: {
             HStack(spacing: 5) {
-                Text(store.modelName)
+                Circle()
+                    .fill(harness.isSample ? theme.warning : (harness.activeReady ? theme.positive : theme.critical))
+                    .frame(width: 5, height: 5)
+                Text(harness.isSample ? "Sample" : harness.activeName)
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8, weight: .semibold))
+            }
+            .font(theme.fonts.captionMedium)
+            .foregroundStyle(theme.textSecondary)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+    }
+
+    private var modelMenu: some View {
+        Menu {
+            if harness.isSample {
+                ForEach(models, id: \.self) { name in
+                    Button {
+                        store.modelName = name
+                        store.modelFile = "\(name).gguf"
+                    } label: {
+                        if store.modelName == name {
+                            Label(name, systemImage: "checkmark")
+                        } else {
+                            Text(name)
+                        }
+                    }
+                }
+            } else if harness.activeID == "ollama" && !harness.ollamaModels.isEmpty {
+                ForEach(harness.ollamaModels) { installed in
+                    Button {
+                        harness.selectModel(installed.name, harnessID: "ollama")
+                        store.modelName = installed.name
+                    } label: {
+                        if harness.activeModel == installed.name {
+                            Label(installed.name, systemImage: "checkmark")
+                        } else {
+                            Text(installed.name)
+                        }
+                    }
+                }
+            } else if harness.activeID == "deepseek" {
+                ForEach(["deepseek-flash", "deepseek-v4-pro"], id: \.self) { name in
+                    Button {
+                        harness.selectModel(name, harnessID: "deepseek")
+                    } label: {
+                        if harness.activeModel == name {
+                            Label(name, systemImage: "checkmark")
+                        } else {
+                            Text(name)
+                        }
+                    }
+                }
+            } else {
+                Button(harness.activeModel) {}
+                    .disabled(true)
+            }
+            Divider()
+            Button("Manage models…") { store.page = .models }
+            Button("Harness settings…") { store.page = .engines }
+        } label: {
+            HStack(spacing: 5) {
+                Text(harness.isSample ? store.modelName : harness.activeModel)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .semibold))
@@ -142,15 +207,15 @@ struct ChatView: View {
                 Text("What are we making?")
                     .font(theme.fonts.greeting)
                     .foregroundStyle(theme.textPrimary)
-                Text("Everything runs on your Mac. Nothing leaves it unless you say so.")
+                Text("Pick a harness. Local routes never leave this Mac.")
                     .font(theme.fonts.body)
                     .foregroundStyle(theme.textSecondary)
             }
 
             HStack(spacing: 8) {
-                promptChip("Sketch a cold-light title screen")
-                promptChip("Review the agent handoff")
-                promptChip("Does 2.75 bpw fit in 56 GB?")
+                promptChip("Explain this error")
+                promptChip("Draft a README")
+                promptChip("Plan a small app")
             }
 
             themeCard
@@ -213,7 +278,7 @@ struct ChatView: View {
         VStack(alignment: .leading, spacing: theme.spacing.sm) {
             ZStack(alignment: .topLeading) {
                 if store.draft.isEmpty {
-                    Text("Message \(store.modelName)")
+                    Text("Message \(harness.isSample ? store.modelName : harness.activeModel)")
                         .font(theme.fonts.body)
                         .foregroundStyle(theme.textTertiary)
                         .padding(ComposerMetrics.placeholderPadding)

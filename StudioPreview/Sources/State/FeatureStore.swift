@@ -61,7 +61,7 @@ final class FeatureStore: ObservableObject {
 
     // Browser
     @Published var browserAddress = "localstudio://home"
-    @Published var browserTitle = "Local Studio · research"
+    @Published var browserTitle = "Hearth · research"
     @Published var browserLoading = false
     @Published var browserRemoteAllowed = true
     @Published var browserLog: [String] = [
