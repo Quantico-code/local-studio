@@ -233,8 +233,9 @@ names a palette by hand: `AmbientBackdrop` switches on the kind and draws one `C
   Ember, Paper and Terminal are unchanged. Spacing and springs remain shared (D-017).
 - Cost is one Canvas, no timers, no retained state and no per-window observers. It has not been
   measured on the target Mac; the app build is blocked on this host.
-- `docs/settings-mock.html` and `docs/chat-ui-mock.html` reproduce the same formulas in JavaScript
-  for review. They are transcriptions, not the app; a renderer change must update both.
+- `docs/settings-mock.html` and `docs/chat-ui-mock.html` reproduce the formulas of the first five
+  ambient kinds in JavaScript for review. They are transcriptions, not the app; a renderer change to
+  those kinds must update both (D-019 records why the later five were not ported).
 
 ## D-019 · Lit palettes carry a motion character, and a separate shell makes the UI tryable — 2026-12-03
 

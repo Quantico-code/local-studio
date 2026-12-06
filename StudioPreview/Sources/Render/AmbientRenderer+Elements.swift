@@ -216,28 +216,30 @@ extension AmbientRenderer {
             height: sunRadius * 2
         )
 
-        context.blendMode = .plusLighter
-        context.fill(
-            Path(ellipseIn: sunRect),
-            with: .linearGradient(
-                Gradient(colors: [
-                    ambient.tint.opacity(min(1, 0.42 * power)),
-                    ambient.glow.opacity(min(1, 0.22 * power))
-                ]),
-                startPoint: CGPoint(x: sunCenter.x, y: sunCenter.y - sunRadius),
-                endPoint: CGPoint(x: sunCenter.x, y: sunCenter.y + sunRadius)
+        // Stripe the sun by cutting through its own layer, so each band shows
+        // whatever sits behind the horizon instead of a painted-in colour.
+        context.drawLayer { sun in
+            sun.blendMode = .plusLighter
+            sun.fill(
+                Path(ellipseIn: sunRect),
+                with: .linearGradient(
+                    Gradient(colors: [
+                        ambient.tint.opacity(min(1, 0.42 * power)),
+                        ambient.glow.opacity(min(1, 0.22 * power))
+                    ]),
+                    startPoint: CGPoint(x: sunCenter.x, y: sunCenter.y - sunRadius),
+                    endPoint: CGPoint(x: sunCenter.x, y: sunCenter.y + sunRadius)
+                )
             )
-        )
-
-        // The cut stripes read as a retro sun without needing a mask.
-        for index in 0..<7 {
-            let y = sunCenter.y + sunRadius * CGFloat(0.02 + Double(index) * 0.13)
-            let height = CGFloat(1.2 + Double(index) * 0.9)
-            context.blendMode = .normal
-            context.fill(
-                Path(CGRect(x: sunRect.minX, y: y, width: sunRect.width, height: height)),
-                with: .color(Color(studioHex: 0x07050E, opacity: 0.90))
-            )
+            sun.blendMode = .destinationOut
+            for index in 0..<7 {
+                let y = sunCenter.y + sunRadius * CGFloat(0.02 + Double(index) * 0.13)
+                let height = CGFloat(1.2 + Double(index) * 0.9)
+                sun.fill(
+                    Path(CGRect(x: sunRect.minX, y: y, width: sunRect.width, height: height)),
+                    with: .color(.black)
+                )
+            }
         }
 
         context.blendMode = .plusLighter

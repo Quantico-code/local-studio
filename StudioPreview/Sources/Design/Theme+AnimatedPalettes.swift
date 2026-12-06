@@ -36,7 +36,8 @@ extension Theme {
             glow: Color(studioHex: 0xFF2E12),
             intensity: 1,
             speed: 1
-        )
+        ),
+        character: Character(chrome: .bloom, energy: 1, tempo: 1)
     )
 
     /// Snow drifting over glacial blue.
@@ -71,7 +72,8 @@ extension Theme {
             glow: Color(studioHex: 0x74C8FF),
             intensity: 0.9,
             speed: 0.7
-        )
+        ),
+        character: Character(chrome: .glow, energy: 0.6, tempo: 0.65)
     )
 
     /// Pulses running through a living grid.
@@ -106,7 +108,8 @@ extension Theme {
             glow: Color(studioHex: 0x2E9BFF),
             intensity: 1,
             speed: 1.1
-        )
+        ),
+        character: Character(chrome: .grid, energy: 1, tempo: 1.25)
     )
 
     /// Slow motes and rings of violet light.
@@ -141,7 +144,8 @@ extension Theme {
             glow: Color(studioHex: 0xFF6FD8),
             intensity: 1,
             speed: 0.55
-        )
+        ),
+        character: Character(chrome: .bloom, energy: 0.5, tempo: 0.6)
     )
 
     /// Slow ribbons of polar light.
@@ -176,6 +180,7 @@ extension Theme {
             glow: Color(studioHex: 0x8B7DFF),
             intensity: 0.9,
             speed: 0.5
-        )
+        ),
+        character: Character(chrome: .glow, energy: 0.75, tempo: 0.8)
     )
 }

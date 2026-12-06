@@ -127,7 +127,7 @@ public struct Theme: @unchecked Sendable {
     /// The slow backdrop this palette draws behind chat; `.none` for still themes.
     public let ambient: Ambient
     /// Motion and chrome finish. Defaults to the original still look.
-    public private(set) var character: Character = .plain
+    public internal(set) var character: Character = .plain
 
     public var isDark: Bool { appearance == .dark }
 

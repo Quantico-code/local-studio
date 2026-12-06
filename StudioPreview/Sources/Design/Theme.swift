@@ -127,7 +127,7 @@ struct Theme {
     /// The slow backdrop this palette draws behind chat; `.none` for still themes.
     let ambient: Ambient
     /// Motion and chrome finish. Defaults to the original still look.
-    private(set) var character: Character = .plain
+    var character: Character = .plain
 
     var isDark: Bool { appearance == .dark }
 

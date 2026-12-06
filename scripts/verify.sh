@@ -45,6 +45,32 @@ if [ -n "$PREVIEW_FILES" ]; then
   echo "shell syntax: $(echo "$PREVIEW_FILES" | wc -l | tr -d ' ') preview files parsed"
 fi
 
+# The shell ships hand-copied palette data and drawings. These five must stay
+# identical to the app's, modulo imports and access control: the shell is the
+# only artifact that runs on this host, so drift here means it draws a picture
+# the app does not.
+normalize_copy() {
+  sed -e 's/^import LocalStudioCore$//' -e 's/public //g' -e 's/@unchecked Sendable//g' "$1"
+}
+COPY_PAIRS=(
+  "LocalStudioCore/Sources/LocalStudioCore/Design/Theme+AnimatedPalettes.swift StudioPreview/Sources/Design/Theme+AnimatedPalettes.swift"
+  "LocalStudioCore/Sources/LocalStudioCore/Design/Theme+SignaturePalettes.swift StudioPreview/Sources/Design/Theme+SignaturePalettes.swift"
+  "LocalStudio/Shell/AmbientRenderer.swift StudioPreview/Sources/Render/AmbientRenderer.swift"
+  "LocalStudio/Shell/AmbientRenderer+Signals.swift StudioPreview/Sources/Render/AmbientRenderer+Signals.swift"
+  "LocalStudio/Shell/AmbientRenderer+Elements.swift StudioPreview/Sources/Render/AmbientRenderer+Elements.swift"
+)
+COPY_DRIFT=0
+for pair in "${COPY_PAIRS[@]}"; do
+  set -- $pair
+  if ! diff -q <(normalize_copy "$1") <(normalize_copy "$2") >/dev/null; then
+    echo "shell copy drifted: $2 (from $1)"
+    diff <(normalize_copy "$1") <(normalize_copy "$2") | head -12
+    COPY_DRIFT=1
+  fi
+done
+if [ "$COPY_DRIFT" = "1" ]; then exit 1; fi
+echo "shell copies: palettes and the renderer split match the app"
+
 OVER=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests StudioPreview/Sources -name '*.swift' -type f -exec wc -l {} + \
   | awk '$2 != "total" && $1 > 400 { print $2 " (" $1 " lines)" }')
 if [ -n "$OVER" ]; then

@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The drawings behind `AmbientBackdrop`. Every position is a pure function of a
 /// seeded index and the timeline date, so a redraw or a resize never reshuffles
-/// the picture. `docs/chat-ui-mock.html` uses the same formulas in JavaScript.
+/// the picture. `docs/chat-ui-mock.html` mirrors the first five kinds in
+/// JavaScript; the later five exist here only (see DECISIONS D-019).
 enum AmbientRenderer {
     static func draw(
         _ ambient: Theme.Ambient,
