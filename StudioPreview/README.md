@@ -87,12 +87,13 @@ llm-pi-ai:
 agent-default-model: { provider: ollama, model: qwen3:4b }
 ```
 
-`apiKeyEnv` is required even for loopback: the adapter reads the reference, not
-the variable, and a bare `apiKey` is not part of its schema. Hearth exports the
-key from the harness row as both `DEEPSEEK_API_KEY` and `OLLAMA_API_KEY`, so
-either name works without touching `launchctl`. Pick a tag whose Ollama template
-supports tools — `dsh` always sends tool definitions, so a model without them
-answers `400 … does not support tools`.
+`apiKeyEnv` is required even for loopback, and the variable has to exist: drop it
+and pi-ai answers `No API key for provider: ollama`, while a loopback server
+ignores whatever value it holds. Hearth exports the key from the harness row as
+both `DEEPSEEK_API_KEY` and `OLLAMA_API_KEY`, so either name works without
+`launchctl`; with no key stored, export the name in the shell that launches
+Hearth. Pick a tag whose Ollama template supports tools — `dsh` always sends tool
+definitions, so a model without them answers `400 … does not support tools`.
 Errors are shown in the transcript as errors, never replaced with a fake answer.
 Token counts and speeds come from the harness's usage data — pi's settled message
 and dsh's finished step both report theirs, while oh-my-pi exposes only wall
