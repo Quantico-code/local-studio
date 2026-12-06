@@ -223,7 +223,7 @@ Five palettes (Inferno, Glacier, Circuit, Arcana, Aurora) carry a `Theme.Ambient
 kind, tint, glow, intensity and speed. The theme stays the single source of truth and no view
 names a palette by hand: `AmbientBackdrop` switches on the kind and draws one `Canvas` at 24 Hz.
 
-- The layer sits behind the chat transcript only. Sidebars, cards, the inspector and Settings stay
+- In the app the layer sits behind the chat transcript only. Sidebars, cards, the inspector and Settings stay
   opaque, so text never has to stay legible over a moving translucent surface.
 - Every position is a pure function of a seeded index and the timeline date. Resizing or redrawing
   cannot reshuffle particles, and no per-frame `random()` can flicker.
@@ -256,6 +256,11 @@ ambient renderer, and reimplements the shell, chat, inspector, models, agents, e
 and debug pages against sample data. It is explicitly a shell: no engine, no database, no model
 file is read, and agent jobs are a timer. It exists because this host has only Command Line Tools
 and cannot build the macOS 14 app; it must never be described as verification of that app.
+
+The shell also differs from the app on purpose in one respect: it paints the lit backdrop across the
+whole window and keeps page surfaces at 74 % opacity over it, and its chat page carries a second
+Canvas. D-018's chat-only layer and single-canvas cost describe the app, not the shell; the shell is
+a palette showcase, and its extra canvas is one more reason its look is not the app's rendering.
 
 The HTML mocks still transcribe the first twelve palettes. The five looks added here exist in the
 app and in `StudioPreview` only: mirroring them means porting five more Canvas drawings and their

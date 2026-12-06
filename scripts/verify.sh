@@ -45,16 +45,35 @@ if [ -n "$PREVIEW_FILES" ]; then
   echo "shell syntax: $(echo "$PREVIEW_FILES" | wc -l | tr -d ' ') preview files parsed"
 fi
 
+# The theme invariants in ThemeTests cannot run as a package here (Swift 6 toolchain),
+# so the same checks compile as a probe against the real design sources. This is what
+# stops a palette shipping without a motion character.
+SWIFT_DESIGN=$(find LocalStudioCore/Sources/LocalStudioCore/Design -name '*.swift' -type f | sort)
+PROBE_DIR=$(mktemp -d)
+trap 'rm -rf "$PROBE_DIR"' EXIT
+if swiftc -o "$PROBE_DIR/theme-probe" scripts/theme-probe.swift $SWIFT_DESIGN \
+  LocalStudioCore/Sources/LocalStudioCore/App/ChatMode.swift; then
+  "$PROBE_DIR/theme-probe"
+else
+  echo "theme probe: failed to compile"
+  exit 1
+fi
+
 # The shell ships hand-copied palette data and drawings. These five must stay
 # identical to the app's, modulo imports and access control: the shell is the
 # only artifact that runs on this host, so drift here means it draws a picture
 # the app does not.
 normalize_copy() {
-  sed -e 's/^import LocalStudioCore$//' -e 's/public //g' -e 's/@unchecked Sendable//g' "$1"
+  sed -e 's/^import LocalStudioCore$//' -e 's/public //g' -e 's/@unchecked Sendable//g' \
+      -e 's/, Sendable//g' -e 's/Sendable, //g' -e 's/Sendable//g' -e 's/, ,/,/g' "$1"
 }
 COPY_PAIRS=(
   "LocalStudioCore/Sources/LocalStudioCore/Design/Theme+AnimatedPalettes.swift StudioPreview/Sources/Design/Theme+AnimatedPalettes.swift"
   "LocalStudioCore/Sources/LocalStudioCore/Design/Theme+SignaturePalettes.swift StudioPreview/Sources/Design/Theme+SignaturePalettes.swift"
+  "LocalStudioCore/Sources/LocalStudioCore/Design/Theme+Palettes.swift StudioPreview/Sources/Design/Theme+Palettes.swift"
+  "LocalStudioCore/Sources/LocalStudioCore/Design/ThemeMode.swift StudioPreview/Sources/Design/ThemeMode.swift"
+  "LocalStudioCore/Sources/LocalStudioCore/Design/Brand.swift StudioPreview/Sources/Design/Brand.swift"
+  "LocalStudioCore/Sources/LocalStudioCore/Design/ThemeEnvironment.swift StudioPreview/Sources/Design/ThemeEnvironment.swift"
   "LocalStudio/Shell/AmbientRenderer.swift StudioPreview/Sources/Render/AmbientRenderer.swift"
   "LocalStudio/Shell/AmbientRenderer+Signals.swift StudioPreview/Sources/Render/AmbientRenderer+Signals.swift"
   "LocalStudio/Shell/AmbientRenderer+Elements.swift StudioPreview/Sources/Render/AmbientRenderer+Elements.swift"
