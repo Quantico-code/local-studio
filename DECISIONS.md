@@ -235,3 +235,23 @@ names a palette by hand: `AmbientBackdrop` switches on the kind and draws one `C
   measured on the target Mac; the app build is blocked on this host.
 - `docs/settings-mock.html` and `docs/chat-ui-mock.html` reproduce the same formulas in JavaScript
   for review. They are transcriptions, not the app; a renderer change must update both.
+
+## D-019 · Lit palettes carry a motion character, and a separate shell makes the UI tryable — 2026-12-03
+
+Ten animated palettes now exist: the original Inferno, Glacier, Circuit, Arcana and Aurora, plus
+Nebula (drifting cloud and stars), Sakura (petals), Tempest (rain with a rare flash), Abyss
+(bubbles) and Neon (a perspective grid under a striped sun). Each kind is one more case in
+`Theme.Ambient.Kind`; the renderer handles all of them in one Canvas, and no view names a palette.
+
+`Theme.Character` (chrome, energy, tempo) is theme data, like a colour. Still themes keep `.plain`
+and are unchanged. Lit themes ask for `glow`, `grid` or `bloom`, and a view reads
+`theme.chromeBorder` / `theme.chromeGlow` / `character.tempo` instead of checking a mode. The
+preview shell also uses energy for message entrance travel; the app currently uses the chrome
+tokens only, because it cannot be built on this host.
+
+`StudioPreview/` is a second, standalone app: macOS 12 deployment target, Swift 5.7, compiled
+directly with `swiftc` into `Local Studio Shell.app`. It copies the design tokens, palettes and
+ambient renderer, and reimplements the shell, chat, inspector, models, agents, engines, settings
+and debug pages against sample data. It is explicitly a shell: no engine, no database, no model
+file is read, and agent jobs are a timer. It exists because this host has only Command Line Tools
+and cannot build the macOS 14 app; it must never be described as verification of that app.

@@ -14,7 +14,10 @@ final class ThemeTests: XCTestCase {
     }
 
     func testNamedPalettesIgnoreTheSystem() {
-        let darkModes: [ThemeMode] = [.midnight, .ember, .terminal, .inferno, .glacier, .circuit, .arcana, .aurora]
+        let darkModes: [ThemeMode] = [
+            .midnight, .ember, .terminal, .inferno, .glacier, .circuit, .arcana, .aurora,
+            .nebula, .sakura, .tempest, .abyss, .neon
+        ]
         for mode in darkModes {
             XCTAssertEqual(Theme.resolve(mode: mode, system: .light).appearance, .dark, mode.title)
         }
@@ -37,7 +40,8 @@ final class ThemeTests: XCTestCase {
     func testNamedPalettesKeepTheRadiusOrder() {
         let themes: [Theme] = [
             .midnight, .ember, .paper, .terminal,
-            .inferno, .glacier, .circuit, .arcana, .aurora
+            .inferno, .glacier, .circuit, .arcana, .aurora,
+            .nebula, .sakura, .tempest, .abyss, .neon
         ]
         for theme in themes {
             XCTAssertLessThan(theme.corners.control, theme.corners.card)
@@ -49,7 +53,7 @@ final class ThemeTests: XCTestCase {
     func testAnimatedThemesCarryABackdrop() {
         XCTAssertEqual(
             ThemeMode.allCases.filter(\.isAnimated).map(\.title),
-            ["Inferno", "Glacier", "Circuit", "Arcana", "Aurora"]
+            ["Inferno", "Glacier", "Circuit", "Arcana", "Aurora", "Nebula", "Sakura", "Tempest", "Abyss", "Neon"]
         )
         for mode in ThemeMode.allCases where mode.isAnimated {
             let ambient = Theme.resolve(mode: mode, system: .dark).ambient
@@ -72,7 +76,10 @@ final class ThemeTests: XCTestCase {
                 .filter(\.isAnimated)
                 .map { Theme.resolve(mode: $0, system: .dark).ambient.kind }
         )
-        XCTAssertEqual(kinds, Set([.embers, .snow, .circuit, .arcana, .aurora]))
+        XCTAssertEqual(
+            kinds,
+            Set([.embers, .snow, .circuit, .arcana, .aurora, .nebula, .petals, .rain, .bubbles, .neon])
+        )
     }
 
     func testRawValuesStayStableForTheSettingsFile() {
@@ -82,9 +89,22 @@ final class ThemeTests: XCTestCase {
             ThemeMode.allCases.map(\.rawValue),
             [
                 "system", "light", "dark", "midnight", "ember", "paper", "terminal",
-                "inferno", "glacier", "circuit", "arcana", "aurora"
+                "inferno", "glacier", "circuit", "arcana", "aurora",
+                "nebula", "sakura", "tempest", "abyss", "neon"
             ]
         )
+    }
+
+    func testLitPalettesCarryAMotionCharacter() {
+        for mode in ThemeMode.allCases where mode.isAnimated {
+            let theme = Theme.resolve(mode: mode, system: .dark)
+            XCTAssertNotEqual(theme.character.chrome, .plain, mode.title)
+            XCTAssertGreaterThan(theme.character.energy, 0, mode.title)
+            XCTAssertGreaterThan(theme.character.tempo, 0, mode.title)
+        }
+        for mode in ThemeMode.allCases where !mode.isAnimated {
+            XCTAssertEqual(Theme.resolve(mode: mode, system: .dark).character, .plain, mode.title)
+        }
     }
 
     func testTokensAreOrderedAndConsistent() {

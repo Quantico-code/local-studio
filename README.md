@@ -40,6 +40,22 @@ swift test --package-path LocalStudioCore
 Without a full Xcode, `verify.sh` exits 2 because no build ran; `--static-only` is the explicit
 opt-out for checks that a CLT-only host can perform.
 
+### Try the UI without Xcode
+
+`StudioPreview/` is a standalone macOS 12 shell that runs this UI against sample data — window,
+sidebar, chat, inspector, models, agents, image, video, 3D, knowledge, missions, browser,
+connectors, skills, engines, settings and all 17 themes with their ambient renderers. Its image
+and video results are labelled sample simulations; the browser is a real `WKWebView`. It compiles
+with Command Line Tools alone and never touches an engine, database or model file:
+
+```bash
+cd StudioPreview
+./install.sh        # build, copy to ~/Applications and open
+```
+
+See `StudioPreview/README.md` for what works and what is deliberately mocked. The app build below
+still needs macOS 14 + Xcode 16.3; the shell does not replace that verification.
+
 `project.yml` is the source of truth for the Xcode project. Never hand-edit
 `LocalStudio.xcodeproj/project.pbxproj`; regenerate it instead. Generated project files are
 gitignored; `Package.resolved` is committed after the first resolve (GRDB is pinned exactly at
@@ -49,11 +65,14 @@ gitignored; `Package.resolved` is committed after the first resolve (GRDB is pin
 
 - Window shell: 260 pt sidebar, page router, Inspector (300 pt) and Preview (420 pt) panels.
   When both panels are open on a window under 1,500 pt they share one tabbed panel.
-- Theme: 12 palettes chosen from one Settings menu: Dark, Light, System, Midnight, Ember,
-  Paper, Terminal and the animated Inferno, Glacier, Circuit, Arcana and Aurora. Animated
-  palettes draw a slow Canvas backdrop behind chat and freeze under Reduce Motion; every
-  palette shares the 4 pt spacing grid and spring tokens. The signature
-  mint→cyan→violet→magenta gradient stays reserved for live things.
+- Theme: 17 palettes chosen from one Settings menu: Dark, Light, System, Midnight, Ember,
+  Paper, Terminal and ten animated looks — Inferno (embers), Glacier (snow), Circuit (grid
+  pulses), Arcana (motes and rings), Aurora (ribbons), Nebula (cloud and stars), Sakura
+  (petals), Tempest (rain and lightning), Abyss (bubbles) and Neon (synthwave horizon).
+  Animated palettes draw a slow Canvas backdrop and freeze under Reduce Motion; lit palettes
+  also carry a motion character that changes chrome, entrance travel and tempo. Every palette
+  shares the 4 pt spacing grid. The signature mint→cyan→violet→magenta gradient stays reserved
+  for live things.
 - `EventBus`: one typed `AsyncStream` broadcast of engine/model/prompt/token/tool/job/Blender
   events, ready for every progress surface to subscribe to.
 - `HardwareProfiler`: chip, CPU/GPU cores, RAM, memory bandwidth, macOS, disk, Metal recommended

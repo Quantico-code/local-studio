@@ -37,6 +37,59 @@ build; `./scripts/verify.sh --static-only` is the explicit static-only check.
 
 Target development machine for acceptance: MacBook Pro, Apple M2 Max, 64 GB.
 
+### StudioPreview · every page implemented — 2026-12-03
+
+The standalone macOS 12 preview shell no longer has placeholder pages. Image, video, 3D,
+knowledge, missions, browser, connectors and skills are real views over one `FeatureStore`
+with labelled sample data. `PlaceholderPage` is removed and `PageRouter` has no default.
+
+- [x] Image: prompt composer, sampling controls, bundled gallery, selected still + metadata,
+  a 2.2 s local generation simulation, and a Preview-panel still.
+- [x] Video: storyboard player with a moving playhead (bundled stills, no decoder), shot list,
+  project queue and a simulated storyboard build.
+- [x] 3D: Canvas wireframe ridge (16 × 20 quads, 357 verts / 640 tris), orbit controls, four
+  material tints, real Wavefront OBJ export. The Blender button is a labelled sample status.
+- [x] Knowledge: local text import, chunking, reindex simulation, chunk search with page cites.
+- [x] Missions: steps, token count, approval gate, run/pause/approve/reset, new-mission sheet.
+- [x] Browser: real WKWebView, bundled start page, back/forward/reload, session log,
+  non-persistent data store and a remote-loading switch that cancels navigation.
+- [x] Connectors: per-tool risk and allow switches, connect/disconnect, add definition only.
+- [x] Skills: grid, editor, add/save/revert/delete; local definitions only.
+- [x] `--page=<rawValue>` launch argument opens any page for screenshots.
+- [x] Optimized `swiftc` build: 66 preview files, no compiler diagnostics.
+- [x] `./scripts/verify.sh --static-only`: 126 app/core files and 66 preview files parsed,
+  every Swift file under 400 lines; catalog and project.yml valid.
+- [x] Headless harness (`StudioPreview/test.sh`, same sources minus App.swift) run: 45 checks pass;
+  covering indexed-only search, imported page citations, file/javascript URL refusal, image and
+  video timer completion, mission gate/approve/pause/reset plus cross-mission timer ownership,
+  connector grants, blockout counts, the GPU parser/live read and Xenon bridge arithmetic.
+  The bridge test also runs the fixture with no sleeps to cover a fast exit.
+- [x] Xenon-1 Prime/Apex metadata, gated install/copy commands, setup script, Python bridge and
+  Models/3D UI. The bridge test runs against `Tests/Fixtures/xenon` and writes a PNG plus GLB.
+  Real inference is not possible on this Intel Mac; the UI disables it and says why.
+- [x] Live sidebar telemetry: GPU read from `ioreg` IOAccelerator `PerformanceStatistics`, a
+  token-rate sparkline from the sample chat, a context donut and image/mesh/Xenon timings.
+- [x] Fresh-eyes state fixes: idle `stop()` no longer commits a completed chat, assistant IDs
+  clear after a stream, image durations are recorded, selecting a video stops the old playhead,
+  and turning remote browsing off returns the web view to the bundled start page.
+- [x] Live launch on the Intel host: sidebar GPU/token/context charts update, chat streams
+  through the real composer, sidebar scrolls to the lower telemetry tiles, Models and both
+  Xenon tiers render with a correctly disabled Run, and section switching works.
+- [x] Markdown replies render paragraphs, bullets, ordered lists, fenced code and tables;
+  the macOS 12-incompatible `flag.checkered` symbol was replaced with `flag.fill`.
+- [x] Xenon process ownership: unique generation per launch, file-backed stdout/stderr read after
+  exit (no reader race), final line always parsed, stale callbacks cannot touch new state, and
+  cancel keeps the child owned until termination so a restart cannot overlap it.
+- [!] Fresh screenshots of the final binary are blocked: macOS Screen Time now shows its
+  "Time Limit" dialog for Local Studio Shell. Earlier screenshots of video, 3D, knowledge,
+  missions, browser, connectors, chat, image and skills were inspected; clicks and the Preview
+  panel were never exercised by a human or automated UI test.
+- [x] Responsive layout: two-column pages switch to one column under a 700 pt page width, Browser
+  hides its session sidebar under 720 pt, and both right panels share one tab under 1,700 pt.
+- [x] 3D viewport, mesh counters and OBJ export share one `RidgeBlockout` height field and grid.
+- [~] First painting of the image page takes ~15 s on this 2014 MacBook Air; other pages take
+  ~6–8 s. This is startup layout time, not a deadlock or a timer.
+
 ## Milestones
 
 ### Agent Studio · multi-agent orchestration — source complete, build/runtime unverified
@@ -80,12 +133,13 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 - [x] `project.yml` with LocalStudio, LocalStudioCore package, LocalStudioHelper stub, LocalStudioTests
 - [x] One scheme (`LocalStudio`) with build/test/run/archive actions
 - [x] Theme tokens + brand gradient + mode accents + motion springs, dark/light/system, plus
-      nine named palettes (Midnight, Ember, Paper, Terminal, and the animated Inferno, Glacier,
-      Circuit, Arcana, Aurora) chosen from a Still/Animated menu in Settings → Appearance; the
-      chat's accent now comes from the theme (`Theme.accent`). `AmbientBackdrop` draws a palette's
-      backdrop in one 24 Hz Canvas behind the chat transcript and draws a single still frame when
-      Reduce Motion is on. `Theme+Ambient.swift` holds the descriptor; `ThemeMode.isAnimated`
-      groups the menu.
+      fourteen named palettes: still Midnight, Ember, Paper, Terminal and animated Inferno,
+      Glacier, Circuit, Arcana, Aurora, Nebula, Sakura, Tempest, Abyss and Neon, chosen from a
+      Still/Animated menu in Settings → Appearance. Each animated palette also carries a
+      `Theme.Character` (chrome finish, energy, tempo) so lit palettes change borders, glows,
+      entrance travel and speed, not only colour. `AmbientBackdrop` draws a palette's backdrop in
+      one 24 Hz Canvas and a single still frame under Reduce Motion; the renderer is split across
+      `AmbientRenderer`, `AmbientRenderer+Signals` and `AmbientRenderer+Elements`.
 - [x] `docs/settings-mock.html` transcribes Settings → Appearance at the real 540×420 size, with a
       working theme menu (Still/Animated), swatch and the 104 pt preview; its canvas uses the same
       ambient formulas as `AmbientBackdrop.swift`. `docs/chat-ui-mock.html` gained the five
@@ -93,9 +147,15 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 - [~] Animated backdrops in the running app, the Settings menu rendering and Reduce Motion are
       **not verified** — blocked on the same missing Xcode/macOS 14 SDK; only the HTML mocks were
       viewed, and the Xcode build is still required.
-- [x] The design layer and `AmbientBackdrop` typechecked against the installed macOS SDK
+- [x] The design layer and all ten ambient renderers typechecked against the installed macOS SDK
       (Swift 5.7, 0 warnings), and `ThemeTests` typechecked with an XCTest shim; the full
       Swift 6.1/Xcode build remains blocked on this host.
+- [x] `StudioPreview/` (standalone macOS 12 UI shell) built with `swiftc` 5.7.2, installed to
+      `~/Applications/Local Studio Shell.app` and launched: one on-screen 1320×805 window,
+      ~47 MB RSS, ~14% of one core with Inferno embers at 24 Hz. Its views were not visually
+      inspected; this host has no automated way to screenshot a native window here.
+- [~] The app's own Settings menu, new palettes and motion character in the running macOS 14 app
+      are **not verified** — same missing Xcode/macOS 14 SDK limitation.
 - [x] Window shell: 260 pt sidebar, centre page, Inspector and Preview panels, tabbed when narrow
 - [x] EventBus actor + `AppEvent` with every case required by section 4
 - [x] GRDB `AppDatabase` (WAL) with `v1_initial` migration for project/chat/message

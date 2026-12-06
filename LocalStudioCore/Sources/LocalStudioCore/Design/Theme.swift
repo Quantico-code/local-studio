@@ -73,6 +73,36 @@ public struct Theme: @unchecked Sendable {
         }
     }
 
+    /// How a palette moves and finishes its chrome. It is theme data, like a
+    /// colour, so a view can ask for `character.chrome` without naming a theme.
+    /// Still palettes use `.plain`, which leaves the original look untouched.
+    public struct Character: Sendable, Equatable {
+        /// The finish applied to cards, selections and the composer.
+        public enum Chrome: String, Sendable {
+            case plain
+            /// A soft accent border and shadow.
+            case glow
+            /// A hairline accent border with technical corner ticks.
+            case grid
+            /// A wide, low-opacity accent halo.
+            case bloom
+        }
+
+        public let chrome: Chrome
+        /// 0...1: how far entrances travel and how much chrome reacts.
+        public let energy: Double
+        /// Multiplier on animation duration; below 1 is slower, above 1 quicker.
+        public let tempo: Double
+
+        public init(chrome: Chrome = .plain, energy: Double = 0, tempo: Double = 1) {
+            self.chrome = chrome
+            self.energy = energy
+            self.tempo = tempo
+        }
+
+        public static let plain = Character()
+    }
+
     public let appearance: Appearance
     public let background: Color
     public let sidebarBackground: Color
@@ -96,6 +126,8 @@ public struct Theme: @unchecked Sendable {
     public let motion: Motion
     /// The slow backdrop this palette draws behind chat; `.none` for still themes.
     public let ambient: Ambient
+    /// Motion and chrome finish. Defaults to the original still look.
+    public var character: Character = .plain
 
     public var isDark: Bool { appearance == .dark }
 
@@ -169,6 +201,22 @@ public struct Theme: @unchecked Sendable {
         case .circuit: return .circuit
         case .arcana: return .arcana
         case .aurora: return .aurora
+        case .nebula: return .nebula
+        case .sakura: return .sakura
+        case .tempest: return .tempest
+        case .abyss: return .abyss
+        case .neon: return .neon
         }
+    }
+
+    /// The border a card, field or selection uses: the plain hairline unless the
+    /// palette asks for a lit finish.
+    public var chromeBorder: Color {
+        character.chrome == .plain ? hairline : accent.opacity(0.22 + 0.10 * character.energy)
+    }
+
+    /// A halo for lit palettes; clear for still ones, so shadows cost nothing.
+    public var chromeGlow: Color {
+        character.chrome == .plain ? .clear : ambient.tint.opacity(0.18 * character.energy)
     }
 }

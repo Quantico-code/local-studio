@@ -27,7 +27,8 @@ struct InspectorCard<Content: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                .strokeBorder(theme.hairline, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
+        .shadow(color: theme.chromeGlow.opacity(0.6), radius: 10, y: 3)
     }
 }

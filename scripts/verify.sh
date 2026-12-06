@@ -34,10 +34,18 @@ SWIFT_FILES=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests Loc
 if [ -n "$SWIFT_FILES" ]; then
   # Parse-only: catches syntax errors on any installed toolchain, does not type-check.
   swiftc -parse $SWIFT_FILES
-  echo "swift syntax: $(echo "$SWIFT_FILES" | wc -l | tr -d ' ') files parsed"
+  echo "swift syntax: $(echo "$SWIFT_FILES" | wc -l | tr -d ' ') app and core files parsed"
 fi
 
-OVER=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests -name '*.swift' -type f -exec wc -l {} + \
+# The preview shell has its own copies of the design files, so it is parsed in a
+# separate invocation: swiftc rejects two files with the same basename in one run.
+PREVIEW_FILES=$(find StudioPreview/Sources -name '*.swift' -type f | sort)
+if [ -n "$PREVIEW_FILES" ]; then
+  swiftc -parse $PREVIEW_FILES
+  echo "shell syntax: $(echo "$PREVIEW_FILES" | wc -l | tr -d ' ') preview files parsed"
+fi
+
+OVER=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests StudioPreview/Sources -name '*.swift' -type f -exec wc -l {} + \
   | awk '$2 != "total" && $1 > 400 { print $2 " (" $1 " lines)" }')
 if [ -n "$OVER" ]; then
   echo "files over 400 lines:"; echo "$OVER"; exit 1

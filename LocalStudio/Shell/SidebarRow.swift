@@ -28,6 +28,14 @@ struct SidebarRow: View {
                 RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
                     .fill(isSelected ? theme.selectedBackground : (hovering ? theme.hoverBackground : Color.clear))
             )
+            .overlay(alignment: .leading) {
+                if isSelected && theme.character.chrome != .plain {
+                    Capsule()
+                        .fill(theme.accent)
+                        .frame(width: 2, height: 14)
+                        .shadow(color: theme.chromeGlow, radius: 4)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

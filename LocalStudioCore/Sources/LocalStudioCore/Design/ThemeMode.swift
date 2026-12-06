@@ -17,6 +17,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
     case circuit
     case arcana
     case aurora
+    case nebula
+    case sakura
+    case tempest
+    case abyss
+    case neon
 
     public var id: String { rawValue }
 
@@ -34,6 +39,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .circuit: return "Circuit"
         case .arcana: return "Arcana"
         case .aurora: return "Aurora"
+        case .nebula: return "Nebula"
+        case .sakura: return "Sakura"
+        case .tempest: return "Tempest"
+        case .abyss: return "Abyss"
+        case .neon: return "Neon"
         }
     }
 
@@ -52,6 +62,11 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .circuit: return "Pulses run through a living grid."
         case .arcana: return "Slow motes and rings of violet light."
         case .aurora: return "Slow ribbons of polar light."
+        case .nebula: return "Stars and cloud drift through deep space."
+        case .sakura: return "Petals fall through a plum evening."
+        case .tempest: return "Rain streaks and far-off lightning."
+        case .abyss: return "Bubbles rise through deep water."
+        case .neon: return "A synthwave grid under a striped sun."
         }
     }
 
@@ -60,7 +75,8 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
         case .system: return nil
         case .light, .paper: return .light
         case .dark, .midnight, .ember, .terminal: return .dark
-        case .inferno, .glacier, .circuit, .arcana, .aurora: return .dark
+        case .inferno, .glacier, .circuit, .arcana, .aurora,
+             .nebula, .sakura, .tempest, .abyss, .neon: return .dark
         }
     }
 
@@ -68,7 +84,8 @@ public enum ThemeMode: String, Codable, Sendable, CaseIterable, Identifiable {
     /// Settings menu groups by this, so a new case must answer it deliberately.
     public var isAnimated: Bool {
         switch self {
-        case .inferno, .glacier, .circuit, .arcana, .aurora: return true
+        case .inferno, .glacier, .circuit, .arcana, .aurora,
+             .nebula, .sakura, .tempest, .abyss, .neon: return true
         case .system, .light, .dark, .midnight, .ember, .paper, .terminal: return false
         }
     }

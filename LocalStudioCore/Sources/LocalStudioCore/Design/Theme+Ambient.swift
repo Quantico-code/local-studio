@@ -15,6 +15,11 @@ public extension Theme {
             case circuit
             case arcana
             case aurora
+            case nebula
+            case petals
+            case rain
+            case bubbles
+            case neon
         }
 
         public let kind: Kind

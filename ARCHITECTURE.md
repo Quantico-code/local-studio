@@ -279,10 +279,14 @@ Implemented in source:
 - GRDB `AppDatabase` with v1 migration and chat/message/project records.
 - `HardwareProfiler` (sysctl + Metal + IOKit + disk), chip bandwidth lookup, byte formatting,
   `AppMemoryProbe`.
-- Theme tokens (12 palettes: dark/light/system plus Midnight, Ember, Paper, Terminal and the
-  animated Inferno, Glacier, Circuit, Arcana and Aurora), brand gradient, mode accents, motion
-  springs. `AmbientBackdrop` draws the animated palettes' backdrop in one 24 Hz Canvas behind the
-  chat transcript and freezes it under Reduce Motion.
+- Theme tokens (17 palettes: dark/light/system plus Midnight, Ember, Paper, Terminal and ten
+  animated looks), brand gradient, mode accents, motion springs and a per-palette `Character`
+  (chrome finish, energy, tempo). `AmbientBackdrop` draws the animated palettes' backdrop in one
+  24 Hz Canvas behind the chat transcript and freezes it under Reduce Motion; the renderer is
+  split across `AmbientRenderer`, `+Signals` and `+Elements` so no file owns ten drawings.
+- `StudioPreview/`: a standalone macOS 12 SwiftUI shell compiled with `swiftc` (no Xcode), using
+  copies of the design layer and renderer with sample data. It is for trying the UI on an older
+  Mac; it is not the app and proves nothing about the macOS 14 build.
 - Shell: sidebar, page router, right-panel host (Inspector + Preview, tabbed when narrow),
   streaming chat, model/engine pages, Inspector cards with real hardware/app-memory values,
   Debug page.
