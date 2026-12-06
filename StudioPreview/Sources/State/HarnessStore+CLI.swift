@@ -29,6 +29,13 @@ extension HarnessStore {
             + "choose that provider here (e.g. ollama-chat/qwen3:4b)."
     }
 
+    /// The text to emit before a failure is reported. A harness that only sends
+    /// its final answer still gets that answer into the transcript, and text that
+    /// already streamed is never duplicated.
+    static func trailingText(finalFallback: String, sawText: Bool) -> String? {
+        sawText || finalFallback.isEmpty ? nil : finalFallback
+    }
+
     /// How a finished CLI run is reported. Text that already streamed is never
     /// replaced by an exit banner: dsh exits 1 on `max-tokens` after a valid
     /// answer, so the reply stands and the exit detail stays as `lastError`.

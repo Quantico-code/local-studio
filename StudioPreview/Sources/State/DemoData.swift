@@ -14,6 +14,9 @@ struct DemoMessage: Identifiable, Equatable {
     var isStreaming = false
     var tokens: Int = 0
     var seconds: Double = 0
+    /// True when `tokens` is a character-count estimate, so the transcript can
+    /// say so instead of presenting a guess as a measurement.
+    var tokensEstimated = false
 
     init(
         id: UUID = UUID(),

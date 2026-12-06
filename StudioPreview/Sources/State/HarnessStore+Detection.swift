@@ -189,7 +189,7 @@ extension HarnessStore {
                   keepAlive: keepAlive,
                   numContext: contextMode == .auto
                       ? max(ContextBudget.minimum, contextLimit)
-                      : contextCeiling(for: preset)
+                      : effectiveCeiling(for: preset)
               )
         else { return }
         loadingModel = name

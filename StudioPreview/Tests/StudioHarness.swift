@@ -481,6 +481,13 @@ struct StudioHarness {
             check(!piFriendly.contains("not reachable at ."), "a CLI failure never names an empty address")
 
             // dsh exits 1 on max-tokens after a valid answer, so the reply stands.
+            check(HarnessStore.trailingText(finalFallback: "ok", sawText: false) == "ok",
+                  "a final-only answer survives a failed run")
+            check(HarnessStore.trailingText(finalFallback: "ok", sawText: true) == nil,
+                  "streamed text is not duplicated by the final answer")
+            check(HarnessStore.trailingText(finalFallback: "", sawText: false) == nil,
+                  "an empty final answer emits nothing")
+
             let kept = cliStore.cliFinish(message: "dsh exited with status 1", sawText: true, preset: dsh)
             check(kept.completed, "text that already streamed survives a non-zero exit")
             check(kept.note?.contains("status 1") == true, "the exit detail is kept as the note")

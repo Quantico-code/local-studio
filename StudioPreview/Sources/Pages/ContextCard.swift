@@ -17,7 +17,7 @@ struct ContextCard: View {
             } else if let preset = harness.activePreset {
                 header(preset)
                 if HarnessStore.ownsContext(preset) {
-                    ceilingRow
+                    ceilingRow(preset)
                 }
                 MetricRow(
                     label: "Last prompt",
@@ -74,19 +74,23 @@ struct ContextCard: View {
         }
     }
 
-    private var ceilingRow: some View {
+    private func ceilingRow(_ preset: HarnessPreset) -> some View {
         HStack(spacing: 6) {
             Text(harness.contextMode == .auto ? "Ceiling" : "Window")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
             stepButton("minus.circle", delta: -1)
-            Text(ContextBudget.label(harness.contextCeiling))
+            // The number shown is the one in force, so a capped window never
+            // reads as a larger reservation than the request will ask for.
+            Text(ContextBudget.label(harness.effectiveCeiling(for: preset)))
                 .font(theme.fonts.captionMono)
                 .foregroundStyle(theme.textPrimary)
                 .frame(minWidth: 44)
             stepButton("plus.circle", delta: 1)
             Spacer()
-            Text(harness.contextMode == .auto ? "auto stops here" : "always this size")
+            Text(harness.ceilingCappedByModel
+                 ? "capped by the model card"
+                 : (harness.contextMode == .auto ? "auto stops here" : "always this size"))
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
         }

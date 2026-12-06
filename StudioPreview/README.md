@@ -95,8 +95,8 @@ supports tools — `dsh` always sends tool definitions, so a model without them
 answers `400 … does not support tools`.
 Errors are shown in the transcript as errors, never replaced with a fake answer.
 Token counts and speeds come from the harness's usage data — pi's settled message
-and dsh's finished step both report theirs, oh-my-pi exposes only wall time; a
-value the harness does not report stays an em dash.
+and dsh's finished step both report theirs, while oh-my-pi exposes only wall
+time, so its reply is labelled `est.` instead of reading as measured.
 
 ### oh-my-pi against Ollama
 

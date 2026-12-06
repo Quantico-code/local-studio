@@ -32,9 +32,10 @@ struct MessageBubble: View {
                     }
                 } else if message.tokens > 0 {
                     HStack(spacing: 6) {
-                        Text("\(message.tokens) completion tokens")
+                        Text("\(message.tokens) completion tokens\(message.tokensEstimated ? " est." : "")")
                         Text("·")
-                        Text(String(format: "%.1f tok/s", Double(message.tokens) / max(0.1, message.seconds)))
+                        Text(String(format: "%.1f tok/s", Double(message.tokens) / max(0.1, message.seconds))
+                             + (message.tokensEstimated ? " est." : ""))
                     }
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)

@@ -92,9 +92,14 @@ struct LiveCLIHarness {
     /// use a small model on a slow machine without editing the app's selection.
     /// A saved model stands when there is no override.
     private static func model(for preset: HarnessPreset, saved: String, store: HarnessStore) -> String? {
-        let override = ProcessInfo.processInfo.environment["HEARTH_LIVE_MODEL"]?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if let override, !override.isEmpty { return selector(for: preset, model: override) }
+        let environment = ProcessInfo.processInfo.environment
+        // One harness may need a provider-qualified selector while another needs
+        // a bare tag, so each gets its own override, with one shared fallback.
+        let key = "HEARTH_LIVE_MODEL_" + preset.id.uppercased().replacingOccurrences(of: "-", with: "_")
+        let override = [environment[key], environment["HEARTH_LIVE_MODEL"]]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+        if let override { return selector(for: preset, model: override) }
         if !saved.isEmpty { return nil }
         guard let local = store.ollamaModels.first?.name else { return nil }
         return selector(for: preset, model: local)

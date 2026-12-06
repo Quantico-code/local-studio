@@ -124,6 +124,14 @@ extension HarnessStore {
             onFailure: { [weak self] message in
                 DispatchQueue.main.async {
                     guard let self, self.generation == token else { return }
+                    // A build that only sends the final answer should still show
+                    // it before the transport failure is reported.
+                    if let trailing = HarnessStore.trailingText(finalFallback: finalFallback, sawText: sawText) {
+                        firstToken = true
+                        sawText = true
+                        onPhase(.write)
+                        onDelta(trailing)
+                    }
                     self.isRunning = false
                     self.run = nil
                     self.lastError = message
@@ -217,6 +225,14 @@ extension HarnessStore {
             onFailure: { [weak self] message in
                 DispatchQueue.main.async {
                     guard let self, self.generation == token else { return }
+                    // A build that only sends the final answer should still show
+                    // it, whether or not the process then exits cleanly.
+                    if let trailing = HarnessStore.trailingText(finalFallback: finalFallback, sawText: sawText) {
+                        firstToken = true
+                        sawText = true
+                        onPhase(.write)
+                        onDelta(trailing)
+                    }
                     // A CLI can exit non-zero after a valid answer (dsh does on
                     // max-tokens), so text that already streamed is completed.
                     let outcome = self.cliFinish(message: message, sawText: sawText, preset: preset)

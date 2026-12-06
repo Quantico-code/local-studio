@@ -78,6 +78,7 @@ extension PreviewStore {
            let index = messages.firstIndex(where: { $0.id == id }) {
             messages[index].tokens = tokens
             messages[index].seconds = duration
+            messages[index].tokensEstimated = false
         }
     }
 
@@ -85,11 +86,14 @@ extension PreviewStore {
         guard let id = liveAssistantID,
               let index = messages.firstIndex(where: { $0.id == id })
         else { return }
-        let tokens = liveUsageTokens ?? max(1, messages[index].content.count / 4)
+        let measured = liveUsageTokens
+        let tokens = measured ?? max(1, messages[index].content.count / 4)
         let seconds = liveUsageSeconds ?? max(0.1, Date().timeIntervalSince(liveStart))
         messages[index].isStreaming = false
         messages[index].tokens = tokens
         messages[index].seconds = seconds
+        // A character count is an estimate; the transcript labels it as one.
+        messages[index].tokensEstimated = measured == nil
         lastCompletionTokens = tokens
         lastSeconds = seconds
         liveTokenCount = tokens

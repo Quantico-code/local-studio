@@ -181,11 +181,15 @@ final class HarnessStore: ObservableObject {
     }
 
     func update(_ config: HarnessConfig, for preset: HarnessPreset, detectAfter: Bool = true) {
+        let previousModel = configs[preset.id]?.model
         configs[preset.id] = config
         if let data = try? JSONEncoder().encode(configs) {
             defaults.set(data, forKey: Self.configKey)
         }
         if detectAfter { detect(preset) }
+        // A different model can advertise a different window, so the reserved
+        // window is recomputed instead of keeping the old model's size.
+        if preset.id == activeID, previousModel != config.model { resetContext(for: preset) }
     }
 
     func saveKey(_ value: String, for preset: HarnessPreset) {
