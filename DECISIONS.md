@@ -255,3 +255,9 @@ ambient renderer, and reimplements the shell, chat, inspector, models, agents, e
 and debug pages against sample data. It is explicitly a shell: no engine, no database, no model
 file is read, and agent jobs are a timer. It exists because this host has only Command Line Tools
 and cannot build the macOS 14 app; it must never be described as verification of that app.
+
+The HTML mocks still transcribe the first twelve palettes. The five looks added here exist in the
+app and in `StudioPreview` only: mirroring them means porting five more Canvas drawings and their
+token sets into `docs/chat-ui-mock.html` and `docs/settings-mock.html`, so it is deferred rather
+than half-done. `Theme+SignaturePalettes.swift` and `AmbientRenderer+Elements.swift` are the
+source of truth until that port happens, and this paragraph is the exception D-018 anticipates.
