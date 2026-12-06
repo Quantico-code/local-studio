@@ -12,6 +12,16 @@ struct InspectorCard<Content: View>: View {
     }
 
     var body: some View {
+        if theme.character.chrome == .plain {
+            card
+        } else {
+            card.shadow(color: theme.chromeGlow.opacity(0.6), radius: 10, y: 3)
+        }
+    }
+
+    /// The card without its halo, so a still palette never attaches a shadow pass
+    /// whose colour is clear anyway.
+    private var card: some View {
         VStack(alignment: .leading, spacing: theme.spacing.xs) {
             Text(title.uppercased())
                 .font(.system(size: 10, weight: .semibold))
@@ -29,6 +39,5 @@ struct InspectorCard<Content: View>: View {
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
                 .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
-        .shadow(color: theme.chromeGlow.opacity(0.6), radius: 10, y: 3)
     }
 }

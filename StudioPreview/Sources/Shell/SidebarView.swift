@@ -105,7 +105,7 @@ struct SidebarView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                    .strokeBorder(theme.cardBorder, lineWidth: 1)
+                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
             )
             .contentShape(Rectangle())
         }

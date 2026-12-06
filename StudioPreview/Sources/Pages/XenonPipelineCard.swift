@@ -160,7 +160,7 @@ struct XenonPipelineCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                            .strokeBorder(theme.cardBorder, lineWidth: 1)
+                            .strokeBorder(theme.chromeBorder, lineWidth: 1)
                     )
             }
             HStack(spacing: 8) {

@@ -127,7 +127,7 @@ public struct Theme: @unchecked Sendable {
     /// The slow backdrop this palette draws behind chat; `.none` for still themes.
     public let ambient: Ambient
     /// Motion and chrome finish. Defaults to the original still look.
-    public var character: Character = .plain
+    public private(set) var character: Character = .plain
 
     public var isDark: Bool { appearance == .dark }
 
@@ -215,7 +215,7 @@ public struct Theme: @unchecked Sendable {
         character.chrome == .plain ? hairline : accent.opacity(0.22 + 0.10 * character.energy)
     }
 
-    /// A halo for lit palettes; clear for still ones, so shadows cost nothing.
+    /// A halo for lit palettes; clear for still ones.
     public var chromeGlow: Color {
         character.chrome == .plain ? .clear : ambient.tint.opacity(0.18 * character.energy)
     }

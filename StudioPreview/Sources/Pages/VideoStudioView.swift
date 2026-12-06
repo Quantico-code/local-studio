@@ -51,7 +51,7 @@ struct VideoStudioView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
             }
             Text("Plan a shot, keep its board and play the timing back. Generation is simulated; the stills are the same bundled illustrations as Image.")
                 .font(theme.fonts.body)
@@ -170,7 +170,7 @@ struct VideoStudioView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                    .strokeBorder(theme.cardBorder, lineWidth: 1)
+                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
             )
 
             HStack(spacing: 14) {

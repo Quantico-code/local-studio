@@ -46,7 +46,7 @@ struct ImageStudioView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
             }
             Text("Prompt, sample and review stills on this Mac. Every result keeps its seed and steps so a direction can be repeated.")
                 .font(theme.fonts.body)
@@ -71,7 +71,7 @@ struct ImageStudioView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                    .strokeBorder(theme.cardBorder, lineWidth: 1)
+                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
             )
 
             TextField("Negative prompt", text: $features.imageNegative)
@@ -226,7 +226,7 @@ struct ImageStudioView: View {
                         .overlay(
                             RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
                                 .strokeBorder(
-                                    features.selectedImageID == image.id ? theme.accent.opacity(0.85) : theme.cardBorder,
+                                    features.selectedImageID == image.id ? theme.accent.opacity(0.85) : theme.chromeBorder,
                                     lineWidth: features.selectedImageID == image.id ? 1.5 : 1
                                 )
                         )
@@ -242,7 +242,7 @@ struct ImageStudioView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 

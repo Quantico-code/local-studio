@@ -52,7 +52,7 @@ struct KnowledgeView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
                 Button("Import file…") { importFile() }
             }
             Text("Local retrieval with page or section citations. A result always names the document it came from.")
@@ -93,7 +93,7 @@ struct KnowledgeView: View {
         .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 

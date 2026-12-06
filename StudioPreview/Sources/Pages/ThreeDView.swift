@@ -63,7 +63,7 @@ struct ThreeDView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
             }
             Text("Block the shape before spending polygons. Orbit the ridge, choose a material and keep the budget visible.")
                 .font(theme.fonts.body)
@@ -91,7 +91,7 @@ struct ThreeDView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                    .strokeBorder(theme.cardBorder, lineWidth: 1)
+                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
             )
 
             HStack(spacing: 8) {

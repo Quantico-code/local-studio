@@ -52,7 +52,7 @@ struct BrowserView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
             }
             Text("Research inside the shell. The start page is bundled; everything else is the live web, at your Mac's normal network access.")
                 .font(theme.fonts.body)

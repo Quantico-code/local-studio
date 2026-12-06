@@ -51,7 +51,7 @@ struct SampleImageView: View {
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 }

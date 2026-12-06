@@ -127,7 +127,7 @@ struct Theme {
     /// The slow backdrop this palette draws behind chat; `.none` for still themes.
     let ambient: Ambient
     /// Motion and chrome finish. Defaults to the original still look.
-    var character: Character = .plain
+    private(set) var character: Character = .plain
 
     var isDark: Bool { appearance == .dark }
 
@@ -209,13 +209,7 @@ struct Theme {
         }
     }
 
-    /// The border a card, field or selection uses: the plain hairline unless the
-    /// palette asks for a lit finish.
-    var chromeBorder: Color {
-        character.chrome == .plain ? hairline : accent.opacity(0.22 + 0.10 * character.energy)
-    }
-
-    /// A halo for lit palettes; clear for still ones, so shadows cost nothing.
+    /// A halo for lit palettes; clear for still ones.
     var chromeGlow: Color {
         character.chrome == .plain ? .clear : ambient.tint.opacity(0.18 * character.energy)
     }

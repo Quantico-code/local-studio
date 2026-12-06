@@ -95,7 +95,7 @@ struct AgentsView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(theme.cardBackground, in: Capsule())
-        .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+        .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
     }
 
     private var goalCard: some View {
@@ -107,7 +107,7 @@ struct AgentsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: theme.corners.control))
                 .overlay(
                     RoundedRectangle(cornerRadius: theme.corners.control)
-                        .strokeBorder(theme.cardBorder, lineWidth: 1)
+                        .strokeBorder(theme.chromeBorder, lineWidth: 1)
                 )
 
             HStack(spacing: 8) {
@@ -193,7 +193,7 @@ struct AgentsView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 

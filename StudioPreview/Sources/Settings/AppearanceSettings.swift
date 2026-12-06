@@ -116,7 +116,7 @@ struct AppearanceSettings: View {
         .background(theme.cardBackground.opacity(0.8), in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 
@@ -193,7 +193,7 @@ private struct ThemePreview: View {
         .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 

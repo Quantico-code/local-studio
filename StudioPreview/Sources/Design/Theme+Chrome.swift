@@ -9,9 +9,10 @@ extension Theme {
         isLit ? background.opacity(0.74) : background
     }
 
-    /// A card border that follows the palette's finish.
-    var cardBorder: Color {
-        character.chrome == .plain ? hairline : accent.opacity(0.16 + 0.14 * character.energy)
+    /// The border a card, field or selection uses: the plain hairline unless the
+    /// palette asks for a lit finish. Same formula as the app's `chromeBorder`.
+    var chromeBorder: Color {
+        character.chrome == .plain ? hairline : accent.opacity(0.22 + 0.10 * character.energy)
     }
 
     /// The animation a theme uses for entrances, scaled by its tempo.

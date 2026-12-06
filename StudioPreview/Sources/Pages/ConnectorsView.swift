@@ -48,7 +48,7 @@ struct ConnectorsView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(theme.cardBackground, in: Capsule())
-                    .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
                 Button("Add connector…") {
                     newName = ""
                     newSummary = ""
@@ -166,7 +166,7 @@ struct ConnectorsView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 

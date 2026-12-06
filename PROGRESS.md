@@ -147,9 +147,10 @@ and Preview, EventBus, GRDB with migrations, settings store, HardwareProfiler wi
 - [~] Animated backdrops in the running app, the Settings menu rendering and Reduce Motion are
       **not verified** — blocked on the same missing Xcode/macOS 14 SDK; only the HTML mocks were
       viewed, and the Xcode build is still required.
-- [x] The design layer and all ten ambient renderers typechecked against the installed macOS SDK
-      (Swift 5.7, 0 warnings), and `ThemeTests` typechecked with an XCTest shim; the full
-      Swift 6.1/Xcode build remains blocked on this host.
+- [x] The design layer and all ten ambient renderers typecheck against the installed macOS SDK
+      (Swift 5.7): `Design/*.swift` with `App/ChatMode.swift`, then the four renderer files against
+      an emitted `LocalStudioCore` module. `ThemeTests` were **not run** — the package needs Swift 6
+      tools — so the full Swift 6.1/Xcode build and its test suite remain blocked on this host.
 - [x] `StudioPreview/` (standalone macOS 12 UI shell) built with `swiftc` 5.7.2, installed to
       `~/Applications/Local Studio Shell.app` and launched: one on-screen 1320×805 window,
       ~47 MB RSS, ~14% of one core with Inferno embers at 24 Hz. Its views were not visually

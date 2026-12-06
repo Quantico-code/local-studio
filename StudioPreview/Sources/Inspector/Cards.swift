@@ -60,7 +60,7 @@ struct InspectorCard<Content: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
         .shadow(color: theme.chromeGlow.opacity(0.7), radius: 10, y: 3)
         .overlay(alignment: .topLeading) {

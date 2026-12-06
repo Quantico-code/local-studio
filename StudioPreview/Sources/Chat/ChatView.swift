@@ -238,7 +238,7 @@ struct ChatView: View {
                     theme.cardBackground,
                     in: Capsule()
                 )
-                .overlay(Capsule().strokeBorder(theme.cardBorder, lineWidth: 1))
+                .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -270,7 +270,7 @@ struct ChatView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.cardBorder, lineWidth: 1)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
         )
     }
 
@@ -292,7 +292,7 @@ struct ChatView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                    .strokeBorder(theme.cardBorder, lineWidth: 1)
+                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
             )
             .shadow(color: theme.chromeGlow, radius: 12)
 
