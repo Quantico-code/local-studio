@@ -93,6 +93,14 @@ enum ContextBudget {
         Int((Double(max(0, required)) * safety).rounded(.up)) + replyReserve
     }
 
+    /// The ceiling in force: never above the window the model card advertises.
+    /// A larger KV cache than the model was trained for only spends memory, and
+    /// on a small machine it can stop the model loading at all.
+    static func capped(ceiling: Int, advertised: Int?) -> Int {
+        guard ceiling > 0, let advertised, advertised > 0 else { return ceiling }
+        return min(ceiling, advertised)
+    }
+
     static func window(required: Int, ceiling: Int) -> Int {
         let cap = max(minimum, ceiling)
         let ceilingStep = steps.last { $0 <= cap } ?? minimum

@@ -41,6 +41,12 @@ struct ContextCard: View {
                 if let master = harness.catalogMasterContext {
                     MetricRow(label: "Model card", value: ContextBudget.label(master))
                 }
+                if harness.ceilingCappedByModel {
+                    Text("The model card caps this window; a larger KV cache would only spend memory.")
+                        .font(theme.fonts.caption)
+                        .foregroundStyle(theme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if harness.contextOverflows {
                     Text("This chat is at the ceiling, so the server may drop the oldest turns. Raise the ceiling or start a new chat.")
                         .font(theme.fonts.caption)

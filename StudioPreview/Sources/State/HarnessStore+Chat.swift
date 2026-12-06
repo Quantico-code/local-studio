@@ -217,10 +217,17 @@ extension HarnessStore {
             onFailure: { [weak self] message in
                 DispatchQueue.main.async {
                     guard let self, self.generation == token else { return }
+                    // A CLI can exit non-zero after a valid answer (dsh does on
+                    // max-tokens), so text that already streamed is completed.
+                    let outcome = self.cliFinish(message: message, sawText: sawText, preset: preset)
                     self.isRunning = false
                     self.run = nil
-                    self.lastError = message
-                    onError(self.friendly(message, preset: preset))
+                    if let note = outcome.note { self.lastError = note }
+                    if outcome.completed {
+                        onDone()
+                    } else {
+                        onError(outcome.note ?? message)
+                    }
                 }
             },
             onComplete: { [weak self] in

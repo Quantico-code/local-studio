@@ -424,6 +424,38 @@ struct StudioHarness {
         contextStore.contextMode = savedMode
         contextStore.contextCeiling = savedCeiling
 
+        // The ceiling never exceeds the window the model card advertises.
+        check(ContextBudget.capped(ceiling: 524_288, advertised: 1_048_576) == 524_288,
+              "a ceiling under the model card is kept")
+        check(ContextBudget.capped(ceiling: 2_097_152, advertised: 1_048_576) == 1_048_576,
+              "the model card caps a larger ceiling")
+        check(ContextBudget.capped(ceiling: 524_288, advertised: nil) == 524_288,
+              "an unknown model keeps the chosen ceiling")
+        check(ContextBudget.capped(ceiling: 0, advertised: 8_192) == 0,
+              "a route Hearth does not size stays unsized")
+
+        // Usage a CLI harness reports is measured, not guessed.
+        let dshStep = HarnessFormats.parseDshLine(
+            "{\"type\":\"status\",\"phase\":\"step_end\",\"usage\":{\"inputTokens\":4096,\"outputTokens\":7}}"
+        )
+        if case .usage(let tokens, _, let promptTokens)? = dshStep.first {
+            check(tokens == 7 && promptTokens == 4096, "dsh's finished step reports measured usage")
+        } else {
+            check(false, "dsh's finished step reports measured usage")
+        }
+        let piEnd = HarnessFormats.parsePiLine(
+            "{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\","
+                + "\"usage\":{\"input\":120,\"output\":9}}}"
+        )
+        let piUsage = piEnd.first { if case .usage = $0 { return true } else { return false } }
+        let piText = piEnd.first { if case .finalText = $0 { return true } else { return false } }
+        if case .usage(let tokens, _, let promptTokens)? = piUsage {
+            check(tokens == 9 && promptTokens == 120, "pi's settled message reports measured usage")
+        } else {
+            check(false, "pi's settled message reports measured usage")
+        }
+        check(piText != nil, "pi's settled message still supplies the fallback text")
+
         // A 404 from oh-my-pi names the version gap instead of a bare status.
         if let omp = HarnessPreset.find("omp"), let dsh = HarnessPreset.find("deepseek-harness") {
             let hint = HarnessStore.explain("omp 404 404 page not found", preset: omp)
@@ -442,6 +474,18 @@ struct StudioHarness {
             check(HarnessStore.cliEnvironment(preset: dsh, apiKey: " ").isEmpty, "a blank key exports nothing")
             check(HarnessStore.cliEnvironment(preset: omp, apiKey: "k").isEmpty,
                   "oh-my-pi reads its own config rather than a key variable")
+
+            // A CLI error must not claim an address it does not have.
+            let cliStore = HarnessStore()
+            let piFriendly = cliStore.friendly("connection reset by peer", preset: HarnessPreset.find("pi")!)
+            check(!piFriendly.contains("not reachable at ."), "a CLI failure never names an empty address")
+
+            // dsh exits 1 on max-tokens after a valid answer, so the reply stands.
+            let kept = cliStore.cliFinish(message: "dsh exited with status 1", sawText: true, preset: dsh)
+            check(kept.completed, "text that already streamed survives a non-zero exit")
+            check(kept.note?.contains("status 1") == true, "the exit detail is kept as the note")
+            let dropped = cliStore.cliFinish(message: "dsh exited with status 1", sawText: false, preset: dsh)
+            check(!dropped.completed, "a silent non-zero exit is still a failure")
         }
 
         print(failures == 0 ? "HARNESS PASS" : "HARNESS FAILURES: \(failures)")

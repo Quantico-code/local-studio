@@ -43,7 +43,8 @@ open -n "$HOME/Applications/Hearth.app" --args --page=image
 ## Harnesses that actually run
 
 The **Harnesses** page selects the chat route. Each card states its transport and
-wire format; the page shows the exact request Hearth builds.
+wire format; the page shows the request shape Hearth builds for the selected
+model, with message bodies elided.
 
 | Harness | How Hearth talks to it |
 | --- | --- |
@@ -93,8 +94,9 @@ either name works without touching `launchctl`. Pick a tag whose Ollama template
 supports tools — `dsh` always sends tool definitions, so a model without them
 answers `400 … does not support tools`.
 Errors are shown in the transcript as errors, never replaced with a fake answer.
-Token counts and speeds come from the harness's usage data (or wall time for a
-CLI run); missing values stay em dashes.
+Token counts and speeds come from the harness's usage data — pi's settled message
+and dsh's finished step both report theirs, oh-my-pi exposes only wall time; a
+value the harness does not report stays an em dash.
 
 ### oh-my-pi against Ollama
 

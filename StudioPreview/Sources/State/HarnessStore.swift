@@ -222,12 +222,24 @@ final class HarnessStore: ObservableObject {
         Self.ownsContext(preset) ? max(ContextBudget.minimum, contextCeiling) : 0
     }
 
+    /// The ceiling actually used, capped by the window the model card advertises.
+    /// The card shows both, so a capped window is visible rather than silent.
+    func effectiveCeiling(for preset: HarnessPreset) -> Int {
+        ContextBudget.capped(ceiling: contextCeiling(for: preset), advertised: catalogMasterContext)
+    }
+
+    /// True when the model card, not the chosen ceiling, sets the window.
+    var ceilingCappedByModel: Bool {
+        guard let preset = activePreset, Self.ownsContext(preset) else { return false }
+        return effectiveCeiling(for: preset) < contextCeiling(for: preset)
+    }
+
     /// Chooses the window for the messages about to be sent and publishes it.
     @discardableResult
     func planContext(for messages: [ChatTurn], preset: HarnessPreset) -> Int {
         let estimate = ContextBudget.estimate(messages: messages, calibration: contextCalibration)
         contextEstimate = estimate
-        let ceiling = contextCeiling(for: preset)
+        let ceiling = effectiveCeiling(for: preset)
         let window = Self.ownsContext(preset)
             ? (contextMode == .auto ? ContextBudget.window(required: estimate, ceiling: ceiling) : ceiling)
             : 0
@@ -238,7 +250,7 @@ final class HarnessStore: ObservableObject {
     /// Clears the measurement for a fresh chat or a new route.
     func resetContext(for preset: HarnessPreset) {
         contextEstimate = 0
-        let ceiling = contextCeiling(for: preset)
+        let ceiling = effectiveCeiling(for: preset)
         contextLimit = Self.ownsContext(preset)
             ? (contextMode == .auto ? ContextBudget.window(required: 0, ceiling: ceiling) : ceiling)
             : 0
@@ -300,42 +312,6 @@ final class HarnessStore: ObservableObject {
         lastError = message
         isRunning = false
         run = nil
-    }
-
-    func friendly(_ message: String, preset: HarnessPreset) -> String {
-        if message.contains("Could not connect") || message.contains("connection") {
-            return "\(preset.name) is not reachable at \(config(for: preset).baseURL). \(preset.install)"
-        }
-        if let hint = Self.explain(message, preset: preset) { return hint }
-        return message
-    }
-
-    /// Turns a harness's opaque exit text into the one thing that explains it.
-    /// oh-my-pi routes its built-in `ollama/` provider through the OpenAI
-    /// Responses API, which Ollama only serves from 0.13.3; older servers answer
-    /// with a bare `404 page not found`, which reads like a wrong address rather
-    /// than a version gap. Returns nil when the message needs no translation.
-    static func explain(_ message: String, preset: HarnessPreset) -> String? {
-        guard preset.id == "omp", message.contains("404") else { return nil }
-        return "\(preset.name) got a 404 from Ollama. Its built-in ollama/ route "
-            + "uses the OpenAI Responses API, which needs Ollama 0.13.3 or newer. "
-            + "On an older server, add a provider with api: openai-completions and "
-            + "baseUrl: http://127.0.0.1:11434/v1 to ~/.omp/agent/models.yml, then "
-            + "choose that provider here (e.g. ollama-chat/qwen3:4b)."
-    }
-
-    /// Extra environment a CLI harness needs. dsh reads its provider credential
-    /// from the variable its own settings name, and a local Ollama route there
-    /// conventionally uses OLLAMA_API_KEY, so the key Hearth holds is exported
-    /// under both names.
-    static func cliEnvironment(preset: HarnessPreset, apiKey: String?) -> [String: String] {
-        guard let key = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else {
-            return [:]
-        }
-        switch preset.id {
-        case "deepseek-harness": return ["DEEPSEEK_API_KEY": key, "OLLAMA_API_KEY": key]
-        default: return [:]
-        }
     }
 
     /// Where Hearth looks for harness executables, user-managed runtimes first.

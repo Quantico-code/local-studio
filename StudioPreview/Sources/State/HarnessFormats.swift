@@ -177,13 +177,21 @@ enum HarnessFormats {
         if type == "message_update", let delta = findTextDelta(object), !delta.isEmpty {
             return [.text(delta)]
         }
-        if type == "message_end" {
-            if let message = object["message"] as? [String: Any],
-               let content = message["content"],
+        if type == "message_end", let message = object["message"] as? [String: Any] {
+            var events: [HarnessEvent] = []
+            // The settled message reports measured usage, so the transcript can
+            // show real token counts instead of wall time alone.
+            if let usage = message["usage"] as? [String: Any], integer(usage["output"]) > 0 {
+                events.append(.usage(
+                    tokens: integer(usage["output"]), seconds: nil, promptTokens: integer(usage["input"])
+                ))
+            }
+            if let content = message["content"],
                let text = textContent(content),
                !text.isEmpty {
-                return [.finalText(text)]
+                events.append(.finalText(text))
             }
+            return events
         }
         return []
     }
@@ -197,6 +205,16 @@ enum HarnessFormats {
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return [] }
         let type = object["type"] as? String ?? ""
+        // A finished step reports the tokens it measured; the turn's text comes
+        // before it, so the counts arrive with the answer they describe.
+        if type == "status", object["phase"] as? String == "step_end",
+           let usage = object["usage"] as? [String: Any] {
+            return [.usage(
+                tokens: integer(usage["outputTokens"]),
+                seconds: nil,
+                promptTokens: integer(usage["inputTokens"])
+            )]
+        }
         guard let text = object["text"] as? String, !text.isEmpty else { return [] }
         switch type {
         case "text":

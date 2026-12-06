@@ -32,7 +32,7 @@ struct LiveCLIHarness {
             }
             var config = store.config(for: preset)
             config.workingDirectory = sandbox
-            if config.model.isEmpty, let model = defaultModel(for: preset, store: store) {
+            if let model = model(for: preset, saved: config.model, store: store) {
                 config.model = model
             }
             store.update(config, for: preset, detectAfter: false)
@@ -57,9 +57,11 @@ struct LiveCLIHarness {
                     finished = true
                 }
             )
-            if !wait(seconds: 240, until: { finished }) {
+            // A small model on a CPU-only Mac can spend minutes prefilling a
+            // harness's preamble before the first token arrives.
+            if !wait(seconds: 600, until: { finished }) {
                 store.cancel()
-                print("FAIL  \(preset.name): no result within 240s")
+                print("FAIL  \(preset.name): no result within 600s")
                 failures += 1
                 continue
             }
@@ -86,17 +88,25 @@ struct LiveCLIHarness {
         exit(failures == 0 ? 0 : 1)
     }
 
-    /// `HEARTH_LIVE_MODEL` overrides the tag, so the check can use a small model
-    /// on a slow machine without changing the app's own selection.
-    private static func defaultModel(for preset: HarnessPreset, store: HarnessStore) -> String? {
+    /// `HEARTH_LIVE_MODEL` overrides whatever the app has saved, so a check can
+    /// use a small model on a slow machine without editing the app's selection.
+    /// A saved model stands when there is no override.
+    private static func model(for preset: HarnessPreset, saved: String, store: HarnessStore) -> String? {
         let override = ProcessInfo.processInfo.environment["HEARTH_LIVE_MODEL"]?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let local = (override?.isEmpty == false ? override : nil) ?? store.ollamaModels.first?.name else {
-            return nil
-        }
+        if let override, !override.isEmpty { return selector(for: preset, model: override) }
+        if !saved.isEmpty { return nil }
+        guard let local = store.ollamaModels.first?.name else { return nil }
+        return selector(for: preset, model: local)
+    }
+
+    /// omp needs a provider prefix. A full selector passes through, so a
+    /// chat-completions provider can stand in for `ollama/` on an Ollama older
+    /// than 0.13.3 (which only serves the Responses API from that version).
+    private static func selector(for preset: HarnessPreset, model: String) -> String? {
         switch preset.id {
-        case "omp": return "ollama/\(local)"
-        case "pi": return local
+        case "omp": return model.contains("/") ? model : "ollama/\(model)"
+        case "pi": return model
         default: return nil
         }
     }
