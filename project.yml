@@ -37,6 +37,8 @@ targets:
           - Resources
       - path: LocalStudio/Resources
         buildPhase: resources
+      - path: ForgeKit
+      - path: ForgeUI
     info:
       path: LocalStudio/Info.plist
       properties:

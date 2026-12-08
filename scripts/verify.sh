@@ -30,7 +30,7 @@ else
   echo "project.yml: skipped (no ruby for YAML validation)"
 fi
 
-SWIFT_FILES=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests -name '*.swift' -type f | sort)
+SWIFT_FILES=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests ForgeKit ForgeUI -name '*.swift' -type f | sort)
 if [ -n "$SWIFT_FILES" ]; then
   # Parse-only: catches syntax errors on any installed toolchain, does not type-check.
   swiftc -parse $SWIFT_FILES
@@ -56,6 +56,27 @@ if swiftc -o "$PROBE_DIR/theme-probe" scripts/theme-probe.swift $SWIFT_DESIGN \
   "$PROBE_DIR/theme-probe"
 else
   echo "theme probe: failed to compile"
+  exit 1
+fi
+
+# Forge is a real loop, not a mock: this probe runs every authored direction through
+# the runner, renders the captures, checks the measured reviews and reloads the run.
+FORGE_FILES=$(find ForgeKit -name '*.swift' -type f | sort)
+if swiftc -O -target "$(uname -m)-apple-macos12.0" -sdk "$(xcrun --show-sdk-path)" \
+  -o "$PROBE_DIR/forge-probe" scripts/forge-probe.swift $FORGE_FILES; then
+  "$PROBE_DIR/forge-probe"
+else
+  echo "forge probe: failed to compile"
+  exit 1
+fi
+
+# The store, not just the runner: pause while a critique is running, edit the notes,
+# send them, and prove no second critique or revision is queued.
+if swiftc -O -target "$(uname -m)-apple-macos12.0" -sdk "$(xcrun --show-sdk-path)" \
+  -o "$PROBE_DIR/forge-store-probe" scripts/forge-store-probe.swift $FORGE_FILES; then
+  "$PROBE_DIR/forge-store-probe"
+else
+  echo "forge store probe: failed to compile"
   exit 1
 fi
 
@@ -90,7 +111,7 @@ done
 if [ "$COPY_DRIFT" = "1" ]; then exit 1; fi
 echo "shell copies: palettes and the renderer split match the app"
 
-OVER=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests StudioPreview/Sources -name '*.swift' -type f -exec wc -l {} + \
+OVER=$(find LocalStudio LocalStudioCore/Sources LocalStudioCore/Tests LocalStudioTests StudioPreview/Sources ForgeKit ForgeUI -name '*.swift' -type f -exec wc -l {} + \
   | awk '$2 != "total" && $1 > 400 { print $2 " (" $1 " lines)" }')
 if [ -n "$OVER" ]; then
   echo "files over 400 lines:"; echo "$OVER"; exit 1

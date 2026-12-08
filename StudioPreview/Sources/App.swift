@@ -9,6 +9,11 @@ struct StudioPreviewApp: App {
     @ObservedObject private var telemetry = TelemetryStore.shared
     @ObservedObject private var xenon = XenonStore.shared
     @ObservedObject private var harness = HarnessStore.shared
+    /// One Forge run per process, shared by every window so two windows cannot
+    /// tick the same asset or write the same run folder.
+    @StateObject private var forge = ForgeRunStore(
+        root: ForgeStorage.applicationRoot(appName: "Hearth")
+    )
 
     var body: some Scene {
         WindowGroup {
@@ -18,6 +23,7 @@ struct StudioPreviewApp: App {
                 .environmentObject(telemetry)
                 .environmentObject(xenon)
                 .environmentObject(harness)
+                .environmentObject(forge)
         }
         .commands { commands }
 

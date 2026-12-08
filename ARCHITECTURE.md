@@ -253,6 +253,32 @@ packs rather than pretending to render or browse.
   ~1,500-token `{{blender_scene}}` block, attributed "You" vs "Model". Model edits take an undo
   checkpoint first.
 
+### Forge (the asset loop)
+
+`ForgeKit` is a deterministic preview of the Freebuff → Qwen 4 → Flux/Trellis.2 → screenshots →
+review loop. The app target and `StudioPreview` compile the same files; it owns no engine process
+and makes no network call.
+
+- `ForgeCatalogue` holds three directions, four assets each, material/texture recipes and the
+  first-pass deviations.
+- `ForgeBuilder` writes each step's prompts and, on completion, the real artifacts: an approved
+  PNG, five captures from one software renderer, a texture sheet, a contact sheet and an OBJ. The
+  renderer is a painter's-algorithm rasterizer over the proxy mesh (`ForgeGeometry`), not a GPU or
+  diffusion pass.
+- `ForgeCritic` measures coverage, silhouette IoU, aspect, edges, palette distance and material
+  distance on a 96×96 sample of the reference and the hero capture. It accepts at 0.90 with no
+  major finding; otherwise it emits findings with `ForgeFormPatch` values and a note to Qwen 4.
+- `ForgeRunner` is the tick-driven state machine (pacing, critique/revise, two rounds, retry,
+  pause, persistence). `ForgeRunStore` owns the ticker and selection so a run continues while
+  another page is open. `scripts/forge-probe.swift` runs all directions and reloads;
+  `scripts/forge-store-probe.swift` drives the store's paused-notes path, including notes sent
+  during a rebuild (held for the next critique, never a resurrected step). `verify.sh --static-only`
+  runs both.
+- `ForgeUI` renders the page, idea cards, queue, step board, captures and review panel; it imports
+  `LocalStudioCore` conditionally so the same files build in Hearth.
+- Storage: `Application Support/{LocalStudio|Hearth}/Forge/run.json` and
+  `runs/<runID>/<asset>-a<attempt>-*.png`, `.obj`, `-texture.png`, `contact-sheet.png`.
+
 ## 10. Security, offline and privacy
 
 - Loopback only; random ports; per-session keys; minimal child environments.

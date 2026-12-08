@@ -267,3 +267,31 @@ app and in `StudioPreview` only: mirroring them means porting five more Canvas d
 token sets into `docs/chat-ui-mock.html` and `docs/settings-mock.html`, so it is deferred rather
 than half-done. `Theme+SignaturePalettes.swift` and `AmbientRenderer+Elements.swift` are the
 source of truth until that port happens, and this paragraph is the exception D-018 anticipates.
+
+## D-020 · Forge measures real pixels instead of narrating a fake review — 2026-12-08
+
+The requested loop ends with Freebuff comparing screenshots to a reference and either accepting
+or guiding Qwen 4. A text-only simulation would be indistinguishable from a canned animation, so
+Forge renders a proxy mesh offscreen with CoreGraphics, samples both images, and derives the
+verdict from measured coverage, silhouette, aspect, edges, palette and material distance. Every
+finding carries a patch that the rebuild applies. Flux and Trellis.2 are not installed, so the
+page labels them "local stand-in" and the footer says the model calls are stood in for; the
+captures, scores, OBJ and review history are real files. This is the honest version of the demo:
+the loop is testable, and the missing models are named rather than implied.
+
+## D-021 · Forge ships as shared source, not a second implementation — 2026-12-08
+
+The app (macOS 14, Swift 6) cannot be built on this CLT-only host, while the Hearth shell
+(macOS 12, Swift 5.7) can. Copying the page into both would double the drift surface, so
+`ForgeKit/` and `ForgeUI/` are top-level shared sources compiled into both targets. The UI avoids
+macOS 13/14-only API and imports `LocalStudioCore` behind `#if canImport`, so it builds in the app
+with the real theme and in the shell with its copy. `project.yml` and `StudioPreview/build.sh`
+list the same folders; `verify.sh` parses them once and checks the copy guard.
+
+## D-022 · Review findings are data with patches, not prose for a model to interpret — 2026-12-08
+
+A finding is `severity + title + detail + ForgeFormPatch`. The patch names exact form/material
+changes (width, facets, shoulder, trim colour, roughness), so the revision is reproducible and
+the measured score can be compared before and after. Notes the user types are appended as
+guidance and logged, but they cannot silently alter the form; the director's patch is applied
+first. This keeps "guide Qwen to the solution" observable instead of trusting a prompt.

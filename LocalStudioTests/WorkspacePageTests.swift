@@ -5,7 +5,7 @@ final class WorkspacePageTests: XCTestCase {
     func testNavigationStartsAtChatAndHidesDebug() {
         XCTAssertEqual(WorkspacePage.navigation.first, .chat)
         XCTAssertFalse(WorkspacePage.navigation.contains(.debug))
-        XCTAssertEqual(WorkspacePage.navigation.count, 13)
+        XCTAssertEqual(WorkspacePage.navigation.count, 14)
     }
 
     func testEveryPageHasATitleAndSymbol() {
@@ -21,5 +21,6 @@ final class WorkspacePageTests: XCTestCase {
         }
         XCTAssertTrue(WorkspacePage.models.arrivalNote.contains("catalog"))
         XCTAssertTrue(WorkspacePage.engines.arrivalNote.contains("Detection"))
+        XCTAssertTrue(WorkspacePage.forge.arrivalNote.contains("Qwen 4"))
     }
 }

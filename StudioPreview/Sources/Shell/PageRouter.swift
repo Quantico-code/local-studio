@@ -9,6 +9,8 @@ struct PageRouter: View {
             ChatView()
         case .agents:
             AgentsView()
+        case .forge:
+            ForgePage()
         case .models:
             ModelsView()
         case .image:

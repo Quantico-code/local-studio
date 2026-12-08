@@ -3,6 +3,7 @@ import Foundation
 enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
     case chat
     case agents
+    case forge
     case models
     case image
     case video
@@ -19,7 +20,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 
     static let navigation: [WorkspacePage] = [
-        .chat, .agents, .models, .image, .video, .threeD, .knowledge, .missions, .browser, .connectors, .skills,
+        .chat, .agents, .forge, .models, .image, .video, .threeD, .knowledge, .missions, .browser, .connectors, .skills,
         .engines, .performance
     ]
 
@@ -27,6 +28,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .chat: return "Chat"
         case .agents: return "Agents"
+        case .forge: return "Forge"
         case .models: return "Models"
         case .image: return "Image"
         case .video: return "Video"
@@ -46,6 +48,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .chat: return "bubble.left.and.bubble.right"
         case .agents: return "person.3.fill"
+        case .forge: return "hammer"
         case .models: return "cube.box"
         case .image: return "photo"
         case .video: return "film"
@@ -68,6 +71,8 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
             return ""
         case .agents:
             return "Multi-agent studio: editable roles, a dependency-aware scheduler, concurrent jobs and a live handoff topology."
+        case .forge:
+            return "Art-directed asset runs: Freebuff briefs an asset, Qwen 4 builds it, Flux and Trellis.2 stand in locally, and the captures come back for a measured review before the next asset."
         case .models:
             return "Verified catalog entries, fit planning and imported GGUF files. Discovery, downloads and the quantisation dial are later additions."
         case .image:

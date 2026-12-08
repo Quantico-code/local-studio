@@ -5,8 +5,9 @@ with every phase, metric and setting visible. Everything runs on your Mac; nothi
 unless you turn on a feature that needs the internet.
 
 > **Status: early build.** M0 shell/storage is in place, the first llama.cpp chat and model pages
-> are implemented, and a local multi-agent Agent Studio now ships with the app. The views still
-> need a real Xcode/macOS 14 build and runtime pass. See `PROGRESS.md`.
+> are implemented, and a local multi-agent Agent Studio and a measured Forge asset loop now ship
+> with the app. The views still need a real Xcode/macOS 14 build and runtime pass. See
+> `PROGRESS.md`.
 
 ## Requirements
 
@@ -43,8 +44,8 @@ opt-out for checks that a CLT-only host can perform.
 ### Try the UI without Xcode
 
 `StudioPreview/` is a standalone macOS 12 shell that runs this UI against sample data — window,
-sidebar, chat, inspector, models, agents, image, video, 3D, knowledge, missions, browser,
-connectors, skills, engines, settings and all 17 themes with their ambient renderers. Its image
+sidebar, chat, inspector, models, agents, image, video, 3D, Forge, knowledge, missions,
+browser, connectors, skills, engines, settings and all 17 themes with their ambient renderers. Its image
 and video results are labelled sample simulations; the browser is a real `WKWebView`. It compiles
 with Command Line Tools alone and never touches an engine, database or model file:
 
@@ -55,6 +56,13 @@ cd StudioPreview
 
 See `StudioPreview/README.md` for what works and what is deliberately mocked. The app build below
 still needs macOS 14 + Xcode 16.3; the shell does not replace that verification.
+
+For the Forge asset workflow, [FORGE.md](FORGE.md) has installation steps and a walkthrough,
+including opening the page directly (quit Hearth first):
+
+```bash
+open -n "$HOME/Applications/Hearth.app" --args --page=forge
+```
 
 `project.yml` is the source of truth for the Xcode project. Never hand-edit
 `LocalStudio.xcodeproj/project.pbxproj`; regenerate it instead. Generated project files are
@@ -95,9 +103,17 @@ gitignored; `Package.resolved` is committed after the first resolve (GRDB is pin
   dependents, and replanning gives the orchestrator the previous job summaries. Jobs write real
   files into the app-owned agent workspace; image, vision, 3D, browser and shell adapters are
   explicitly marked unavailable in this build.
+- **Forge page**: Freebuff sets a direction, material recipe and form for each asset; Qwen 4
+  builds it, Flux frames it and Trellis.2 meshes it, five captures come back, and Freebuff compares
+  the hero shot with the approved frame, writes measured patches and either accepts or sends notes
+  back before the next asset. Runs keep ticking off-page, pause/resume, and reload. The Flux and
+  Trellis.2 handoffs are labelled local stand-ins (neither is installed); every PNG, OBJ and score
+  is generated on this Mac by the shared `ForgeKit`/`ForgeUI` sources. See [FORGE.md](FORGE.md) for
+  the install guide and a step-by-step walkthrough.
 
-Nothing simulates a feature that is not built: empty lists are empty, unreleased pages state
-their milestone, and a missing runtime produces an explicit requirement rather than a fake result.
+Apart from Forge's clearly labelled model stand-ins, nothing simulates a feature that is not
+built: empty lists are empty, unreleased pages state their milestone, and a missing runtime
+produces an explicit requirement rather than a fake result.
 
 ## Data and privacy
 

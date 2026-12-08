@@ -7,12 +7,18 @@ import SwiftUI
 struct LocalStudioApp: App {
     @NSApplicationDelegateAdaptor(TerminationDelegate.self) private var terminationDelegate
     @State private var environment = AppEnvironment.live()
+    /// One Forge run per process. Every window reads and ticks the same store, so two
+    /// windows cannot dispatch the same asset or overwrite each other's run folder.
+    @StateObject private var forge = ForgeRunStore(
+        root: ForgeStorage.applicationRoot(appName: AppIdentity.supportFolderName)
+    )
 
     var body: some Scene {
         let environment = self.environment
         WindowGroup {
             WindowShell()
                 .environment(environment)
+                .environmentObject(forge)
                 .frame(minWidth: 900, minHeight: 600)
                 .task { await environment.bootstrap() }
                 .onAppear {

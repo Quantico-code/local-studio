@@ -495,6 +495,86 @@ struct StudioHarness {
             check(!dropped.completed, "a silent non-zero exit is still a failure")
         }
 
+        // Forge: a measured build → capture → review → revise loop. The first pass is
+        // deliberately off the approved sheet, so these checks fail if the review ever
+        // becomes canned text that cannot see the render.
+        let forgeRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ls-forge-harness-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: forgeRoot) }
+        var forge = ForgeRunner(direction: ForgeCatalogue.defaultDirection, root: forgeRoot)
+        check(forge.run.phase == .idle, "forge starts idle after the direction is written")
+        check(forge.run.log.count >= 3, "forge records the direction, materials and queue up front")
+        check(forge.run.assets.count == 4 && forge.run.direction.roundCount == 2, "forge queues four assets across two rounds")
+        if let first = forge.run.assets.first {
+            check(abs(first.form.baseWidth - first.target.baseWidth) > 0.1, "forge's first pass starts visibly off the sheet")
+            check(first.form.facets < first.target.facets, "forge's first pass starts with fewer facets")
+            let trim = first.materials.first { $0.role == .trim }?.color
+            check(trim != forge.run.direction.trimMaterial.color, "forge's first pass starts with drifted trim")
+        }
+
+        forge.start()
+        var forgeTicks = 0
+        var sawNeedsWork = false
+        var sawAccepted = false
+        while !forge.isFinished && forgeTicks < 4_000 {
+            let outcome = forge.tick()
+            if outcome.completedStep {
+                sawNeedsWork = sawNeedsWork || forge.run.assets.contains { $0.review?.verdict == .needsWork }
+                sawAccepted = sawAccepted || forge.run.assets.contains { $0.review?.verdict == .accepted }
+            }
+            forgeTicks += 1
+        }
+        check(forge.run.phase == .complete, "forge completes without a stuck step")
+        check(sawNeedsWork, "forge's review asked for a revision")
+        check(sawAccepted, "forge's review accepted a capture")
+        check(forge.run.assets.allSatisfy { $0.status == .accepted }, "every forge asset locked")
+        check(forge.run.assets.allSatisfy { $0.attempt <= $0.maxAttempts }, "no forge asset exceeded its attempt ceiling")
+        check(forge.run.assets.allSatisfy { asset in
+            asset.steps.allSatisfy { $0.status != .done || $0.finishedAt != nil }
+        }, "every finished forge step carries a timestamp")
+
+        if let core = forge.run.assets.first,
+           let firstReview = core.reviews.first,
+           let lastReview = core.reviews.last {
+            check(core.reviews.count == 2, "the hero asset converged in one revision")
+            check(firstReview.score < 0.9 && lastReview.score >= 0.9, "the measured score moved past the acceptance gate")
+            check(firstReview.findings.contains { $0.severity == .major }, "the first review names a major gap")
+            check(!lastReview.findings.contains { $0.severity != .minor }, "the accepted review has no major gaps left")
+            check(lastReview.metrics.coverageMatch > firstReview.metrics.coverageMatch, "silhouette match improved after the notes")
+            check(lastReview.metrics.materialMatch > firstReview.metrics.materialMatch, "trim match improved after the notes")
+            check(lastReview.metrics.score == lastReview.score, "the review score is the metric score")
+            if let reference = core.steps.last(where: { $0.kind == .concept })?.artifacts.first?.path {
+                check(FileManager.default.fileExists(atPath: reference), "the approved frame is on disk")
+                check((ForgeImageAnalysis.analyzeFile(URL(fileURLWithPath: reference))?.coverage ?? 0) > 0.05,
+                      "the approved frame has a measurable subject")
+            } else {
+                check(false, "the approved frame is on disk")
+            }
+            if let hero = lastReview.capturePath {
+                check(FileManager.default.fileExists(atPath: hero), "the reviewed capture is on disk")
+            } else {
+                check(false, "the reviewed capture is on disk")
+            }
+        } else {
+            check(false, "the hero asset has a review history")
+        }
+        check(forge.run.summaryPath != nil, "forge writes a contact sheet when the run ends")
+        check(ForgeRunner.load(root: forgeRoot)?.assets.count == 4, "a forge run reloads from disk")
+
+        let pauseRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ls-forge-pause-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: pauseRoot) }
+        var paused = ForgeRunner(direction: ForgeCatalogue.direction(id: "ember"), root: pauseRoot)
+        paused.start()
+        for _ in 0..<12 { _ = paused.tick() }
+        paused.pause()
+        let frozenRevision = paused.run.revision
+        _ = paused.tick()
+        check(paused.run.revision == frozenRevision, "a paused forge run does not advance")
+        paused.resume()
+        _ = paused.tick()
+        check(paused.run.revision == frozenRevision + 1, "resuming advances the forge run")
+
         print(failures == 0 ? "HARNESS PASS" : "HARNESS FAILURES: \(failures)")
         exit(failures == 0 ? 0 : 1)
     }

@@ -1,7 +1,7 @@
 # Hearth (preview)
 
-A local AI studio for macOS 12+: chat, agents, models, image, video, 3D and
-knowledge in one window, with a **real harness layer** underneath chat. Pick
+A local AI studio for macOS 12+: chat, agents, models, image, video, 3D, Forge
+and knowledge in one window, with a **real harness layer** underneath chat. Pick
 Ollama, Strata, the DeepSeek Harness, pi, oh-my-pi, llama.cpp, LM Studio, vLLM
 or any OpenAI-compatible server; Hearth submits each request in that harness's
 own format and shows the live metrics it can actually observe. An offline sample
@@ -29,16 +29,21 @@ SDK 13.1.
 `test.sh` compiles the same sources minus `App.swift` into a command-line
 harness and drives the state directly, so no window is needed. It covers the
 feature simulations, Markdown, the Xenon bridge, every harness request encoder,
-the NDJSON/SSE/JSONL parsers, Ollama model decoding and the download catalogue.
+the NDJSON/SSE/JSONL parsers, Ollama model decoding, the download catalogue and
+Forge's build → capture → measure → revise loop.
 The bridge test runs against a local stand-in module, so it needs no GPU, model
 download or network.
 
-The first build is slow on an older Mac (about 4–5 minutes at `-O`). `--page=image`
-(or any page raw value) opens that page directly:
+The first build is slow on an older Mac (about 5–10 minutes at `-O`; roughly ten on the 2014
+MacBook Air used for development). Quit Hearth first, then `--page` (or any page raw value) opens
+that page directly:
 
 ```bash
 open -n "$HOME/Applications/Hearth.app" --args --page=image
+open -n "$HOME/Applications/Hearth.app" --args --page=forge
 ```
+
+[FORGE.md](../FORGE.md) covers installing Hearth and using the Forge asset loop step by step.
 
 ## Harnesses that actually run
 
@@ -167,6 +172,12 @@ an official Ollama tag exists. Hearth itself does not download weights.
 - **Agents / Missions**: simulated topology, scheduler and approval gate. No
   model is called.
 - **Image / Video**: local sample simulations over bundled stills, each labelled.
+- **Forge**: Freebuff sets a direction, materials and a form; Qwen 4 builds a
+  proxy mesh, Flux/Trellis.2 are stood in for by a local software render, five
+  captures return, and Forge measures them against the approved frame, patches
+  and revises until accepted. Runs keep ticking on other pages, pause/resume and
+  reload. Every PNG, OBJ, texture sheet and score is real; the model handoffs are
+  labelled local stand-ins.
 - **3D**: orbitable sample blockout with a real OBJ export; Xenon runs a real
   user-installed pipeline and opens its PNG/GLB.
 - **Knowledge**: local text/Markdown/CSV/JSON import and indexed-only search.
@@ -191,9 +202,10 @@ an official Ollama tag exists. Hearth itself does not download weights.
 ## Deliberately not here
 
 No embedded inference, no bundled weights, no database, no project storage, no
-diffusion or video engine, no 3D renderer and no Blender socket. Image, video,
-agent and mission results are samples and say so. The full app's macOS 14-only
-surfaces are not used.
+diffusion or video engine, no 3D engine and no Blender socket. Image, video,
+agent and mission results are samples and say so. Forge's captures are CPU
+renders of a proxy mesh, not Flux or Trellis.2 output, and the page labels both
+engines "local stand-in". The full app's macOS 14-only surfaces are not used.
 
 ## Layout
 
@@ -201,6 +213,10 @@ surfaces are not used.
 Resources/AppIcon.icns  Hearth app icon
 Resources/Samples       four bundled illustrations used by Image, Video and 3D
 Resources/Xenon         setup script, Python bridge and Xenon integration notes
+../ForgeKit             shared Forge pipeline: catalogue, geometry, software
+                        renderer, critic, builder, runner, store
+../ForgeUI              shared Forge page: idea cards, queue, run board, captures,
+                        review panel, components
 Sources/Design          theme tokens, 17 palettes, ambient descriptors, brand
 Sources/Render          AmbientBackdrop + the ten Canvas effects
 Sources/State           PreviewStore, HarnessStore/Client/Formats, ModelCatalog,

@@ -90,6 +90,55 @@ with labelled sample data. `PlaceholderPage` is removed and `PageRouter` has no 
 - [~] First painting of the image page takes ~15 s on this 2014 MacBook Air; other pages take
   ~6–8 s. This is startup layout time, not a deadlock or a timer.
 
+### Forge · idea → build → capture → review — 2026-12-08
+
+Forge is a new top-level page in the app and in Hearth. Freebuff sets a direction, a material
+recipe and a form for each asset, then hands the brief to Qwen 4. Qwen builds a proxy mesh and
+material sheet, prompts Flux for the frame and Trellis.2 for the mesh, captures five views and
+returns them. Freebuff compares the hero view with the approved frame, writes exact patches, and
+Qwen rebuilds. An asset is accepted at 0.90 with no major or blocking findings; the next asset
+then starts, across two rounds.
+
+- [x] `ForgeKit` (pipeline) and `ForgeUI` (page) are shared sources in the app target and in
+      `StudioPreview`; the page is not copied.
+- [x] Three authored directions (Frostfall, Ember, Signal) × four assets (reliquary, lantern,
+      shard, plinth) × two rounds. Every first pass starts off the sheet: narrower form, fewer
+      facets, drifted trim and finish.
+- [x] Real work product: per asset an approved PNG, five captures (hero 3/4, front, side, detail,
+      wireframe), a texture sheet and a Wavefront OBJ; per run a contact sheet.
+- [x] Measured review, not canned text: 96×96 alpha coverage, silhouette coverage/IoU, bounding-box
+      aspect, edge density, symmetric palette distance and material colour/finish distance.
+      Findings carry `ForgeFormPatch` values; applying a review mutates the form and trim colour.
+- [x] Live run: step log, asset rail with thumbnails/scores/verdicts, run board, capture strip,
+      findings, notes to Qwen 4 while paused, accept override, retry asset or blocked step, new run.
+- [x] Runs keep ticking off-page, pause/resume, and reload after relaunch from `run.json` plus the
+      images and meshes on disk.
+- [x] `scripts/forge-probe.swift`: three directions complete (12 assets, 60 captures); every asset
+      accepted, scores never go backwards, no major findings at acceptance, every finished step is
+      timestamped, OBJ faces exist, captures and the approved frame exist, reload keeps review
+      history, and different assets do not compare as identical. `verify.sh --static-only` runs it.
+- [x] Shell harness: the same loop through `ForgeRunner` (the store's engine) starts off-sheet,
+      revises, accepts, writes a contact sheet, reloads, and pauses without advancing.
+- [x] Store probe (`scripts/forge-store-probe.swift`): pause while the critique is running, edit
+      and send notes, then pause during a later rebuild and send notes again. Both paths pass: no
+      duplicate critique/revise, exactly one new attempt, held notes retired by the next review,
+      and the run reloads.
+- [x] Static gate: all Swift files parse; every file under 400 lines; shell copies match; the forge
+      and forge-store probes pass.
+- [~] The macOS 14 app is **not built or run** here (no Xcode). The shell compiles ForgeKit and
+      ForgeUI under Swift 5.7, but that is not verification of the app build or XCTest.
+- [~] Flux, Trellis.2 and Qwen 4 are **not called**: no process, network or weights. The frame,
+      texture sheet, proxy mesh and captures are rendered locally from the same form the plan
+      describes, so the loop and its numbers are real while the model handoffs are stood in for.
+      The page marks both engines "local stand-in" and says this in its footer. The Xenon bridge on
+      Models stays the real Qwen-Image/TRELLIS.2 path.
+- [~] The three directions are authored catalogue data, not a live Freebuff planning call; picking
+      one is how the brief is chosen.
+- [~] UI: the page was rendered offscreen at 1,400 pt (two-column: queue and activity left, board,
+      frames and review right) and 1,000 pt (stacked) and inspected. The notes editor follows the
+      theme. No button was clicked, and the macOS 14 app was not built; the store path is covered
+      by `scripts/forge-store-probe.swift` instead.
+
 ## Milestones
 
 ### Agent Studio · multi-agent orchestration — source complete, build/runtime unverified

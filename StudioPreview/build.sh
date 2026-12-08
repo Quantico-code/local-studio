@@ -13,6 +13,9 @@ rm -rf build
 mkdir -p "${BUNDLE}/Contents/MacOS" "${BUNDLE}/Contents/Resources"
 
 SOURCES=$(find Sources -name '*.swift' -type f | sort)
+# ForgeKit and ForgeUI are compiled into both the app and this shell, so the
+# Forge asset pipeline and its page cannot drift between the two products.
+SHARED_SOURCES=$(find ../ForgeKit ../ForgeUI -name '*.swift' -type f | sort)
 
 echo "swiftc: $(swift --version 2>&1 | head -1)"
 echo "sdk:    ${SDK}"
@@ -26,6 +29,7 @@ if ! swiftc \
   -sdk "${SDK}" \
   -parse-as-library \
   ${SOURCES} \
+  ${SHARED_SOURCES} \
   -o "${BUNDLE}/Contents/MacOS/LocalStudioShell" \
   2> build.log; then
   echo "--- compiler diagnostics ---"
