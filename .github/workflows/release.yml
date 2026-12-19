@@ -1,0 +1,54 @@
+name: Release Quanti AI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.0"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build universal QuantiAI.app and publish the release
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: swift --version && sw_vers && uname -m
+
+      - name: Static checks
+        run: ./scripts/verify.sh --static-only
+
+      - name: Headless harness tests
+        run: ./StudioPreview/test.sh
+
+      - name: Resolve version and tag
+        id: version
+        run: |
+          RAW="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}"
+          echo "tag=${RAW}" >> "$GITHUB_OUTPUT"
+          echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build universal app and package
+        env:
+          QUANTI_ARCHS: "arm64 x86_64"
+        run: ./scripts/package-release.sh "${{ steps.version.outputs.version }}"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Quanti AI ${{ steps.version.outputs.version }}
+          body_path: launch/RELEASE_NOTES.md
+          files: |
+            dist/QuantiAI-${{ steps.version.outputs.version }}.zip
+            dist/QuantiAI-${{ steps.version.outputs.version }}.zip.sha256
+          fail_on_unmatched_files: true
