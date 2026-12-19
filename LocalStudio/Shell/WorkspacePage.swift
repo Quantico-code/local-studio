@@ -29,7 +29,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .chat: return "Chat"
         case .agents: return "Agents"
         case .forge: return "Forge"
-        case .models: return "Models"
+        case .models: return "Model Shop"
         case .image: return "Image"
         case .video: return "Video"
         case .threeD: return "3D"
@@ -49,7 +49,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .chat: return "bubble.left.and.bubble.right"
         case .agents: return "person.3.fill"
         case .forge: return "hammer"
-        case .models: return "cube.box"
+        case .models: return "bag.fill"
         case .image: return "photo"
         case .video: return "film"
         case .threeD: return "cube.transparent"
@@ -72,7 +72,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .agents:
             return "Multi-agent studio: editable roles, a dependency-aware scheduler, concurrent jobs and a live handoff topology."
         case .forge:
-            return "Art-directed asset runs: Freebuff briefs an asset, Qwen 4 builds it, Flux and Trellis.2 stand in locally, and the captures come back for a measured review before the next asset."
+            return "Art-directed asset runs: Freebuff briefs an asset, the Qwen 4, Flux and Trellis.2 handoffs stand in locally, and the captures come back for a measured review before the next asset."
         case .models:
             return "Verified catalog entries, fit planning and imported GGUF files. Discovery, downloads and the quantisation dial are later additions."
         case .image:

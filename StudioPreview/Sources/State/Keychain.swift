@@ -3,7 +3,7 @@ import Security
 
 /// API keys live in the login keychain, never in UserDefaults or the project.
 enum Keychain {
-    private static let service = "com.hearth.harness"
+    private static let service = "uk.pagevo.quanti.harness"
 
     static func read(_ account: String) -> String? {
         let query: [String: Any] = [

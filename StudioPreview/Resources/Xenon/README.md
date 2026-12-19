@@ -23,8 +23,8 @@ memory) through the community `trellis-mac` port, or Linux with a CUDA GPU
 Use **Models → Xenon-1** and press **Install** on a supported Mac, or run:
 
 ```bash
-mkdir -p "$HOME/Library/Application Support/Local Studio/Xenon/prime"
-cd "$HOME/Library/Application Support/Local Studio/Xenon/prime"
+mkdir -p "$HOME/Library/Application Support/Quanti AI/Xenon/prime"
+cd "$HOME/Library/Application Support/Quanti AI/Xenon/prime"
 python3 -m venv .bootstrap
 .bootstrap/bin/pip install huggingface_hub
 .bootstrap/bin/hf download quantilimited/Xenon-1-Prime --local-dir .

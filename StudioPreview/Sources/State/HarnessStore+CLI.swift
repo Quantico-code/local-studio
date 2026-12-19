@@ -1,6 +1,6 @@
 import Foundation
 
-/// How Hearth reads and finishes a CLI harness run. A CLI owns its provider
+/// How Quanti AI reads and finishes a CLI harness run. A CLI owns its provider
 /// route, working directory and exit codes, so the app translates what it prints
 /// instead of guessing at a network it never sees.
 extension HarnessStore {
@@ -47,7 +47,7 @@ extension HarnessStore {
 
     /// Extra environment a CLI harness needs. dsh reads its provider credential
     /// from the variable its own settings name, and a local Ollama route there
-    /// conventionally uses OLLAMA_API_KEY, so the key Hearth holds is exported
+    /// conventionally uses OLLAMA_API_KEY, so the key Quanti AI holds is exported
     /// under both names.
     static func cliEnvironment(preset: HarnessPreset, apiKey: String?) -> [String: String] {
         guard let key = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else {

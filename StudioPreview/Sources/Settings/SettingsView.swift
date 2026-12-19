@@ -62,7 +62,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
                 Spacer()
-                Text("Hearth\n0.2 · preview")
+                Text("Quanti AI\n1.0 · macOS")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
                     .padding(.horizontal, 9)
@@ -182,8 +182,8 @@ private struct AdvancedSettings: View {
                     .foregroundStyle(theme.textPrimary)
 
                 InspectorCard("Version") {
-                    MetricRow(label: "Hearth", value: "0.2 · preview")
-                    MetricRow(label: "Bundle", value: "com.hearth.studio")
+                    MetricRow(label: "Quanti AI", value: "1.0")
+                    MetricRow(label: "Bundle", value: "uk.pagevo.quanti")
                     MetricRow(label: "Built for", value: "macOS 12 or later")
                     MetricRow(label: "App memory", value: MachineInfo.bytes(MachineInfo.footprintBytes), source: .measured)
                 }
@@ -191,8 +191,8 @@ private struct AdvancedSettings: View {
                 InspectorCard("Storage") {
                     MetricRow(label: "Theme preference", value: "UserDefaults")
                     MetricRow(label: "Database", value: "not opened")
-                    MetricRow(label: "Model storage", value: "managed by Ollama")
-                    Text("Hearth keeps preview preferences separate from the full app's support folder.")
+                    MetricRow(label: "Model storage", value: "Application Support/Quanti AI/Models + Ollama")
+                    Text("The Model Shop stores downloads in ~/Library/Application Support/Quanti AI/Models. Ollama tags stay in Ollama's own store.")
                         .font(.caption)
                         .foregroundStyle(theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

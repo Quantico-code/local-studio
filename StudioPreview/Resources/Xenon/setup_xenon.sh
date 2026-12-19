@@ -5,7 +5,7 @@
 set -euo pipefail
 
 TIER="${1:-prime}"
-TARGET="${2:-$HOME/Library/Application Support/Local Studio/Xenon/$TIER}"
+TARGET="${2:-$HOME/Library/Application Support/Quanti AI/Xenon/$TIER}"
 case "$TIER" in
   prime) REPO="quantilimited/Xenon-1-Prime" ;;
   apex)  REPO="quantilimited/Xenon-1-Apex" ;;

@@ -41,7 +41,7 @@ struct BrowserWebView: NSViewRepresentable {
 
         func load(address: String, in view: WKWebView) {
             loadedAddress = address
-            if address == "localstudio://home" {
+            if address == "quanti://home" {
                 view.loadHTMLString(BrowserHome.html, baseURL: nil)
             } else if let url = URL(string: address) {
                 view.load(URLRequest(url: url))
@@ -57,9 +57,9 @@ struct BrowserWebView: NSViewRepresentable {
                 features.browserAddress = url.absoluteString
                 loadedAddress = url.absoluteString
             } else {
-                features.browserDidLoad(title: webView.title ?? "Hearth · research")
-                features.browserAddress = "localstudio://home"
-                loadedAddress = "localstudio://home"
+                features.browserDidLoad(title: webView.title ?? "Quanti AI · research")
+                features.browserAddress = "quanti://home"
+                loadedAddress = "quanti://home"
             }
         }
 

@@ -5,7 +5,7 @@ struct BrowserView: View {
     @EnvironmentObject private var features: FeatureStore
     @Environment(\.studioTheme) private var theme
     @StateObject private var session = BrowserSession()
-    @State private var address = "localstudio://home"
+    @State private var address = "quanti://home"
     @State private var pageWidth: CGFloat = 900
 
     var body: some View {
@@ -30,8 +30,8 @@ struct BrowserView: View {
             address = newValue
         }
         .onChange(of: features.browserRemoteAllowed) { allowed in
-            if !allowed, features.browserAddress != "localstudio://home" {
-                features.navigateBrowser(to: "localstudio://home")
+            if !allowed, features.browserAddress != "quanti://home" {
+                features.navigateBrowser(to: "quanti://home")
             }
         }
         .onAppear {
@@ -83,8 +83,8 @@ struct BrowserView: View {
             .help("Reload")
 
             Button {
-                features.navigateBrowser(to: "localstudio://home")
-                address = "localstudio://home"
+                features.navigateBrowser(to: "quanti://home")
+                address = "quanti://home"
             } label: {
                 Image(systemName: "house")
             }

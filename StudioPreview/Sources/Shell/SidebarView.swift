@@ -38,7 +38,7 @@ struct SidebarView: View {
     }
 
     private var brandIcon: NSImage? {
-        guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns") else { return nil }
+        guard let url = Bundle.main.url(forResource: "QuantiLogo", withExtension: "png") else { return nil }
         return NSImage(contentsOf: url)
     }
 
@@ -50,18 +50,19 @@ struct SidebarView: View {
                         .resizable()
                         .interpolation(.high)
                 } else {
-                    Image(systemName: "flame.fill")
+                    Image(systemName: "circle.hexagongrid.fill")
                         .resizable()
                         .foregroundStyle(Brand.gradient)
                 }
             }
-            .frame(width: 22, height: 22)
+            .frame(width: 24, height: 24)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
             VStack(alignment: .leading, spacing: 0) {
-                Text("Hearth")
+                Text("Quanti AI")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(theme.textPrimary)
-                Text("LOCAL AI STUDIO")
+                Text("LOCAL MODEL STUDIO")
                     .font(.system(size: 7, weight: .semibold))
                     .tracking(0.9)
                     .foregroundStyle(theme.textTertiary)
@@ -249,7 +250,7 @@ struct SidebarView: View {
             HStack(spacing: 4) {
                 Text(harness.footerStatus)
                 Spacer(minLength: 4)
-                Text("v0.2")
+                Text("v1.0")
             }
             .font(theme.fonts.caption)
             .foregroundStyle(theme.textTertiary)

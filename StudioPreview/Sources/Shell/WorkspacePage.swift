@@ -15,13 +15,14 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
     case skills
     case engines
     case performance
+    case help
     case debug
 
     var id: String { rawValue }
 
     static let navigation: [WorkspacePage] = [
         .chat, .agents, .forge, .models, .image, .video, .threeD, .knowledge, .missions, .browser,
-        .connectors, .skills, .engines, .performance
+        .connectors, .skills, .engines, .performance, .help
     ]
 
     var title: String {
@@ -29,7 +30,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .chat: return "Chat"
         case .agents: return "Agents"
         case .forge: return "Forge"
-        case .models: return "Models"
+        case .models: return "Model Shop"
         case .image: return "Image"
         case .video: return "Video"
         case .threeD: return "3D"
@@ -40,6 +41,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .skills: return "Skills"
         case .engines: return "Harnesses"
         case .performance: return "Performance"
+        case .help: return "Help"
         case .debug: return "Debug"
         }
     }
@@ -49,7 +51,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .chat: return "bubble.left.and.bubble.right"
         case .agents: return "person.3.fill"
         case .forge: return "hammer"
-        case .models: return "cube.box"
+        case .models: return "bag.fill"
         case .image: return "photo"
         case .video: return "film"
         case .threeD: return "cube.transparent"
@@ -60,6 +62,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .skills: return "sparkles"
         case .engines: return "bolt.horizontal"
         case .performance: return "speedometer"
+        case .help: return "questionmark.circle"
         case .debug: return "ladybug"
         }
     }

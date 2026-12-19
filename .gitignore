@@ -15,6 +15,9 @@ LocalStudio/Info.plist
 .DS_Store
 ._*
 
+# Release packaging output
+dist/
+
 # Local secrets and scratch
 .env
 .env.*
@@ -23,3 +26,8 @@ LocalStudio/Info.plist
 
 # Freebuff project metadata
 .freebuff/
+
+# Local scratch and Python caches
+heartb/
+__pycache__/
+*.pyc

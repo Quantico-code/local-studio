@@ -84,9 +84,9 @@ extension FeatureStore {
     func navigateBrowser(to raw: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        if trimmed == "localstudio://home" {
+        if trimmed == "quanti://home" {
             browserAddress = trimmed
-            browserTitle = "Hearth · research"
+            browserTitle = "Quanti AI · research"
             browserLog.append("navigate · local research page")
             return
         }

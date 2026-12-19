@@ -103,6 +103,7 @@ public struct ForgeRunner: Sendable {
         if !run.log.contains(where: { $0.message.hasPrefix("Run started") }) {
             log(.freebuff, "Run started. Directing \(run.direction.assets.count) assets in \(run.direction.roundCount) rounds.", now: now)
         }
+        save()
     }
 
     public mutating func pause(now: Date = Date(), logged: Bool = true) {
@@ -112,6 +113,7 @@ public struct ForgeRunner: Sendable {
         if logged {
             log(.freebuff, "Paused by you. Nothing new is dispatched until you resume.", tone: .warn, now: now)
         }
+        save()
     }
 
     public mutating func resume(now: Date = Date()) {
@@ -119,6 +121,7 @@ public struct ForgeRunner: Sendable {
         run.phase = .running
         run.updatedAt = now
         log(.freebuff, "Resumed.", now: now)
+        save()
     }
 
     /// Applies your edited notes instead of the generated critique, then gets out of

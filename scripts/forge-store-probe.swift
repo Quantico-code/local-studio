@@ -35,6 +35,7 @@ struct ForgeStoreProbe {
             exit(1)
         }
         check(firstReview.verdict == .needsWork, "the first review needs work")
+        check(ForgeRunner.load(root: root)?.phase == .paused, "the pause after a step is written to disk")
         check(store.canSendNotes, "notes are editable while paused at a review")
 
         func stepCount(_ kind: ForgeStepKind) -> Int {
@@ -126,6 +127,27 @@ struct ForgeStoreProbe {
         }
         store.pause()
         check(store.run.assets.first?.queuedNotes == nil, "the next review consumes or retires held notes")
+
+        // The review panel's manual override, exercised without clicking.
+        let acceptRoot = root.appendingPathComponent("accept", isDirectory: true)
+        let acceptStore = ForgeRunStore(root: acceptRoot, restoreSavedRun: false)
+        var acceptSteps = 0
+        while acceptSteps < 60, acceptStore.run.assets.first?.review == nil {
+            acceptStore.stepOnce()
+            acceptSteps += 1
+        }
+        if acceptStore.run.assets.first?.review == nil {
+            check(false, "the accept probe reaches a review")
+        } else {
+            acceptStore.acceptOverride()
+            let acceptDeadline = Date().addingTimeInterval(5)
+            while Date() < acceptDeadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                if acceptStore.run.assets.first?.status == .accepted { break }
+            }
+            check(acceptStore.run.assets.first?.status == .accepted, "accepting an asset locks it")
+            acceptStore.pause()
+        }
 
         print(failures == 0 ? "PASS  forge store: paused-notes path" : "FAIL  forge store: \(failures) failure(s)")
         exit(failures == 0 ? 0 : 1)

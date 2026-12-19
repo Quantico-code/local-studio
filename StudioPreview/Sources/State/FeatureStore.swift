@@ -60,8 +60,8 @@ final class FeatureStore: ObservableObject {
     @Published var selectedSkillID: UUID?
 
     // Browser
-    @Published var browserAddress = "localstudio://home"
-    @Published var browserTitle = "Hearth · research"
+    @Published var browserAddress = "quanti://home"
+    @Published var browserTitle = "Quanti AI · research"
     @Published var browserLoading = false
     @Published var browserRemoteAllowed = true
     @Published var browserLog: [String] = [

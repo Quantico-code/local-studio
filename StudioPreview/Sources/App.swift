@@ -12,7 +12,7 @@ struct StudioPreviewApp: App {
     /// One Forge run per process, shared by every window so two windows cannot
     /// tick the same asset or write the same run folder.
     @StateObject private var forge = ForgeRunStore(
-        root: ForgeStorage.applicationRoot(appName: "Hearth")
+        root: ForgeStorage.applicationRoot(appName: "Quanti AI")
     )
 
     var body: some Scene {
@@ -68,6 +68,10 @@ struct StudioPreviewApp: App {
                 }
             }
         }
+        CommandGroup(replacing: .help) {
+            Button("Quanti AI Help") { store.page = .help }
+                .keyboardShortcut("?", modifiers: .command)
+        }
     }
 }
 
@@ -81,7 +85,7 @@ final class PreviewAppDelegate: NSObject, NSApplicationDelegate {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
-            window.title = "Hearth"
+            window.title = "Quanti AI"
             window.setContentSize(NSSize(width: 1320, height: 860))
             window.center()
             window.makeKeyAndOrderFront(nil)

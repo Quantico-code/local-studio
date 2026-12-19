@@ -23,7 +23,7 @@ enum HarnessWireFormat: String, Codable {
     }
 }
 
-/// One runnable harness. Hearth never reimplements inference: each entry names
+/// One runnable harness. Quanti AI never reimplements inference: each entry names
 /// the official executable or HTTP surface and the wire format its requests use.
 struct HarnessPreset: Identifiable, Hashable {
     let id: String
@@ -58,6 +58,7 @@ struct HarnessPreset: Identifiable, Hashable {
     var modelHint: String {
         switch id {
         case "ollama": return "Choose an installed tag, e.g. qwen3:4b"
+        case "mlx": return "Model name or folder loaded by mlx_lm.server"
         case "omp": return "provider/model, e.g. ollama/qwen3:4b · older Ollama needs a chat-completions provider"
         case "pi": return "Model id from your models.json, e.g. qwen3:4b"
         default: return "Model name the harness expects"
@@ -80,13 +81,22 @@ struct HarnessPreset: Identifiable, Hashable {
             keychainAccount: nil,
             isCloud: false,
             symbol: "shippingbox.fill",
-            accentHex: 0x3DDC97
+            accentHex: 0x1FE8C6
+        ),
+        HarnessPreset(
+            id: "mlx", name: "MLX", maker: "Apple",
+            summary: "mlx_lm.server on Apple Silicon. OpenAI-compatible SSE at 127.0.0.1:8081.",
+            transport: .http, format: .openAI, defaultBaseURL: "http://127.0.0.1:8081",
+            defaultModel: "mlx", executable: "mlx_lm.server",
+            install: "pip3 install mlx-lm\nmlx_lm.server --model quantilimited/rune-2 --port 8081",
+            docs: URL(string: "https://github.com/ml-explore/mlx-lm")!,
+            keychainAccount: nil, isCloud: false, symbol: "sparkles", accentHex: 0x25C2F4
         ),
         HarnessPreset(
             id: "strata",
             name: "Strata",
             maker: "Niko1221",
-            summary: "Local Qwen engine. Hearth talks to its OpenAI-compatible server at 127.0.0.1:8080.",
+            summary: "Local Qwen engine. Quanti AI talks to its OpenAI-compatible server at 127.0.0.1:8080.",
             transport: .http,
             format: .openAI,
             defaultBaseURL: "http://127.0.0.1:8080",
@@ -137,7 +147,7 @@ struct HarnessPreset: Identifiable, Hashable {
             id: "pi",
             name: "Pi",
             maker: "pi.dev",
-            summary: "The pi coding agent. Hearth runs pi --mode json and renders its text deltas.",
+            summary: "The pi coding agent. Quanti AI runs pi --mode json and renders its text deltas.",
             transport: .cli,
             format: .piJSONL,
             defaultBaseURL: "",
@@ -182,7 +192,7 @@ struct HarnessPreset: Identifiable, Hashable {
             keychainAccount: nil,
             isCloud: false,
             symbol: "cpu",
-            accentHex: 0x3DDC97
+            accentHex: 0x2F6FF6
         ),
         HarnessPreset(
             id: "lmstudio",

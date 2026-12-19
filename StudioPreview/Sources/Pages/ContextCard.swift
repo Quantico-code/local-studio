@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Auto context: reserve only what the conversation needs and let the window grow
-/// as the chat grows. Ollama takes `num_ctx` with every request, so Hearth can
+/// as the chat grows. Ollama takes `num_ctx` with every request, so Quanti AI can
 /// size its KV cache; every other server allocates its window at launch.
 struct ContextCard: View {
     @ObservedObject private var harness = HarnessStore.shared
@@ -145,7 +145,7 @@ struct ContextCard: View {
 
     private func explanation(_ preset: HarnessPreset) -> String {
         guard HarnessStore.ownsContext(preset) else {
-            return "\(preset.name) allocates its window when its server starts, so Hearth reports it rather than resizing it. Change it in that server's own settings."
+            return "\(preset.name) allocates its window when its server starts, so Quanti AI reports it rather than resizing it. Change it in that server's own settings."
         }
         return harness.contextMode == .auto
             ? "Auto sizes num_ctx from the chat you are about to send, so a short chat keeps a small KV cache and the window steps up as the chat grows. Each step reloads the model once, which is why the steps are coarse."

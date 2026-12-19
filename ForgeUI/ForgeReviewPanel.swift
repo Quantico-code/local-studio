@@ -9,6 +9,8 @@ import LocalStudioCore
 struct ForgeReviewPanel: View {
     @ObservedObject var forge: ForgeRunStore
     @Environment(\.studioTheme) private var theme
+    /// Kept local so a keystroke redraws this panel, not the whole run page.
+    @State private var draft = ""
 
     private var asset: ForgeAsset? { forge.selectedAsset }
     private var review: ForgeReview? { asset?.review }
@@ -21,6 +23,8 @@ struct ForgeReviewPanel: View {
                 emptyState
             }
         }
+        .onAppear { draft = forge.guidanceDraft }
+        .onChange(of: forge.guidanceDraft) { value in draft = value }
     }
 
     private var emptyState: some View {
@@ -222,23 +226,24 @@ struct ForgeReviewPanel: View {
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ForgeNotesEditor(text: $forge.guidanceDraft, theme: theme)
+                ForgeNotesEditor(text: $draft, theme: theme)
                     .frame(minHeight: 92, maxHeight: 138)
                     .background(theme.fieldBackground, in: RoundedRectangle(cornerRadius: theme.corners.badge, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: theme.corners.badge, style: .continuous)
                             .strokeBorder(theme.chromeBorder, lineWidth: 1)
+                            .allowsHitTesting(false)
                     )
 
                 HStack(spacing: 7) {
                     Button {
-                        forge.sendNotes()
+                        forge.sendNotes(draft)
                     } label: {
                         Label("Send notes", systemImage: "paperplane.fill")
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)
-                    .disabled(forge.guidanceDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                     Button("Accept anyway") {
                         forge.acceptOverride()
@@ -276,7 +281,9 @@ struct ForgeReviewPanel: View {
                             .font(theme.fonts.caption)
                             .foregroundStyle(theme.textTertiary)
                     } else if review.verdict == .needsWork {
-                        Text("Paused. Resume to send this automatically, or pause-then-edit above.")
+                        Text(asset.id == forge.run.activeAsset?.id
+                            ? "Paused. Resume to send this automatically, or pause-then-edit above."
+                            : "Only the active build can take notes. Select its row in the queue.")
                             .font(theme.fonts.caption)
                             .foregroundStyle(theme.textTertiary)
                     } else if review.verdict == .blocked {

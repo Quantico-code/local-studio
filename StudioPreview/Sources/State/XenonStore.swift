@@ -194,7 +194,7 @@ final class XenonStore: ObservableObject {
         generation = runID
         buffer = ""
         let logDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("localstudio-xenon-\(runID.uuidString)", isDirectory: true)
+            .appendingPathComponent("quanti-xenon-\(runID.uuidString)", isDirectory: true)
         let stdoutURL = logDirectory.appendingPathComponent("stdout.log")
         let stderrURL = logDirectory.appendingPathComponent("stderr.log")
         do {
@@ -365,8 +365,8 @@ final class XenonStore: ObservableObject {
 
     func copySetupCommand(_ tier: XenonTier) {
         let command = """
-        mkdir -p "$HOME/Library/Application Support/Local Studio/Xenon/\(tier.id)" && \
-        cd "$HOME/Library/Application Support/Local Studio/Xenon/\(tier.id)" && \
+        mkdir -p "$HOME/Library/Application Support/Quanti AI/Xenon/\(tier.id)" && \
+        cd "$HOME/Library/Application Support/Quanti AI/Xenon/\(tier.id)" && \
         python3 -m venv .bootstrap && .bootstrap/bin/pip install -q huggingface_hub && \
         .bootstrap/bin/hf download \(tier.repo) --local-dir . && \
         bash setup_mac.sh

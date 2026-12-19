@@ -23,7 +23,7 @@ struct XenonPipelineCard: View {
                 statusChip
             }
 
-            Text("\(xenon.selectedTier.promptModel) → \(xenon.selectedTier.imageModel) → \(xenon.selectedTier.meshModel). The repositories are gated and non-commercial; Hearth does not bundle their code or weights.")
+            Text("\(xenon.selectedTier.promptModel) → \(xenon.selectedTier.imageModel) → \(xenon.selectedTier.meshModel). The repositories are gated and non-commercial; Quanti AI does not bundle their code or weights.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

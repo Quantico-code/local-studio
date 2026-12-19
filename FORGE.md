@@ -1,12 +1,12 @@
 # Forge — install and user guide
 
-Forge is the asset pipeline in Local Studio and its runnable preview, **Hearth**. Freebuff sets a
-direction, a material recipe and a form for each asset; Qwen 4 works through the build; Flux frames
-it and Trellis.2 meshes it; five captures come back; Freebuff compares the hero capture with the
-approved frame, then either accepts the asset and starts the next one or writes a critique and
-rebuilds. Every run is visible while it happens and stays on disk afterwards. In this build the
-model handoffs are local stand-ins (see the table below); the capture files and their measurements
-are real.
+Forge is the asset pipeline in Local Studio and its runnable preview, **Quanti AI**. Freebuff sets a
+direction, a material recipe and a form for each asset. In this build the Qwen 4, Flux and
+Trellis.2 handoffs are local stand-ins (see the table below): they produce the build proxy,
+approved frame and five captures, and Freebuff compares the hero capture with the approved frame,
+then either accepts the asset and starts the next one or writes a critique and rebuilds. Every
+run is visible while it happens and stays on disk afterwards; the capture files and their
+measurements are real.
 
 This guide covers installing the app and using Forge. For the rest of the app, see
 [README.md](README.md) and [StudioPreview/README.md](StudioPreview/README.md).
@@ -28,9 +28,9 @@ Forge is a working loop, not a canned animation, but the named models are not in
 The Xenon bridge on the **Models** page remains the real Qwen-Image/TRELLIS.2 path. Nothing here
 downloads weights or opens a network connection.
 
-## Install the runnable app (Hearth, macOS 12+)
+## Install the runnable app (Quanti AI, macOS 12+)
 
-Hearth is a standalone SwiftUI shell that compiles with Command Line Tools alone. It needs no
+Quanti AI is a standalone SwiftUI shell that compiles with Command Line Tools alone. You can also download it from the [latest release](https://github.com/Quantico-code/local-studio/releases/latest) instead of building it. It needs no
 Xcode, package manager, Python or model files.
 
 **Requirements:** macOS 12 Monterey or later, and the Xcode Command Line Tools.
@@ -42,21 +42,21 @@ cd local-studio/StudioPreview
 ./install.sh
 ```
 
-`install.sh` builds `build/Hearth.app`, copies it to `~/Applications/Hearth.app` and opens it. Quit
-Hearth before reinstalling: the script replaces the installed bundle. The first build is the slow part (about ten minutes on this 2014 MacBook Air; faster on newer
+`install.sh` builds `build/QuantiAI.app`, copies it to `~/Applications/QuantiAI.app` and opens it. Quit
+Quanti AI before reinstalling: the script replaces the installed bundle. The first build is the slow part (about ten minutes on this 2014 MacBook Air; faster on newer
 hardware); later builds recompile everything, so expect a similar wait. To build without
 installing:
 
 ```bash
 ./build.sh
-open build/Hearth.app
+open build/QuantiAI.app
 ```
 
-To open straight to Forge, quit Hearth first (two running copies would share the same run file),
+To open straight to Forge, quit Quanti AI first (two running copies would share the same run file),
 then:
 
 ```bash
-open -n "$HOME/Applications/Hearth.app" --args --page=forge
+open -n "$HOME/Applications/QuantiAI.app" --args --page=forge
 ```
 
 `--page` accepts any page raw value in `StudioPreview/Sources/Shell/WorkspacePage.swift`, for
@@ -67,7 +67,7 @@ example `chat`, `models`, `image`, `threeD` or `forge`.
 The full app shares the same `ForgeKit` and `ForgeUI` sources, alongside the database, engines and
 Agent Studio. It needs macOS 14 Sonoma or later, Xcode 16.3+ and
 [XcodeGen](https://github.com/yonaskolb/XcodeGen). Run these from the repository root; if you are
-still in `StudioPreview` from the Hearth steps, `cd ..` first.
+still in `StudioPreview` from the Quanti AI steps, `cd ..` first.
 
 ```bash
 brew install xcodegen            # or download a release binary
@@ -77,7 +77,7 @@ open build/Build/Products/Debug/LocalStudio.app
 ```
 
 This host has only Command Line Tools, so the macOS 14 app has **not** been built or run here. The
-Hearth shell is the path that was compiled and tested. See `PROGRESS.md` for the verification
+Quanti AI shell is the path that was compiled and tested. See `PROGRESS.md` for the verification
 boundary.
 
 ## Use Forge
@@ -106,11 +106,11 @@ boundary.
    direction; **New direction** loads a fresh brief (press **Run pipeline** to start it).
 
 Each direction has four assets across two rounds. A normal run is paced to take roughly half a
-minute in Hearth, plus the local render time.
+minute in Quanti AI, plus the local render time.
 
 ### Where the files live
 
-- Hearth: `~/Library/Application Support/Hearth/Forge/runs/<run-id>/`
+- Quanti AI: `~/Library/Application Support/Quanti AI/Forge/runs/<run-id>/`
 - Local Studio: `~/Library/Application Support/LocalStudio/Forge/runs/<run-id>/`
 
 A run writes the approved frame, the material sheet and a contact sheet at the end. Each attempt
@@ -122,16 +122,16 @@ reviews and scores, so the run reopens after a relaunch.
 
 - **`swiftc: command not found`** — install the Command Line Tools with
   `xcode-select --install`, then reopen the terminal.
-- **`./install.sh` cannot replace Hearth** — quit Hearth first; the script replaces
-  `~/Applications/Hearth.app`.
+- **`./install.sh` cannot replace Quanti AI** — quit Quanti AI first; the script replaces
+  `~/Applications/QuantiAI.app`.
 - **macOS says the app is damaged or from an unidentified developer** — this is a locally built,
   unsigned app. Right-click it and choose **Open**, or remove the quarantine flag:
-  `xattr -dr com.apple.quarantine "$HOME/Applications/Hearth.app"`.
+  `xattr -dr com.apple.quarantine "$HOME/Applications/QuantiAI.app"`.
 - **The first page takes a few seconds to paint** — SwiftUI layout on an older Mac; it is not a
   deadlock.
 - **The Forge page is missing** — the installed copy predates Forge. Rebuild with
   `cd StudioPreview && ./install.sh`.
-- **No model downloads are needed** — Forge's captures are local renders. The Models page is where
+- **No model downloads are needed** — Forge's captures are local renders. The Model Shop is where
   real engines live.
 
 ## Development checks

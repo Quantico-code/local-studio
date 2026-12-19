@@ -104,7 +104,7 @@ struct DemoJob: Identifiable {
 
 enum DemoData {
     static let greeting =
-        "This is Hearth: a real harness UI for local models. Pick Ollama, Strata, pi, the DeepSeek Harness or an OpenAI-compatible server in Harnesses. Until you do, replies are clearly labelled samples."
+        "This is Quanti AI: a real harness UI for local models. Pick Ollama, Strata, pi, the DeepSeek Harness or an OpenAI-compatible server in Harnesses. Until you do, replies are clearly labelled samples."
 
     static let replies: [String] = [
         """

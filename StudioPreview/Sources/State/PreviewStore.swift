@@ -60,6 +60,7 @@ final class PreviewStore: ObservableObject {
         didSet { defaults.set(themeMode.rawValue, forKey: Self.themeKey) }
     }
     @Published var page: WorkspacePage = .chat
+    @Published var helpTopic = "start"
     @Published var inspectorVisible = true
     @Published var previewVisible = false
     @Published var chats: [DemoChat] = DemoData.chats
@@ -69,8 +70,8 @@ final class PreviewStore: ObservableObject {
     @Published var draft = ""
     @Published var phase: ChatPhase = .idle
     @Published var isStreaming = false
-    @Published var modelName = "Qwen3.8-Flash-Next"
-    @Published var modelFile = "Qwen3.8-Flash-Next-STQ-2.75bpw.gguf"
+    @Published var modelName = "Rune 2"
+    @Published var modelFile = "rune-2"
     @Published var lastPromptTokens = 412
     @Published var lastCompletionTokens = 96
     @Published var lastSeconds = 1.8
@@ -93,7 +94,7 @@ final class PreviewStore: ObservableObject {
     @Published var lastError: String?
 
     private let defaults = UserDefaults.standard
-    private static let themeKey = "preview.theme"
+    private static let themeKey = "quanti.theme"
     private var streamTimer: Timer?
     private var streamStart = Date()
     private var pendingWords: [String] = []
@@ -119,7 +120,7 @@ final class PreviewStore: ObservableObject {
 
     init() {
         let saved = defaults.string(forKey: Self.themeKey).flatMap(ThemeMode.init(rawValue:))
-        themeMode = saved ?? .inferno
+        themeMode = saved ?? .dark
         // `--page=<rawValue>` opens a page directly; used to check every screen
         // without clicking through the sidebar.
         if let argument = CommandLine.arguments.first(where: { $0.hasPrefix("--page=") }),
@@ -349,6 +350,6 @@ final class PreviewStore: ObservableObject {
         defaultMode = .chat
         idleUnload = 15
         sendWithReturn = true
-        themeMode = .inferno
+        themeMode = .dark
     }
 }

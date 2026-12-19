@@ -51,7 +51,7 @@ struct WindowShell: View {
         .background(theme.background)
         .environment(\.studioTheme, theme)
         .preferredColorScheme(store.themeMode.colorScheme)
-        .navigationTitle("Hearth")
+        .navigationTitle("Quanti AI")
         .toolbar { toolbar }
         .onAppear { store.systemScheme = systemScheme }
         .onChange(of: systemScheme) { store.systemScheme = $0 }

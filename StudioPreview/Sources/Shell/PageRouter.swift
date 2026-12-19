@@ -33,6 +33,8 @@ struct PageRouter: View {
             EnginesView()
         case .performance:
             PerformanceView()
+        case .help:
+            HelpView()
         case .debug:
             DebugView()
         }

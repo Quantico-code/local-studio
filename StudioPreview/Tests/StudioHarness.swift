@@ -575,6 +575,149 @@ struct StudioHarness {
         _ = paused.tick()
         check(paused.run.revision == frozenRevision + 1, "resuming advances the forge run")
 
+
+        // Model Shop: shelves, safety rules, file grouping and persistence.
+        check(ShopCatalog.product(id: "rune-2")?.repo == "quantilimited/rune-2", "Rune 2 is in the shop")
+        check(ShopCatalog.product(id: "rune-1")?.repo == "quantilimited/rune-1", "Rune 1 is in the shop")
+        check(ShopCatalog.heroProducts.map(\.id) == ["rune-2", "rune-1"], "Rune 2 and Rune 1 are the featured hero cards")
+        check(ShopCatalog.products.count >= 50, "shop shelves combine Quanti AI and curated open models")
+        check(ShopCatalog.products.allSatisfy { $0.url.scheme == "https" && ShopPaths.isValidRepo($0.repo) }, "every shop product points at a valid https repo")
+        check(Set(ShopCatalog.products.map(\.id)).count == ShopCatalog.products.count, "shop product ids are unique")
+        check(ShopCatalog.products(on: .quanti).contains { $0.id == "paragraph-novel" }, "Paragraph models sit on the Quanti shelf")
+        check(!ShopCatalog.products(on: .quanti).contains { $0.hero }, "hero products are not repeated in the shelf grid")
+        check(ShopCatalog.products.filter { $0.gated }.allSatisfy { $0.repo.contains("Xenon-1") }, "only Xenon tiers are gated")
+        check(ShopCatalog.shelf(kind: "Code", params: "30B") == .coding, "code models go on the coding shelf")
+        check(ShopCatalog.shelf(kind: "Text", params: "4B") == .light, "small models go on the small shelf")
+        check(ShopCatalog.leadingBillions("14.8B") == 14.8, "parameter labels parse")
+
+        let tempRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ls-shop-paths-\(UUID().uuidString)", isDirectory: true)
+        check(ShopPaths.folderName(for: "quantilimited/rune-2") == "quantilimited__rune-2", "repo folders use org__repo")
+        check(!ShopPaths.folderName(for: "../../etc/passwd").contains("/"), "folder names are sanitised")
+        check(!ShopPaths.isValidRepo("../../etc/passwd"), "invalid repo names are refused")
+        check(!ShopPaths.isValidRepo("single"), "a repo needs an org and a name")
+        check(ShopPaths.isValidRepo("quantilimited/rune-2"), "two-part repo names are valid")
+        check(!ShopPaths.isSafeRelativePath("../model.gguf"), "parent path segments are refused")
+        check(!ShopPaths.isSafeRelativePath("/etc/passwd"), "absolute paths are refused")
+        check(ShopPaths.fileURL(root: tempRoot, repo: "acme/demo", file: "../escape.gguf") == nil, "file destinations cannot escape the repo folder")
+        check(ShopPaths.fileURL(root: tempRoot, repo: "acme/demo", file: "sub/model.gguf")?.path.hasSuffix("acme__demo/sub/model.gguf") == true, "nested GGUF files keep their path")
+        check(HuggingFaceCodec.resolveURL(repo: "acme/demo", path: "../secret") == nil, "resolve URLs refuse traversal")
+        check(HuggingFaceCodec.resolveURL(repo: "quantilimited/rune-2", path: "config.json")?.absoluteString.contains("/quantilimited/rune-2/resolve/main/config.json") == true, "resolve URL points at the HF main revision")
+        check(ShopPaths.fits(required: 100, available: 100 + 64 * 1_024 * 1_024), "disk fit check accepts exactly enough space")
+        check(!ShopPaths.fits(required: 200 * 1_024 * 1_024, available: 100 * 1_024 * 1_024), "disk fit check refuses too little space")
+
+        let searchFixture = """
+        [{"id":"quantilimited/rune-2","downloads":90,"likes":1,"pipeline_tag":"text-generation","gated":false,"tags":["license:apache-2.0","text-generation"]},
+         {"id":"quantilimited/Xenon-1-Lite","downloads":0,"likes":1,"pipeline_tag":"text-to-3d","gated":"manual","tags":["license:other"]},
+         {"id":"broken"}]
+        """
+        let parsedSearch = HuggingFaceCodec.parseSearch(Data(searchFixture.utf8))
+        check(parsedSearch.count == 2, "search parsing skips malformed rows")
+        check(parsedSearch.first?.id == "quantilimited/rune-2", "search keeps the repo id")
+        check(parsedSearch.first?.license == "apache-2.0", "search reads the licence tag")
+        check(parsedSearch.last?.gated == true, "string gated values count as gated")
+        check(parsedSearch.first?.product.org == "quantilimited", "search result builds a product with its org")
+
+        let modelFixture = """
+        {"id":"acme/demo","gated":false,"pipeline_tag":"text-generation","downloads":12,"likes":3,
+         "cardData":{"license":"mit"},"tags":["license:mit"],
+         "siblings":[{"rfilename":"README.md"},{"rfilename":"config.json","size":900},
+          {"rfilename":"tokenizer.json","size":100},{"rfilename":"chat_template.jinja","size":10},
+          {"rfilename":"model-00001-of-00002.safetensors","size":5000},
+          {"rfilename":"model-00002-of-00002.safetensors","size":4000},
+          {"rfilename":"model.safetensors.index.json","size":200}]}
+        """
+        let detail = HuggingFaceCodec.parseModel(Data(modelFixture.utf8), repo: "acme/demo")
+        check(detail?.files.count == 7, "model detail lists every sibling file")
+        check(detail?.license == "mit", "model detail prefers cardData licence")
+        let snapshot = HuggingFaceCodec.snapshotFiles(detail?.files ?? [])
+        check(snapshot.count == 6 && !snapshot.contains { $0.name == "README.md" }, "MLX snapshot keeps weights, config and tokenizer only")
+        check(HuggingFaceCodec.mlxVariant(detail?.files ?? [])?.bytes == 10_210, "MLX snapshot sums real byte sizes")
+        let adapterFixture = """
+        {"siblings":[{"rfilename":"config.json","size":1},{"rfilename":"adapter_config.json","size":1},{"rfilename":"adapter_model.safetensors","size":5}]}
+        """
+        let adapterDetail = HuggingFaceCodec.parseModel(Data(adapterFixture.utf8), repo: "acme/lora")
+        check(HuggingFaceCodec.mlxVariant(adapterDetail?.files ?? []) == nil, "LoRA adapters are not offered as MLX snapshots")
+
+        let ggufFiles: [ShopFile] = [
+            ShopFile(path: "model-Q4_K_M.gguf", bytes: 400),
+            ShopFile(path: "model-Q8_0.gguf", bytes: 800),
+            ShopFile(path: "model-Q2_K.gguf", bytes: 200),
+            ShopFile(path: "mmproj-F16.gguf", bytes: 50),
+            ShopFile(path: "big-Q4_K_M-00001-of-00002.gguf", bytes: 1_000),
+            ShopFile(path: "big-Q4_K_M-00002-of-00002.gguf", bytes: 900),
+            ShopFile(path: "README.md", bytes: 1)
+        ]
+        let quants = HuggingFaceCodec.ggufVariants(ggufFiles)
+        check(quants.allSatisfy { $0.engine == .llama }, "GGUF variants route to llama.cpp")
+        check(quants.allSatisfy { !$0.files.contains { $0.path.contains("mmproj") } }, "vision projectors are skipped")
+        check(quants.first?.label == "Q4_K_M" && quants.first?.recommended == true, "Q4_K_M is recommended first")
+        check(quants.contains { $0.files.count == 2 && $0.bytes == 1_900 }, "split GGUF shards group into one variant")
+        check(quants.filter { $0.label.contains("Q4_K_M") }.count == 2, "duplicate quant labels stay distinct")
+        check(Set(quants.map(\.label)).count == quants.count, "every GGUF variant gets a unique label")
+        check(quants.contains { $0.label == "big-Q4_K_M" && $0.files.count == 2 }, "a duplicate quant falls back to its file base name")
+        check(HuggingFaceCodec.quantLabel("Qwen3.5-9B.Q4_K_M.gguf") == "Q4_K_M", "quant labels parse from filenames")
+        check(HuggingFaceCodec.quantLabel("model-IQ4_XS.gguf") == "IQ4_XS", "IQ quants parse from filenames")
+
+        let demoProduct = HFSearchResult(id: "acme/demo", downloads: 1, likes: 1, pipelineTag: nil, license: nil, gated: false, tags: []).product
+        let allVariants = HuggingFaceCodec.variants(product: demoProduct, files: detail?.files ?? [])
+        check(HuggingFaceCodec.defaultVariant(allVariants, ollamaReachable: true)?.engine == .mlx, "full checkpoints default to the MLX snapshot when there is no GGUF")
+        let ggufProduct = HFSearchResult(id: "acme/gguf", downloads: 1, likes: 1, pipelineTag: nil, license: nil, gated: false, tags: []).product
+        let mixed = HuggingFaceCodec.variants(product: ggufProduct, files: ggufFiles + (detail?.files ?? []))
+        check(HuggingFaceCodec.defaultVariant(mixed, ollamaReachable: true)?.engine == .llama, "GGUF is the default when present")
+        let mlxAndOllama = HuggingFaceCodec.variants(product: ShopCatalog.product(id: "catalog-qwen3-4b")!, files: detail?.files ?? [])
+        check(HuggingFaceCodec.defaultVariant(mlxAndOllama, ollamaReachable: true)?.engine == .ollama, "Ollama tag wins when its server answers")
+        check(HuggingFaceCodec.defaultVariant(mlxAndOllama, ollamaReachable: false)?.engine == .mlx, "MLX snapshot is the fallback without Ollama")
+        check(HuggingFaceCodec.defaultVariant(HuggingFaceCodec.variants(product: ShopCatalog.rune2, files: detail?.files ?? []), ollamaReachable: true)?.engine == .mlx, "Rune 2 defaults to its MLX snapshot")
+        check(HuggingFaceCodec.ollamaVariant(tag: "qwen3:4b").isOllama, "Ollama variants carry a tag")
+
+        check(OllamaProgress.parse("pulling manifest")?.label == "Reading manifest…", "manifest line is recognised")
+        let pulling = OllamaProgress.parse("pulling 96c415656d37:  23% ▕███       ▏ 1.1 GB/4.7 GB  9.8 MB/s")
+        check(pulling?.fraction != nil && abs((pulling?.fraction ?? 0) - 0.23) < 0.001, "ollama percent becomes a fraction")
+        check(pulling?.label.contains("96c415656d37") == true, "ollama status keeps the layer")
+        check(OllamaProgress.parse("success")?.fraction == 1, "success completes the pull")
+        check(OllamaProgress.parse("   ") == nil, "blank lines are ignored")
+
+        if let mlxPreset = HarnessPreset.find("mlx") {
+            check(HarnessFormats.chatEndpoint(preset: mlxPreset, base: "http://127.0.0.1:8081")?.absoluteString == "http://127.0.0.1:8081/v1/chat/completions", "MLX uses OpenAI chat completions")
+            check(mlxPreset.executable == "mlx_lm.server", "MLX detects mlx_lm.server")
+        } else {
+            check(false, "MLX harness preset exists")
+        }
+
+        // Shop store: installed library reloads, merges existing Ollama tags, and
+        // refuses to delete anything outside its own model folder.
+        let shopRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ls-shop-store-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: shopRoot) }
+        let demoFolder = ShopPaths.folder(for: "acme/demo", root: shopRoot)
+        let demoFile = demoFolder.appendingPathComponent("model-Q4_K_M.gguf")
+        try? FileManager.default.createDirectory(at: demoFolder, withIntermediateDirectories: true)
+        try? Data(repeating: 7, count: 64).write(to: demoFile)
+        let seeded = InstalledModel(id: "acme/demo::llama.cpp::Q4_K_M", name: "Demo", repo: "acme/demo", engine: .llama, variantLabel: "Q4_K_M", path: demoFile.path, bytes: 64, ollamaTag: nil, installedAt: Date(), owned: true)
+        let ghost = InstalledModel(id: "acme/ghost::mlx::MLX snapshot", name: "Ghost", repo: "acme/ghost", engine: .mlx, variantLabel: "MLX snapshot", path: demoFolder.appendingPathComponent("missing.safetensors").path, bytes: 10, ollamaTag: nil, installedAt: Date(), owned: true)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try? encoder.encode([seeded, ghost]).write(to: shopRoot.appendingPathComponent("installed.json"))
+        let shop = ShopStore(root: shopRoot)
+        check(shop.installed.map(\.id) == [seeded.id], "installed library reloads and drops missing files")
+        let existing = OllamaModel(name: "qwen3:0.6b", model: "qwen3:0.6b", size: 522_000_000, modifiedAt: nil, details: nil)
+        let merged = shop.library(ollamaModels: [existing])
+        check(merged.contains { $0.id == seeded.id } && merged.contains { $0.id == "ollama-existing::qwen3:0.6b" }, "library merges installed models with existing Ollama tags")
+        check(merged.first { $0.id == "ollama-existing::qwen3:0.6b" }?.owned == false, "pre-existing Ollama tags are not owned by the shop")
+        check(shop.installedModel(for: ShopCatalog.rune2) == nil, "Rune 2 starts uninstalled")
+        let outside = FileManager.default.temporaryDirectory.appendingPathComponent("ls-shop-outside-\(UUID().uuidString).txt")
+        try? "keep".write(to: outside, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let outsideModel = InstalledModel(id: "evil/outside::llama.cpp::x", name: "Outside", repo: "evil/outside", engine: .llama, variantLabel: "x", path: outside.path, bytes: 4, ollamaTag: nil, installedAt: Date(), owned: true)
+        shop.remove(outsideModel, harness: HarnessStore())
+        check(FileManager.default.fileExists(atPath: outside.path), "remove refuses files outside the model folder")
+        check(shop.notice?.isError == true, "refused removal shows an error notice")
+        shop.remove(seeded, harness: HarnessStore())
+        check(!FileManager.default.fileExists(atPath: demoFile.path), "removing an installed model deletes its file")
+        check(shop.installed.isEmpty, "removing an installed model updates the library")
+        check(ShopStore(root: shopRoot).installed.isEmpty, "removal is persisted to installed.json")
+        let loadedAgain = ShopStore(root: shopRoot)
+        check(loadedAgain.downloads.isEmpty && loadedAgain.activeDownloadID == nil, "shop store starts with no transfers")
+
         print(failures == 0 ? "HARNESS PASS" : "HARNESS FAILURES: \(failures)")
         exit(failures == 0 ? 0 : 1)
     }

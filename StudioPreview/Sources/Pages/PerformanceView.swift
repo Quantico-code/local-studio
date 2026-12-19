@@ -79,7 +79,7 @@ struct PerformanceView: View {
             MetricRow(label: "Live generation", value: store.isStreaming ? store.phase.title : "Idle")
             MetricRow(label: "Prompt tokens", value: store.lastPromptTokens > 0 ? "\(store.lastPromptTokens)" : "—", source: .engine)
             MetricRow(label: "Completion tokens", value: store.lastCompletionTokens > 0 ? "\(store.lastCompletionTokens)" : "—", source: .engine)
-            Text("Hearth sends each request to the harness you selected; these are the values the last request reported.")
+            Text("Quanti AI sends each request to the harness you selected; these are the values the last request reported.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
         }

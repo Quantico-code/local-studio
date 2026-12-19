@@ -61,12 +61,20 @@ struct ForgeNotesEditor: NSViewRepresentable {
 
     private func applyTheme(to textView: NSTextView, in scroll: NSScrollView) {
         let appearance = NSAppearance(named: theme.isDark ? .darkAqua : .aqua)
-        scroll.appearance = appearance
-        textView.appearance = appearance
-        textView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        textView.textColor = NSColor(theme.textPrimary)
-        textView.insertionPointColor = NSColor(theme.accent)
-        textView.selectedTextAttributes = [.backgroundColor: NSColor(theme.selectedBackground)]
+        if scroll.appearance?.name != appearance?.name {
+            scroll.appearance = appearance
+            textView.appearance = appearance
+        }
+        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+        if textView.font != font { textView.font = font }
+        let textColor = NSColor(theme.textPrimary)
+        if textView.textColor != textColor { textView.textColor = textColor }
+        let accent = NSColor(theme.accent)
+        if textView.insertionPointColor != accent { textView.insertionPointColor = accent }
+        let selected = NSColor(theme.selectedBackground)
+        if (textView.selectedTextAttributes[.backgroundColor] as? NSColor) != selected {
+            textView.selectedTextAttributes = [.backgroundColor: selected]
+        }
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {

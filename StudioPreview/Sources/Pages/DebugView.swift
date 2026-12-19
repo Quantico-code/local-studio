@@ -9,7 +9,7 @@ struct DebugView: View {
 
     private var supportFolder: String {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/LocalStudioPreview")
+            .appendingPathComponent("Library/Application Support/Quanti AI")
             .path
     }
 
@@ -36,7 +36,7 @@ struct DebugView: View {
                     Text("Hardware & startup")
                         .font(theme.fonts.pageTitle)
                         .foregroundStyle(theme.textPrimary)
-                    Text("Measured on this Mac. The shell has no database or engine; only the Browser page uses the network.")
+                    Text("Measured on this Mac. No database and no bundled engine: the Model Shop and the Browser use the network, local engines talk on loopback, and every model file is one you chose to download.")
                         .font(theme.fonts.body)
                         .foregroundStyle(theme.textSecondary)
                 }
@@ -55,8 +55,8 @@ struct DebugView: View {
     private var startupInfo: some View {
         InspectorCard("Startup") {
             MetricRow(label: "State", value: "ready")
-            MetricRow(label: "App", value: "Hearth 0.2 preview")
-            MetricRow(label: "Bundle", value: "com.hearth.studio")
+            MetricRow(label: "App", value: "Quanti AI 1.0")
+            MetricRow(label: "Bundle", value: "uk.pagevo.quanti")
             MetricRow(label: "Support folder", value: supportFolder)
             MetricRow(label: "Database", value: "not opened (preview)")
             MetricRow(label: "Counts", value: "\(store.chats.count) chats · \(store.messages.count) messages · 0 projects")
@@ -67,7 +67,7 @@ struct DebugView: View {
 
     private var storageInfo: some View {
         InspectorCard("Storage") {
-            Text("The preview shell writes one preference: the chosen theme. It never creates a database or touches your models.")
+            Text("Quanti AI stores one theme preference and, when you use the shop, an installed.json file plus the model files you downloaded under Application Support/Quanti AI. It never creates a database or uploads your library.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +116,7 @@ struct DebugView: View {
 
     private func copyReport() {
         let text = """
-        Hearth preview
+        Quanti AI preview
         Model: \(MachineInfo.model)
         Chip: \(MachineInfo.chip)
         Cores: \(MachineInfo.cores)

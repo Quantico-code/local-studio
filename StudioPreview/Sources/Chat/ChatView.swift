@@ -10,9 +10,9 @@ struct ChatView: View {
     @State private var composerHeight = ComposerMetrics.minTextHeight
 
     private let models = [
-        "Qwen3.8-Flash-Next",
-        "Llama 3.3 8B Instruct",
-        "Mistral Small 4"
+        "Rune 2",
+        "Rune 1",
+        "Paragraph-Novel"
     ]
 
     var body: some View {
@@ -132,7 +132,7 @@ struct ChatView: View {
                     .disabled(true)
             }
             Divider()
-            Button("Manage models…") { store.page = .models }
+            Button("Open Model Shop…") { store.page = .models }
             Button("Harness settings…") { store.page = .engines }
         } label: {
             HStack(spacing: 5) {
@@ -207,7 +207,7 @@ struct ChatView: View {
                 Text("What are we making?")
                     .font(theme.fonts.greeting)
                     .foregroundStyle(theme.textPrimary)
-                Text("Pick a harness. Local routes never leave this Mac.")
+                Text("Get a model in the Model Shop, then pick its engine. Local routes never leave this Mac.")
                     .font(theme.fonts.body)
                     .foregroundStyle(theme.textSecondary)
             }

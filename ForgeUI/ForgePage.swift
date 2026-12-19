@@ -30,7 +30,9 @@ struct ForgePage: View {
                                 ForgeCaptureStrip(forge: forge)
                                 ForgeReviewPanel(forge: forge)
                             }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                     } else {
                         VStack(spacing: theme.spacing.md) {
                             ForgeRunBoard(forge: forge)
@@ -60,7 +62,7 @@ struct ForgePage: View {
                     Text("Forge")
                         .font(theme.fonts.pageTitle)
                         .foregroundStyle(theme.textPrimary)
-                    Text("Freebuff writes the direction and the review. Qwen 4 builds, Flux frames it, Trellis.2 meshes it, and every capture comes back before the next asset.")
+                    Text("Freebuff writes the direction and the review. Qwen 4, Flux and Trellis.2 are local stand-ins in this build; every capture comes back before the next asset.")
                         .font(theme.fonts.body)
                         .foregroundStyle(theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

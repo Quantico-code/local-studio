@@ -13,7 +13,7 @@ enum HarnessEvent: Equatable {
     case done
 }
 
-/// Pure encoders and parsers for the four wire formats Hearth speaks. Kept free
+/// Pure encoders and parsers for the four wire formats Quanti AI speaks. Kept free
 /// of networking so the headless harness can check every shape against fixtures.
 enum HarnessFormats {
     // MARK: - Endpoints
@@ -87,7 +87,7 @@ enum HarnessFormats {
         return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
     }
 
-    /// Loading through this endpoint also warms the window Hearth will chat with,
+    /// Loading through this endpoint also warms the window Quanti AI will chat with,
     /// so a Load does not get undone by the first prompt's different `num_ctx`.
     static func ollamaKeepAliveBody(
         model: String,

@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// The selected real harness. Hearth sends each request in the harness's own
+/// The selected real harness. Quanti AI sends each request in the harness's own
 /// format and shows exactly which one is live; "Offline sample" never networks.
 final class HarnessStore: ObservableObject {
     static let shared = HarnessStore()
@@ -15,7 +15,7 @@ final class HarnessStore: ObservableObject {
     @Published var loadingModel: String?
     @Published var isRunning = false
     @Published var lastError: String?
-    /// The window Hearth will ask for on the next request.
+    /// The window Quanti AI will ask for on the next request.
     @Published private(set) var contextLimit = ContextBudget.minimum
     /// Tokens the next prompt is expected to occupy, before sending it.
     @Published private(set) var contextEstimate = 0
@@ -41,10 +41,10 @@ final class HarnessStore: ObservableObject {
     var generation = UUID()
     var started = false
 
-    private static let activeKey = "hearth.harness.active"
-    private static let configKey = "hearth.harness.configs"
-    private static let contextModeKey = "hearth.context.mode"
-    private static let contextCeilingKey = "hearth.context.ceiling"
+    private static let activeKey = "quanti.harness.active"
+    private static let configKey = "quanti.harness.configs"
+    private static let contextModeKey = "quanti.context.mode"
+    private static let contextCeilingKey = "quanti.context.ceiling"
 
     init() {
         let stored = defaults.string(forKey: Self.activeKey) ?? "ollama"
@@ -215,11 +215,11 @@ final class HarnessStore: ObservableObject {
     // MARK: - Context
 
     /// Only Ollama accepts a window per request (`num_ctx`). Every other server
-    /// allocates its window when it launches, so Hearth reports that one instead
+    /// allocates its window when it launches, so Quanti AI reports that one instead
     /// of pretending it can resize it.
     static func ownsContext(_ preset: HarnessPreset) -> Bool { preset.id == "ollama" }
 
-    /// Zero means Hearth has no window to size for this route: every other
+    /// Zero means Quanti AI has no window to size for this route: every other
     /// server allocates one at launch and never reports it back, so the app
     /// shows nothing rather than a number it invented.
     func contextCeiling(for preset: HarnessPreset) -> Int {
@@ -318,7 +318,7 @@ final class HarnessStore: ObservableObject {
         run = nil
     }
 
-    /// Where Hearth looks for harness executables, user-managed runtimes first.
+    /// Where Quanti AI looks for harness executables, user-managed runtimes first.
     /// The same list becomes a CLI harness's PATH, so an npm shim finds the
     /// Node.js it was installed with even when the app was opened from Finder
     /// with launchd's minimal environment.

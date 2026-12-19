@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether Hearth sizes the local context window itself or uses a fixed one.
+/// Whether Quanti AI sizes the local context window itself or uses a fixed one.
 enum ContextMode: String, Codable, CaseIterable, Identifiable {
     case auto
     case fixed
@@ -15,7 +15,7 @@ enum ContextMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// Chooses the context window Hearth asks a local server to reserve.
+/// Chooses the context window Quanti AI asks a local server to reserve.
 ///
 /// Ollama allocates its KV cache from `num_ctx` when it loads a model, so one
 /// large fixed window reserves memory a short chat never touches and can push
@@ -29,7 +29,7 @@ enum ContextBudget {
     /// Never ask for less than this; smaller windows leave no room to answer.
     static let minimum = 2048
 
-    /// Windows Hearth will request. Coarse on purpose: changing `num_ctx` makes a
+    /// Windows Quanti AI will request. Coarse on purpose: changing `num_ctx` makes a
     /// server reload the model, so each step should buy several turns.
     static let steps = [
         2048, 3072, 4096, 6144, 8192, 12288, 16384, 24576,

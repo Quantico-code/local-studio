@@ -93,7 +93,12 @@ public final class ForgeRunStore: ObservableObject {
 
     public var canSendNotes: Bool {
         guard let asset = selectedAsset, let review = asset.review else { return false }
-        return !isRunning && review.verdict == .needsWork && asset.status != .accepted
+        // The runner sends notes to the active build. A review selected from the
+        // queue must not offer an editor whose notes would land on another asset.
+        return !isRunning
+            && review.verdict == .needsWork
+            && asset.status != .accepted
+            && asset.id == run.activeAsset?.id
     }
 
     /// Opens the final OBJ (or any artifact) in Finder, so the model does not end at a label.
@@ -178,8 +183,11 @@ public final class ForgeRunStore: ObservableObject {
         syncSelection()
     }
 
-    public func sendNotes() {
-        guard runner.sendNotes(guidanceDraft) else { return }
+    public func sendNotes(_ text: String? = nil) {
+        guard selectedAsset?.id == run.activeAsset?.id else { return }
+        let note = text ?? guidanceDraft
+        guard runner.sendNotes(note) else { return }
+        guidanceDraft = note
         run = runner.run
         launchTicker()
     }

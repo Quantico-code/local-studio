@@ -99,7 +99,7 @@ struct XenonBridgePayload: Decodable {
 enum XenonPaths {
     static var root: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Local Studio/Xenon", isDirectory: true)
+        return base.appendingPathComponent("Quanti AI/Xenon", isDirectory: true)
     }
 
     static func tierDirectory(_ id: String) -> URL {

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The harness picker. Hearth never embeds inference: it selects an installed
+/// The harness picker. Quanti AI never embeds inference: it selects an installed
 /// harness and submits each request in that harness's documented format.
 struct EnginesView: View {
     @EnvironmentObject private var store: PreviewStore
@@ -45,7 +45,7 @@ struct EnginesView: View {
             Text("Harnesses")
                 .font(theme.fonts.pageTitle)
                 .foregroundStyle(theme.textPrimary)
-            Text("Pick the runtime and Hearth sends chat through it in its own format — Ollama NDJSON, OpenAI SSE, or a CLI harness in the background. The app supervises; it does not ship inference.")
+            Text("Pick the engine and Quanti AI sends chat through it in its own format — MLX, Ollama, llama.cpp or another OpenAI-compatible server, or a CLI harness in the background. The Model Shop downloads models for MLX, Ollama and llama.cpp; Use in the library opens Chat on the right route.")
                 .font(theme.fonts.body)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +54,7 @@ struct EnginesView: View {
 
     private var routeCard: some View {
         InspectorCard("Chat route") {
-            Text("The selected row is used for every new chat message. Switching routes never rewrites history.")
+            Text("The selected row is used for every new chat message. MLX, Ollama and llama.cpp are the three engines the Model Shop installs into. Switching routes never rewrites history.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
 
@@ -182,7 +182,7 @@ struct EnginesView: View {
                     }
                 }
             } else {
-                Text("\(preset.name) selects its own model from its own configuration. Hearth does not pass a model name here.")
+                Text("\(preset.name) selects its own model from its own configuration. Quanti AI does not pass a model name here.")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -221,7 +221,7 @@ struct EnginesView: View {
                             }
                         }
                     }
-                    Text("Stored in the login Keychain under com.hearth.harness. It is never written to the project or UserDefaults.")
+                    Text("Stored in the login Keychain under uk.pagevo.quanti.harness. It is never written to the project or UserDefaults.")
                         .font(theme.fonts.caption)
                         .foregroundStyle(theme.textTertiary)
                 }
@@ -282,7 +282,7 @@ struct EnginesView: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             if preset.isCLI {
-                Text("Hearth launches the executable per prompt and streams its output. It never uses a shell.")
+                Text("Quanti AI launches the executable per prompt and streams its output. It never uses a shell.")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
             }
@@ -293,7 +293,7 @@ struct EnginesView: View {
         guard let preset = harness.activePreset else { return AnyView(EmptyView()) }
         let config = harness.config(for: preset)
         return AnyView(InspectorCard("Wire format") {
-            Text("This is the exact request Hearth builds for \(preset.name). There is no shared adapter layer pretending every harness is the same.")
+            Text("This is the exact request Quanti AI builds for \(preset.name). There is no shared adapter layer pretending every harness is the same.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

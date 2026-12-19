@@ -9,7 +9,7 @@ enum BrowserHome {
     <html lang="en">
     <head>
     <meta charset="utf-8">
-    <title>Hearth · research</title>
+    <title>Quanti AI · research</title>
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
@@ -57,7 +57,7 @@ enum BrowserHome {
     <main>
       <div class="eyebrow">Agent browser · local start page</div>
       <h1>Read the source, not the summary.</h1>
-      <p class="lede">This page ships inside Hearth. Type an address above to load a real page;
+      <p class="lede">This page ships inside Quanti AI. Type an address above to load a real page;
       links below open in this view. Remote loading can be switched off in the side panel.</p>
       <div class="grid">
         <a class="card" href="https://developer.apple.com/documentation/webkit/wkwebview">
@@ -74,7 +74,7 @@ enum BrowserHome {
         </a>
       </div>
       <div class="note">
-        The address <code>localstudio://home</code> always returns here. Pages load with the same
+        The address <code>quanti://home</code> always returns here. Pages load with the same
         network access as Safari; the shell does not proxy or rewrite them.
       </div>
     </main>
