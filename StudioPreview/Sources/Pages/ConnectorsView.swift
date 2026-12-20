@@ -55,7 +55,7 @@ struct ConnectorsView: View {
                     showingAdd = true
                 }
             }
-            Text("Local services and MCP tools the agent may use. Each tool carries its risk, and the risky ones stay off until you allow them.")
+            Text("Local services, MCP tools and cloud harnesses the agent may use. Each tool carries its risk, and the risky ones stay off until you allow them.")
                 .font(theme.fonts.body)
                 .foregroundStyle(theme.textSecondary)
         }

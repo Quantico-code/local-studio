@@ -21,7 +21,7 @@ enum ConnectorCatalog {
         Connector(id: UUID(), name: name, symbol: symbol, summary: summary, connected: connected, tools: tools)
     }
 
-    static let all: [Connector] = [
+    static let core: [Connector] = [
         connector(
             "Computer Use",
             "cursorarrow.rays",

@@ -99,13 +99,17 @@ both.
 - **Knowledge**: local import of text, Markdown, CSV and JSON with indexed-only
   search.
 - **Browser**: a real `WKWebView` with a non-persistent store.
-- **Connectors**: a 36-service integration catalogue — computer use through the
+- **Connectors**: a 38-service integration catalogue — computer use through the
   macOS accessibility session, Blender and Unreal Engine 5 MCP, Unity, Godot,
   VS Code, Chrome, Docker, Kubernetes, GitHub, Notion, Obsidian, Slack,
   Discord, Figma, Home Assistant, Apple Notes/Reminders/Calendar, Mail,
   Messages, Excel & CSV, Houdini, Maya, DaVinci Resolve, Ableton Live and
   more — each a least-privilege definition of the tools it would expose, with
-  write and command tools blocked until you allow them.
+  write and command tools blocked until you allow them. FreeMilk and FreeBuff
+  sit alongside them as cloud harnesses for agentic work: strong free cloud
+  models that plan and review while weaker local models execute. A cloud
+  connection sends requests off the Mac, and its send/orchestrate tools are
+  blocked by default.
 - **Skills, Harnesses, Performance, Debug**: local definitions and
   measured hardware.
 - **Help**: a 19-topic in-app tour with real screenshots and Open page
