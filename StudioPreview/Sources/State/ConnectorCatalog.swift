@@ -7,11 +7,11 @@ import Foundation
 /// bridge (an MCP server, an AppleScript surface, a CLI) so the page stays
 /// honest about what a connection would do.
 enum ConnectorCatalog {
-    private static func tool(_ name: String, _ risk: ToolRisk, allowed: Bool = false) -> ConnectorTool {
+    static func tool(_ name: String, _ risk: ToolRisk, allowed: Bool = false) -> ConnectorTool {
         ConnectorTool(id: UUID(), name: name, risk: risk, allowed: allowed)
     }
 
-    private static func connector(
+    static func connector(
         _ name: String,
         _ symbol: String,
         _ summary: String,
