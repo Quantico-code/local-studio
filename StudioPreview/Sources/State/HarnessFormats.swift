@@ -251,6 +251,11 @@ enum HarnessFormats {
             if !model.isEmpty { args += ["--model", model] }
             args += ["-p", prompt]
             return args
+        case "freebuff":
+            var args: [String] = []
+            if !model.isEmpty { args += ["--model", model] }
+            args += ["-p", prompt]
+            return args
         default:
             return [prompt]
         }

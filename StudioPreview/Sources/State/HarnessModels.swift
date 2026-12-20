@@ -61,6 +61,7 @@ struct HarnessPreset: Identifiable, Hashable {
         case "mlx": return "Model name or folder loaded by mlx_lm.server"
         case "omp": return "provider/model, e.g. ollama/qwen3:4b · older Ollama needs a chat-completions provider"
         case "pi": return "Model id from your models.json, e.g. qwen3:4b"
+        case "freebuff": return "Free model id from /model, e.g. deepseek-v4.1-flash · empty uses the CLI default"
         default: return "Model name the harness expects"
         }
     }
@@ -142,6 +143,23 @@ struct HarnessPreset: Identifiable, Hashable {
             isCloud: true,
             symbol: "cloud.fill",
             accentHex: 0x4D6BFE
+        ),
+        HarnessPreset(
+            id: "freebuff",
+            name: "FreeBuff",
+            maker: "FreeBuff",
+            summary: "The free unlimited coding agent, run headlessly per prompt (freebuff -p). Free models funded by ads; sign in once from the terminal.",
+            transport: .cli,
+            format: .plainText,
+            defaultBaseURL: "",
+            defaultModel: "",
+            executable: "freebuff",
+            install: "npm install -g freebuff\nfreebuff        # first run opens FreeBuff sign-in\n/model          # pick the free model inside the CLI",
+            docs: URL(string: "https://freebuff.com/code")!,
+            keychainAccount: nil,
+            isCloud: true,
+            symbol: "paperplane.fill",
+            accentHex: 0x14B8A6
         ),
         HarnessPreset(
             id: "pi",

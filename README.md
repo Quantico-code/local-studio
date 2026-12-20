@@ -83,6 +83,7 @@ both.
 | **Strata** | Local OpenAI-compatible server on `127.0.0.1:8080`. |
 | **LM Studio / vLLM / custom** | Any OpenAI-compatible `/v1/chat/completions` SSE endpoint. |
 | **DeepSeek API** | `api.deepseek.com`, key in the login Keychain. |
+| **FreeBuff** | The free unlimited coding agent CLI, run headlessly per prompt (`freebuff -p`). Free models funded by ads; sign in once from the terminal with your FreeBuff account. |
 | **DeepSeek Harness, pi, oh-my-pi** | CLI agents on `PATH`; NDJSON/plain-text streaming. |
 | **Offline sample** | Canned replies for the tour; no socket is opened. |
 
