@@ -95,6 +95,12 @@ extension FeatureStore {
         let lower = trimmed.lowercased()
         let explicitScheme = trimmed.contains("://") || ["javascript:", "data:", "file:", "mailto:", "about:"]
             .contains { lower.hasPrefix($0) }
+        // A typed phrase, not an address: search the Hugging Face model index
+        // first. Full hosts and host:port still load directly.
+        if !explicitScheme, !looksLikeHost(trimmed) {
+            searchModels(for: trimmed)
+            return
+        }
         let candidate = explicitScheme ? trimmed : "https://\(trimmed)"
         guard let url = URL(string: candidate),
               let scheme = url.scheme?.lowercased(),
@@ -106,6 +112,23 @@ extension FeatureStore {
         browserAddress = url.absoluteString
         browserLoading = true
         browserLog.append("navigate · \(url.host ?? candidate)")
+    }
+
+    /// The web search in the Browser looks for models: a phrase goes to the
+    /// Hugging Face model index, sorted by downloads, where Get and Files are
+    /// one click away through the Model Shop.
+    func searchModels(for query: String) {
+        var encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+        encoded = encoded.replacingOccurrences(of: "+", with: "%2B")
+        browserAddress = "https://huggingface.co/models?search=\(encoded)"
+        browserLoading = true
+        browserTitle = "Hugging Face · model search"
+        browserLog.append("search · models for \"\(query)\"")
+    }
+
+    private func looksLikeHost(_ text: String) -> Bool {
+        guard !text.contains(where: { $0.isWhitespace }) else { return false }
+        return text.contains(".") || text.contains(":")
     }
 
     func browserDidLoad(title: String) {

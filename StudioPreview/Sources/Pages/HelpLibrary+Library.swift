@@ -48,6 +48,7 @@ extension HelpLibrary {
             summary: "Browser is a real WKWebView, not a mock. It starts on a bundled page, can load remote URLs when you allow them, and keeps its cookies and cache for the run rather than writing a profile.",
             steps: [
                 HelpStep(title: "Go somewhere", detail: "Type an address and press Go, or use the Back, Forward, Reload and Home controls."),
+                HelpStep(title: "Search for a model", detail: "A phrase without a dot searches the Hugging Face model index instead of guessing a web address; full URLs load directly."),
                 HelpStep(title: "Allow remote pages", detail: "The remote switch controls whether addresses outside the bundled start page can load."),
                 HelpStep(title: "Inspect the session", detail: "The page reports its policy, cookie count and JavaScript state so you know what the web view is doing."),
                 HelpStep(title: "Open outside", detail: "Open in browser hands the current address to your default browser when the built-in view is not what you want.")

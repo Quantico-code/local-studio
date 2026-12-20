@@ -99,7 +99,14 @@ both.
 - **Knowledge**: local import of text, Markdown, CSV and JSON with indexed-only
   search.
 - **Browser**: a real `WKWebView` with a non-persistent store.
-- **Connectors, Skills, Harnesses, Performance, Debug**: local definitions and
+- **Connectors**: a 36-service integration catalogue — computer use through the
+  macOS accessibility session, Blender and Unreal Engine 5 MCP, Unity, Godot,
+  VS Code, Chrome, Docker, Kubernetes, GitHub, Notion, Obsidian, Slack,
+  Discord, Figma, Home Assistant, Apple Notes/Reminders/Calendar, Mail,
+  Messages, Excel & CSV, Houdini, Maya, DaVinci Resolve, Ableton Live and
+  more — each a least-privilege definition of the tools it would expose, with
+  write and command tools blocked until you allow them.
+- **Skills, Harnesses, Performance, Debug**: local definitions and
   measured hardware.
 - **Help**: a 19-topic in-app tour with real screenshots and Open page
   shortcuts.

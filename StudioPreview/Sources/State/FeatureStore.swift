@@ -286,53 +286,7 @@ final class FeatureStore: ObservableObject {
         missions = missionList
         selectedMissionID = missionList.first?.id
 
-        connectors = [
-            Connector(
-                id: UUID(),
-                name: "Filesystem",
-                symbol: "folder",
-                summary: "Read granted folders and write inside the agent workspace.",
-                connected: true,
-                tools: [
-                    ConnectorTool(id: UUID(), name: "list_folder", risk: .read, allowed: true),
-                    ConnectorTool(id: UUID(), name: "read_file", risk: .read, allowed: true),
-                    ConnectorTool(id: UUID(), name: "write_file", risk: .write, allowed: false)
-                ]
-            ),
-            Connector(
-                id: UUID(),
-                name: "Blender",
-                symbol: "cube.transparent",
-                summary: "Inspect the open scene and import a reviewed mesh.",
-                connected: false,
-                tools: [
-                    ConnectorTool(id: UUID(), name: "scene_summary", risk: .read, allowed: true),
-                    ConnectorTool(id: UUID(), name: "import_mesh", risk: .write, allowed: false)
-                ]
-            ),
-            Connector(
-                id: UUID(),
-                name: "Git",
-                symbol: "arrow.triangle.branch",
-                summary: "Read status and diffs; commits always require approval.",
-                connected: true,
-                tools: [
-                    ConnectorTool(id: UUID(), name: "status", risk: .read, allowed: true),
-                    ConnectorTool(id: UUID(), name: "diff", risk: .read, allowed: true),
-                    ConnectorTool(id: UUID(), name: "commit", risk: .write, allowed: false)
-                ]
-            ),
-            Connector(
-                id: UUID(),
-                name: "Shell",
-                symbol: "terminal",
-                summary: "Run an allow-listed command in the project sandbox.",
-                connected: false,
-                tools: [
-                    ConnectorTool(id: UUID(), name: "run_command", risk: .execute, allowed: false)
-                ]
-            )
-        ]
+        connectors = ConnectorCatalog.all
 
         let skillList: [Skill] = [
             Skill(

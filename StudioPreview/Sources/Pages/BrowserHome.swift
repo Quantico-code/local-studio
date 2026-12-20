@@ -60,21 +60,23 @@ enum BrowserHome {
       <p class="lede">This page ships inside Quanti AI. Type an address above to load a real page;
       links below open in this view. Remote loading can be switched off in the side panel.</p>
       <div class="grid">
-        <a class="card" href="https://developer.apple.com/documentation/webkit/wkwebview">
-          <strong>WKWebView</strong><span>Apple's web view reference</span>
+        <a class="card" href="https://huggingface.co/models">
+          <strong>Hugging Face models</strong><span>Where the search bar takes a phrase</span>
         </a>
-        <a class="card" href="https://www.swift.org/documentation/">
-          <strong>Swift documentation</strong><span>Language and package guides</span>
+        <a class="card" href="https://huggingface.co/quantilimited">
+          <strong>quantilimited</strong><span>Rune 2, Rune 1 and the family</span>
         </a>
-        <a class="card" href="https://freebuff.com">
-          <strong>Freebuff</strong><span>Where this shell is being built</span>
+        <a class="card" href="https://github.com/Quantico-code/local-studio">
+          <strong>Local Studio</strong><span>The repository behind this app</span>
         </a>
         <a class="card" href="https://github.com">
           <strong>GitHub</strong><span>Read a repository before trusting it</span>
         </a>
       </div>
       <div class="note">
-        The address <code>quanti://home</code> always returns here. Pages load with the same
+        Text without a dot searches the model index on Hugging Face — that is the
+        web search this studio does first. Full addresses load directly. The
+        address <code>quanti://home</code> always returns here. Pages load with the same
         network access as Safari; the shell does not proxy or rewrite them.
       </div>
     </main>
