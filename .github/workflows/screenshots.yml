@@ -34,7 +34,7 @@ jobs:
           for page in $pages; do
             pkill -f "QuantiAI.app/Contents/MacOS/QuantiAI" 2>/dev/null || true
             sleep 1
-            open -n build/QuantiAI.app --args --page "$page" --frame "40,60,1320,840"
+            open -n StudioPreview/build/QuantiAI.app --args --page "$page" --frame "40,60,1320,840"
             sleep 6
             screencapture -x "shots/$page.png" || echo "capture failed for $page"
           done
