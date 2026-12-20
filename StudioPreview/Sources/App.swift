@@ -83,11 +83,38 @@ final class PreviewAppDelegate: NSObject, NSApplicationDelegate {
            let icon = NSImage(contentsOf: url) {
             NSApp.applicationIconImage = icon
         }
+        // Launch arguments used by the screenshot harness on CI and by anyone
+        // scripting the app:
+        //   --page <name>    open directly on a workspace page (rawValue)
+        //   --frame x,y,w,h  place the window at a fixed frame, not centred
+        let arguments = CommandLine.arguments
+        func value(for flag: String) -> String? {
+            guard let index = arguments.firstIndex(of: flag),
+                  arguments.indices.contains(index + 1) else { return nil }
+            return arguments[index + 1]
+        }
+        if let name = value(for: "--page"),
+           let page = WorkspacePage.allCases.first(where: { $0.rawValue.lowercased() == name.lowercased() }) {
+            PreviewStore.shared.page = page
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             guard let window = NSApp.windows.first(where: { $0.canBecomeMain }) else { return }
             window.title = "Quanti AI"
             window.setContentSize(NSSize(width: 1320, height: 860))
-            window.center()
+            if let text = value(for: "--frame") {
+                let parts = text.split(separator: ",")
+                    .compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                if parts.count == 4 {
+                    window.setFrame(
+                        NSRect(x: parts[0], y: parts[1], width: parts[2], height: parts[3]),
+                        display: true
+                    )
+                } else {
+                    window.center()
+                }
+            } else {
+                window.center()
+            }
             window.makeKeyAndOrderFront(nil)
         }
     }

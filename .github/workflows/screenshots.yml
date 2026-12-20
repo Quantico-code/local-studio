@@ -1,0 +1,65 @@
+name: App screenshots
+
+# Builds QuantiAI.app on a GitHub macOS runner, opens it on one workspace
+# page at a time and captures the screen. The PNGs are uploaded as an
+# artifact and pushed to the `shots` branch, where the website pulls them.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'StudioPreview/Sources/**'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the app
+        working-directory: StudioPreview
+        run: ./build.sh
+
+      - name: Capture pages
+        run: |
+          set -u
+          mkdir -p shots
+          pages="models chat agents connectors browser skills forge knowledge engines help"
+          for page in $pages; do
+            pkill -f "QuantiAI.app/Contents/MacOS/QuantiAI" 2>/dev/null || true
+            sleep 1
+            open -n build/QuantiAI.app --args --page "$page" --frame "40,60,1320,840"
+            sleep 6
+            screencapture -x "shots/$page.png" || echo "capture failed for $page"
+          done
+          pkill -f "QuantiAI.app/Contents/MacOS/QuantiAI" 2>/dev/null || true
+          ls -la shots
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: shots/
+          if-no-files-found: warn
+
+      - name: Push shots to the shots branch
+        if: always()
+        run: |
+          if [ -z "$(ls -A shots 2>/dev/null)" ]; then
+            echo "No screenshots were captured; nothing to publish."
+            exit 0
+          fi
+          git config user.name "quanti-shots"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan shots-publish
+          git reset --hard
+          git add shots
+          git commit -m "app screenshots from run ${{ github.run_id }}"
+          git push origin shots-publish:shots --force
