@@ -32,7 +32,7 @@ both.
 
 - GitHub repository: <https://github.com/Quantico-code/local-studio>
 - Product Hunt launch (20 December 2026): <https://www.producthunt.com/products/rune-2-3?launch=rune-2-3>
-- Website: <https://quanti-ai.pagevo.uk>
+- Website: <https://quanti-ai.co.uk>
 - Models on Hugging Face: <https://huggingface.co/quantilimited>
 
 ## The Model Shop
@@ -140,7 +140,7 @@ work.
   intelligence, software engineering, efficient intelligence and open
   research.
 
-Read more at <https://quanti-ai.pagevo.uk/frontier.html>.
+Read more at <https://quanti-ai.co.uk/frontier.html>.
 
 ## Build from source
 
@@ -174,7 +174,7 @@ Forge and launch material:
   Product Hunt listing, gallery captions, maker comment, Frontier section,
   launch checklist and social copy.
 - [docs/quanti-ai-desktop-website-prompt.md](docs/quanti-ai-desktop-website-prompt.md)
-  — the brief for adding the desktop app page to quanti-ai.pagevo.uk.
+  — the brief for adding the desktop app page to quanti-ai.co.uk.
 
 ### Repository layout
 

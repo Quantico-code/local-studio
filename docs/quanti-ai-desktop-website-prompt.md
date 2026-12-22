@@ -1,4 +1,4 @@
-# Prompt: add the Quanti AI desktop app to quanti-ai.pagevo.uk
+# Prompt: add the Quanti AI desktop app to quanti-ai.co.uk
 
 Copy everything between the lines into your coding agent (Claude Code, Codex,
 Cursor, or similar) with the website repository open. It is written to be
@@ -9,7 +9,7 @@ handed over as-is.
 ## Your role
 
 You are a senior front-end designer and developer. You edit the existing
-static website at **https://quanti-ai.pagevo.uk** (repository checked out
+static website at **https://quanti-ai.co.uk** (repository checked out
 locally). Do not rebuild the site. Do not change its framework, fonts, colour
 system or tone. You add one new page for the **Quanti AI desktop app**, link it
 from every page, and make it look like the best page on the site.

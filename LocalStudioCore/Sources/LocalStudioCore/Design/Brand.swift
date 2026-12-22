@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The signature Quanti AI palette, from quanti-ai.pagevo.uk. The gradient runs
+/// The signature Quanti AI palette, from quanti-ai.co.uk. The gradient runs
 /// mint → cyan → blue and is reserved for live things and shop calls to action.
 public enum Brand {
     public static var mint: Color { Color(studioHex: 0x1FE8C6) }

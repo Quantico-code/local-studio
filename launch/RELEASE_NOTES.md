@@ -70,6 +70,6 @@ starts. Ollama pull sizes are measured by Ollama.
 
 Quanti AI is developed in public. Quanti Frontier is the company's long-term
 open-weight research programme; Stage 1 (Research Foundation) is under way and
-later stages are planned. Read more at <https://quanti-ai.pagevo.uk/frontier.html>.
+later stages are planned. Read more at <https://quanti-ai.co.uk/frontier.html>.
 
 **Fast. Smart. Offline.**

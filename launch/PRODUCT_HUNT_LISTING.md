@@ -1,7 +1,7 @@
 # Product Hunt listing — Quanti AI for macOS
 
 Release day: **Sunday 20 December 2026** (launch day starts 12:01 AM PT =
-08:01 UTC; the countdown on quanti-ai.pagevo.uk uses `2026-12-20T08:01:00Z`).
+08:01 UTC; the countdown on quanti-ai.co.uk uses `2026-12-20T08:01:00Z`).
 Product: Quanti AI 1.0.0, free, macOS 12+. Listing owner: Lucas Owen, founder
 of Quanti AI.
 
@@ -22,9 +22,9 @@ description and first comment exactly; upload the gallery files from
 | Primary category / topics | Mac, Artificial Intelligence, Developer Tools, Open Source, GitHub, Software Engineering |
 | Launch date | 20 December 2026, 12:01 AM PT (08:01 UTC) |
 | GitHub | https://github.com/Quantico-code/local-studio |
-| Company site | https://quanti-ai.pagevo.uk |
+| Company site | https://quanti-ai.co.uk |
 | Models | https://huggingface.co/quantilimited |
-| Company launch page (after the site update) | https://quanti-ai.pagevo.uk/desktop.html |
+| Company launch page (after the site update) | https://quanti-ai.co.uk/desktop.html |
 | Maker profile | https://www.producthunt.com/@quantico_code |
 
 **Short description (for the 260-character field, 197 characters):**
@@ -112,7 +112,7 @@ compete with the frontier in reasoning, coding, mathematics and agentic work.
   labelled planned. Measured, not claimed: public benchmarks before public
   capability statements.
 
-Read the programme at **https://quanti-ai.pagevo.uk/frontier.html**.
+Read the programme at **https://quanti-ai.co.uk/frontier.html**.
 
 ---
 
@@ -177,7 +177,7 @@ story.
 > 400k-record deep-coding dataset, a repeatable single-node pipeline, and
 > experiments on small A100-80GB slices. The later stages — reasoning, agents,
 > efficient architectures, frontier-scale training — are planned, and we label
-> them that way. More at quanti-ai.pagevo.uk/frontier.html.
+> them that way. More at quanti-ai.co.uk/frontier.html.
 >
 > It's free, open source, and installs from GitHub Releases (macOS 12+, Intel
 > and Apple Silicon). I'd love to hear which model you download first, which
@@ -189,7 +189,7 @@ story.
 **Pinned reply after launch (add when live):**
 
 > Thank you all — we're live! Download: https://github.com/Quantico-code/local-studio/releases/latest
-> New site page: https://quanti-ai.pagevo.uk/desktop.html
+> New site page: https://quanti-ai.co.uk/desktop.html
 > And if you run Rune 2, tell me your hardware and what you build. 🚀
 
 ---
@@ -289,7 +289,7 @@ not notarised. Right-click the app in Finder, choose Open, then confirm. The
 install script clears the quarantine flag for you.
 
 **Where does the name come from?** Quanti AI is the company behind this
-studio, Crystal, Explication and PageVo (quanti-ai.pagevo.uk). The GitHub
+studio, Crystal, Explication and PageVo (quanti-ai.co.uk). The GitHub
 repository keeps its original name, `local-studio`, because it also holds the
 earlier Local Studio code.
 
