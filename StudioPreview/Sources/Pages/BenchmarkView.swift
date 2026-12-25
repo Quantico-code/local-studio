@@ -28,7 +28,6 @@ struct BenchmarkView: View {
                 if let error = qcib.error {
                     ShopNoticeBanner(notice: .error("QCIB run", error)) { qcib.error = nil }
                 }
-                environmentCard
                 runCard
                 if !qcib.assignments.isEmpty { assignmentsCard }
                 if let report = qcib.report { QCIBReportCard(report: report, htmlPath: qcib.reportHTMLPath) }
@@ -58,103 +57,6 @@ struct BenchmarkView: View {
                 .font(theme.fonts.body)
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    // MARK: - Environment
-
-    private var environmentCard: some View {
-        InspectorCard("Benchmark environment") {
-            HStack(alignment: .center, spacing: 10) {
-                statusDot(qcib.install.isReady ? theme.positive : theme.warning)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("QCIB runner")
-                        .font(theme.fonts.bodyMedium)
-                        .foregroundStyle(theme.textPrimary)
-                    Text(qcib.install.label)
-                        .font(theme.fonts.caption)
-                        .foregroundStyle(theme.textSecondary)
-                        .lineLimit(2)
-                        .textSelection(.enabled)
-                }
-                Spacer(minLength: 8)
-                if !qcib.install.isReady {
-                    if case .installing = qcib.install {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        ShopGradientButton(title: "Install now", systemImage: "arrow.down.circle.fill", compact: true) {
-                            qcib.installQCIB()
-                        }
-                    }
-                }
-            }
-            Divider().overlay(theme.hairline)
-            HStack(alignment: .center, spacing: 10) {
-                statusDot(dockerTint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Docker sandbox")
-                        .font(theme.fonts.bodyMedium)
-                        .foregroundStyle(theme.textPrimary)
-                    Text(dockerDetail)
-                        .font(theme.fonts.caption)
-                        .foregroundStyle(dockerTint == theme.positive ? theme.textSecondary : (dockerTint == theme.critical ? theme.critical : theme.warning))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                dockerControl
-            }
-        }
-    }
-
-    private func statusDot(_ color: Color) -> some View {
-        Circle()
-            .fill(color)
-            .frame(width: 8, height: 8)
-            .shadow(color: color.opacity(0.8), radius: 3)
-    }
-
-    private var dockerTint: Color {
-        switch qcib.dockerState {
-        case .ready: return theme.positive
-        case .failed, .noRuntime: return theme.critical
-        case .checking, .stopped, .starting: return theme.warning
-        }
-    }
-
-    private var dockerDetail: String {
-        switch qcib.dockerState {
-        case .ready:
-            return "QCIB runs every model command and hidden test in a no-network container (1 GB RAM, 1 CPU)."
-        case .noRuntime:
-            return "No container engine yet. Run downloads OrbStack (the Docker engine QCIB's sandbox uses) and starts it — nothing to install yourself."
-        case .stopped:
-            return "Installed but stopped. Run starts it automatically, or press Start now."
-        case .starting(let step):
-            return step
-        case .failed(let detail):
-            return detail
-        case .checking:
-            return "Looking for a Docker engine on this Mac."
-        }
-    }
-
-    @ViewBuilder
-    private var dockerControl: some View {
-        switch qcib.dockerState {
-        case .starting:
-            ProgressView().controlSize(.small)
-        case .stopped, .failed:
-            HStack(spacing: 6) {
-                ShopGradientButton(title: qcib.dockerState == .stopped ? "Start now" : "Retry", systemImage: "play.fill", compact: true) {
-                    qcib.startDocker()
-                }
-            }
-        case .noRuntime:
-            ShopGradientButton(title: "Set up now", systemImage: "arrow.down.circle.fill", compact: true) {
-                qcib.startDocker()
-            }
-        case .ready, .checking:
-            ShopGhostButton(title: "Check again", systemImage: "arrow.clockwise", compact: true) { qcib.refresh() }
         }
     }
 
@@ -198,7 +100,7 @@ struct BenchmarkView: View {
                                     enabled: !qcib.phase.isActive) {
                         qcib.startSelfTest()
                     }
-                    Text("Applies the reference solutions to check the sandbox and scoring. Not a model result.")
+                    Text("Applies the reference solutions to check scoring. Not a model result.")
                         .font(theme.fonts.caption)
                         .foregroundStyle(theme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -245,10 +147,16 @@ struct BenchmarkView: View {
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
             }
-            Text("Each assignment has a 30-minute limit. QCIB sends a real agentic loop to the local model with list, read, write, run and finish tools. Token and cost metrics are unavailable in this pilot.")
+            Text("Each assignment has a 30-minute limit. The model works through the real repository with list, read, write, run and finish tools, then hidden tests score the result. Token and cost metrics are unavailable in this pilot.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
+            if !qcib.install.isReady && !qcib.phase.isActive {
+                Text("First run prepares what the benchmark needs by itself — nothing for you to install.")
+                    .font(theme.fonts.caption)
+                    .foregroundStyle(theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -346,7 +254,7 @@ struct BenchmarkView: View {
             Image(systemName: "shield.lefthalf.filled")
                 .font(.system(size: 10))
                 .foregroundStyle(theme.textTertiary)
-            Text("QCIB is an open-source Python benchmark by Quanti AI. This page is a front end to the official qcib command: it writes only QCIB's non-secret configuration and reads QCIB's own reports. Anything missing — the QCIB runner, its OrbStack container engine, MLX LM or llama.cpp — is installed by the app on first run. No API key is stored or sent.")
+            Text("QCIB is an open-source Python benchmark by Quanti AI. Results come from the official QCIB benchmark, run locally. Anything the run needs is set up quietly by Quanti AI on first use. No API key is stored or sent.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -122,4 +122,11 @@ final class PreviewAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }
+
+    /// Leaves nothing behind: model servers this app started are stopped, and
+    /// the benchmark's container engine is stopped when this app started it.
+    func applicationWillTerminate(_ notification: Notification) {
+        QCIBStore.shared.servers.stopAll()
+        QCIBStore.shared.stopEngineIfStarted()
+    }
 }

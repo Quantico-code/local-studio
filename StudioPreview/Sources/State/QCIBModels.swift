@@ -64,10 +64,10 @@ enum QCIBInstallState: Equatable {
 
     var label: String {
         switch self {
-        case .checking: return "Checking for the qcib command…"
-        case .missing: return "QCIB is not installed yet"
+        case .checking: return "Preparing the benchmark…"
+        case .missing: return "The benchmark is set up the first time you run it"
         case .installing(let step): return step
-        case .ready(let path): return "QCIB found · \(path)"
+        case .ready: return "Ready"
         case .failed(let detail): return detail
         }
     }

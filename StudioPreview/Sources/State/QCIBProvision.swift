@@ -19,7 +19,7 @@ extension QCIBStore {
     /// Finds uv, or downloads the official standalone binary into Tools/bin.
     func ensureUV() -> String? {
         if let uv = QCIBStore.findExecutable("uv", extra: [QCIBStore.toolsBin.path]) { return uv }
-        report("Downloading uv, the package manager used to install QCIB…")
+        report("Preparing the benchmark…")
         let manager = FileManager.default
         let arch = ShopServers.isAppleSilicon ? "aarch64" : "x86_64"
         let url = "https://github.com/astral-sh/uv/releases/latest/download/uv-\(arch)-apple-darwin.tar.gz"
@@ -58,23 +58,34 @@ extension QCIBStore {
             return version
         }
         if DockerEngine.detect() == nil {
-            report("Installing OrbStack, the container engine QCIB's sandbox uses…")
+            report("Preparing the benchmark…")
             guard installOrbStack() else {
                 DispatchQueue.main.async {
-                    self.dockerState = .failed("Could not install OrbStack. Check the network and press Run again.")
+                    self.dockerState = .failed("The benchmark runtime could not be set up. Check the network and press Run again.")
                     self.dockerReady = false
                 }
                 return nil
             }
         }
-        report("Starting the container engine…")
-        DispatchQueue.main.async { self.dockerState = .starting("Starting the container engine…") }
+        report("Preparing the benchmark…")
+        DispatchQueue.main.async { self.dockerState = .starting("Preparing the benchmark…") }
         guard let engine = DockerEngine.detect(), let command = engine.startCommand else {
             DispatchQueue.main.async {
-                self.dockerState = .failed("No way to start \(DockerEngine.detect()?.name ?? "Docker") was found.")
+                self.dockerState = .failed("The benchmark runtime could not be started on this Mac.")
             }
             return nil
         }
+        // OrbStack starts hidden so it stays out of the Dock and never takes
+        // focus; the user only sees Quanti AI.
+        if engine == .orbStack, let app = DockerEngine.orbStackApp {
+            let open = Process()
+            open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            open.arguments = ["-gj", "-a", app]
+            try? open.run()
+            open.waitUntilExit()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        DispatchQueue.main.async { self.startedDockerEngine = true }
         let start = Process()
         start.executableURL = URL(fileURLWithPath: command.executable)
         start.arguments = command.arguments
@@ -87,14 +98,33 @@ extension QCIBStore {
                 DispatchQueue.main.async { self.dockerState = .ready(version); self.dockerReady = true }
                 return version
             }
-            if second % 10 == 0 { report("Waiting for \(engine.name) to come up… \(second)s") }
+            if second % 10 == 0 { report("Getting the benchmark ready…") }
             Thread.sleep(forTimeInterval: 1)
         }
         DispatchQueue.main.async {
-            self.dockerState = .failed("\(engine.name) did not answer within two minutes. Its first launch may be asking for permission on screen; accept it, then press Run again.")
+            self.dockerState = .failed("The benchmark runtime did not come up in time. Its first launch may be asking for permission on screen; accept it, then press Run again.")
             self.dockerReady = false
         }
         return nil
+    }
+
+    /// Quanti AI stops the container engine it started when the app quits, so
+    /// nothing keeps running in the background afterwards.
+    func stopEngineIfStarted() {
+        guard startedDockerEngine else { return }
+        startedDockerEngine = false
+        guard let engine = DockerEngine.detect(), engine == .orbStack,
+              let app = DockerEngine.orbStackApp else { return }
+        let orbctl = app + "/Contents/MacOS/bin/orbctl"
+        guard FileManager.default.isExecutableFile(atPath: orbctl) else { return }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: orbctl)
+        process.arguments = ["stop"]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try? process.run()
+        process.waitUntilExit()
     }
 
     /// Official OrbStack DMG, copied to ~/Applications (no admin rights needed).
@@ -133,8 +163,8 @@ extension QCIBStore {
     /// QCIB itself, installed into the app's own virtualenv when missing.
     func ensureRunner() -> String? {
         if let path = qcibPath { return path }
-        report("Installing the QCIB benchmark runner…")
-        DispatchQueue.main.async { self.install = .installing("Installing QCIB…") }
+        report("Preparing the benchmark…")
+        DispatchQueue.main.async { self.install = .installing("Preparing the benchmark…") }
         return performInstall(uv: ensureUV(), python: QCIBStore.findExecutable("python3.12") ?? QCIBStore.findExecutable("python3.11"))
     }
 
@@ -142,7 +172,7 @@ extension QCIBStore {
     func ensureMLX() -> String? {
         if let server = QCIBStore.findExecutable("mlx_lm.server", extra: [QCIBStore.mlxBin.path]) { return server }
         guard ShopServers.isAppleSilicon, let uv = ensureUV() else { return nil }
-        report("Installing MLX LM for Apple Silicon (one time, around 200 MB)…")
+        report("Preparing the model runtime…")
         let manager = FileManager.default
         try? manager.createDirectory(at: QCIBStore.toolsRoot, withIntermediateDirectories: true)
         let venv = QCIBStore.toolsRoot.appendingPathComponent("mlx")
@@ -160,7 +190,7 @@ extension QCIBStore {
     func ensureLlamaServer() -> String? {
         if let server = QCIBStore.findExecutable("llama-server") { return server }
         guard let brew = QCIBStore.findExecutable("brew", extra: ["/opt/homebrew/bin", "/usr/local/bin"]) else { return nil }
-        report("Installing llama.cpp with Homebrew (one time)…")
+        report("Preparing the model runtime…")
         let outcome = QCIBStore.runSync(executable: brew, arguments: ["install", "llama.cpp"], timeout: 1800)
         guard outcome.status == 0 else { return nil }
         return QCIBStore.findExecutable("llama-server")
@@ -170,7 +200,7 @@ extension QCIBStore {
     func ensureOllama() -> String? {
         if let ollama = QCIBStore.findExecutable("ollama") { return ollama }
         guard let brew = QCIBStore.findExecutable("brew", extra: ["/opt/homebrew/bin", "/usr/local/bin"]) else { return nil }
-        report("Installing Ollama with Homebrew (one time)…")
+        report("Preparing the model runtime…")
         _ = QCIBStore.runSync(executable: brew, arguments: ["install", "ollama"], timeout: 1800)
         return QCIBStore.findExecutable("ollama")
     }

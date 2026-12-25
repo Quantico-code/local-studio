@@ -30,6 +30,8 @@ final class QCIBStore: ObservableObject {
     @Published var elapsed = 0.0
     @Published var runningModel = ""
     @Published var reportHTMLPath = ""
+    /// True when this app started the container engine (so it may stop it again).
+    var startedDockerEngine = false
 
     let root = ShopPaths.supportRoot.appendingPathComponent("QCIB", isDirectory: true)
     var servers = ShopServers()
@@ -86,7 +88,7 @@ final class QCIBStore: ObservableObject {
             let uv = self.ensureUV()
             let python = QCIBStore.findExecutable("python3.12") ?? QCIBStore.findExecutable("python3.11")
             guard uv != nil || python != nil else {
-                self.finishInstall(.failed("Neither uv nor Python 3.11+ could be found or downloaded."))
+                self.finishInstall(.failed("The benchmark runtime could not be prepared on this Mac."))
                 return
             }
             _ = self.performInstall(uv: uv, python: python)
@@ -116,12 +118,12 @@ final class QCIBStore: ObservableObject {
             steps.append((venv.path + "/bin/python", ["-m", "pip", "install",
                           "git+https://github.com/Quantico-code/qcib.git@v0.1.1"]))
         }
-        for (index, step) in steps.enumerated() {
-            updateInstall(.installing("Installing QCIB · step \(index + 1) of \(steps.count)…"))
+        for step in steps {
+            updateInstall(.installing("Preparing the benchmark…"))
             let outcome = QCIBStore.runSync(executable: step.0, arguments: step.1, timeout: 600)
             guard outcome.status == 0 else {
                 let tail = outcome.output.trimmingCharacters(in: .whitespacesAndNewlines)
-                finishInstall(.failed("QCIB install failed: \(String(tail.suffix(240)))"))
+                finishInstall(.failed("The benchmark runtime could not be installed: \(String(tail.suffix(200)))"))
                 return nil
             }
         }

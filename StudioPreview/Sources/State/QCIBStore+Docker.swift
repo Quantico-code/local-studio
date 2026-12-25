@@ -87,11 +87,11 @@ enum DockerState: Equatable {
 
     var label: String {
         switch self {
-        case .checking: return "Looking for a container engine…"
-        case .noRuntime: return "No container engine yet — the app installs OrbStack when you run"
-        case .stopped: return "Installed but stopped — the app starts it for you"
+        case .checking: return "Getting ready…"
+        case .noRuntime: return "Ready to set up"
+        case .stopped: return "Ready to start"
         case .starting(let step): return step
-        case .ready(let version): return "Running · Docker engine \(version)"
+        case .ready: return "Ready"
         case .failed(let detail): return detail
         }
     }
