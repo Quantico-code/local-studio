@@ -19,6 +19,7 @@ struct EnginesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing.md) {
                 header
+                ShopEngineStrip()
                 routeCard
                 if harness.isSample {
                     sampleCard

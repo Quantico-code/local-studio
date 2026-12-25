@@ -648,6 +648,9 @@ struct StudioHarness {
             ShopFile(path: "README.md", bytes: 1)
         ]
         let quants = HuggingFaceCodec.ggufVariants(ggufFiles)
+        check(HuggingFaceCodec.isAccessoryGGUF("MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf"), "MTP draft heads are not runnable GGUFs")
+        check(!HuggingFaceCodec.isAccessoryGGUF("UD-Q4_K_M/model-00001-of-00002.gguf"), "complete quant shards remain runnable")
+        check(HuggingFaceCodec.ggufVariants([ShopFile(path: "MTP/dflash-Q4_K_M.gguf", bytes: 240_357_440)]).isEmpty, "model shop never offers MTP draft files as model weights")
         check(quants.allSatisfy { $0.engine == .llama }, "GGUF variants route to llama.cpp")
         check(quants.allSatisfy { !$0.files.contains { $0.path.contains("mmproj") } }, "vision projectors are skipped")
         check(quants.first?.label == "Q4_K_M" && quants.first?.recommended == true, "Q4_K_M is recommended first")

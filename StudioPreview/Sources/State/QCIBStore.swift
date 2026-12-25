@@ -1,0 +1,157 @@
+import Foundation
+
+/// One runnable model the QCIB page can benchmark. Only installed models whose
+/// files are real runnable weights are offered; an MTP draft head is not.
+struct QCIBModelChoice: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let engine: ShopEngine
+    let detail: String
+    let installed: InstalledModel
+}
+
+/// Drives the official QCIB command-line runner from inside the app. The app
+/// never reimplements the benchmark: it launches `qcib`, reads the session
+/// state QCIB writes, and renders QCIB's own report.
+final class QCIBStore: ObservableObject {
+    static let shared = QCIBStore()
+
+    @Published var install: QCIBInstallState = .checking
+    @Published var dockerReady = false
+    @Published var dockerState: DockerState = .checking
+    @Published var phase: QCIBPhase = .idle
+    @Published var statusLine = "Choose an installed model, then run the QCIB pilot."
+    @Published var assignments: [QCIBAssignment] = []
+    @Published var report: QCIBReport?
+    @Published var log: [String] = []
+    @Published var sessionID: String?
+    @Published var error: String?
+    @Published var endpointNote = ""
+    @Published var elapsed = 0.0
+    @Published var runningModel = ""
+    @Published var reportHTMLPath = ""
+
+    let root = ShopPaths.supportRoot.appendingPathComponent("QCIB", isDirectory: true)
+    var servers = ShopServers()
+    var process: Process?
+    var pollTimer: Timer?
+    var elapsedTimer: Timer?
+    var lineBuffer = ""
+    var knownSessions: Set<String> = []
+    var startedAt: Date?
+
+    static let reportScript = """
+    import json, sys
+    from qcib.state import SessionState
+    from qcib.reporting import build_report
+    print(json.dumps(build_report(SessionState.load(sys.argv[1]))))
+    """
+
+    // MARK: - Locating and installing QCIB
+
+    var venvBin: URL { root.appendingPathComponent("venv/bin", isDirectory: true) }
+    var qcibPath: String? { QCIBStore.findExecutable("qcib", extra: [venvBin.path]) }
+    var pythonPath: String? { QCIBStore.findExecutable("python", extra: [venvBin.path]) }
+
+    static func findExecutable(_ name: String, extra: [String] = []) -> String? {
+        for folder in extra + HarnessStore.executableFolders {
+            let path = folder + "/" + name
+            if FileManager.default.isExecutableFile(atPath: path) { return path }
+        }
+        return nil
+    }
+
+
+    func refresh() {
+        if let path = qcibPath {
+            install = .ready(path)
+        } else if case .installing = install {
+            return
+        } else {
+            install = .missing
+        }
+        checkDocker()
+    }
+
+    /// Refreshes the container engine's state (never starts it).
+    func checkDocker() { refreshDocker() }
+
+    /// One-button install: a private virtualenv under Application Support, with
+    /// the official qcib package from the pinned GitHub release.
+    func installQCIB() {
+        guard case .installing = install else {
+            guard !install.isReady else { return }
+            let uv = QCIBStore.findExecutable("uv")
+            let python = QCIBStore.findExecutable("python3.12") ?? QCIBStore.findExecutable("python3.11")
+            guard uv != nil || python != nil else {
+                install = .failed("Python 3.11+ or uv is required. Install uv with `brew install uv`, then press Install again.")
+                return
+            }
+            install = .installing("Preparing the QCIB environment…")
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in self?.performInstall(uv: uv, python: python) }
+            return
+        }
+    }
+
+    private func performInstall(uv: String?, python: String?) {
+        let manager = FileManager.default
+        do {
+            try manager.createDirectory(at: root, withIntermediateDirectories: true)
+        } catch {
+            finishInstall(.failed("Could not create \(root.path): \(error.localizedDescription)"))
+            return
+        }
+        let venv = root.appendingPathComponent("venv")
+        var steps: [(String, [String])] = []
+        if let uv {
+            steps.append((uv, ["venv", venv.path, "--python", "3.11", "--clear"]))
+            steps.append((uv, ["pip", "install", "--python", venv.path + "/bin/python",
+                               "git+https://github.com/Quantico-code/qcib.git@v0.1.1"]))
+        } else if let python {
+            steps.append((python, ["-m", "venv", "--clear", venv.path]))
+            steps.append((venv.path + "/bin/python", ["-m", "pip", "install", "--upgrade", "pip"]))
+            steps.append((venv.path + "/bin/python", ["-m", "pip", "install",
+                          "git+https://github.com/Quantico-code/qcib.git@v0.1.1"]))
+        }
+        for (index, step) in steps.enumerated() {
+            updateInstall(.installing("Installing QCIB · step \(index + 1) of \(steps.count)…"))
+            let outcome = QCIBStore.runSync(executable: step.0, arguments: step.1, timeout: 600)
+            guard outcome.status == 0 else {
+                let tail = outcome.output.trimmingCharacters(in: .whitespacesAndNewlines)
+                finishInstall(.failed("QCIB install failed: \(String(tail.suffix(240)))"))
+                return
+            }
+        }
+        let qcib = venv.path + "/bin/qcib"
+        if manager.isExecutableFile(atPath: qcib) {
+            finishInstall(.ready(qcib))
+        } else {
+            finishInstall(.failed("The install finished but the qcib command was not created."))
+        }
+    }
+
+    private func updateInstall(_ state: QCIBInstallState) { DispatchQueue.main.async { self.install = state } }
+    private func finishInstall(_ state: QCIBInstallState) { DispatchQueue.main.async { self.install = state } }
+
+    static func runSync(executable: String, arguments: [String], timeout: TimeInterval) -> (status: Int32, output: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        var environment = ProcessInfo.processInfo.environment
+        environment["PATH"] = HarnessStore.cliPath(existing: environment["PATH"])
+        process.environment = environment
+        process.standardInput = FileHandle.nullDevice
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        do { try process.run() } catch { return (-1, error.localizedDescription) }
+        let deadline = Date().addingTimeInterval(timeout)
+        while process.isRunning && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        if process.isRunning { process.terminate() }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus, String(decoding: data, as: UTF8.self))
+    }
+}

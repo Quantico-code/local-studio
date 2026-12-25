@@ -68,7 +68,7 @@ struct SidebarView: View {
                     .foregroundStyle(theme.textTertiary)
             }
             Spacer(minLength: 4)
-            Text(harness.isSample ? "sample" : "live")
+            Text(harness.isSample ? "sample" : harness.activeReady ? "connected" : "offline")
                 .font(.system(size: 8, weight: .medium))
                 .foregroundStyle(harness.isSample ? theme.warning : theme.positive)
                 .padding(.horizontal, 5)

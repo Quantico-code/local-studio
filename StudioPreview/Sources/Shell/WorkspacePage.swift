@@ -4,7 +4,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
     case chat
     case agents
     case forge
-    case models
+    case models, qcib
     case image
     case video
     case threeD
@@ -21,8 +21,8 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 
     static let navigation: [WorkspacePage] = [
-        .chat, .agents, .forge, .models, .image, .video, .threeD, .knowledge, .missions, .browser,
-        .connectors, .skills, .engines, .performance, .help
+        .chat, .models, .qcib, .engines, .agents, .forge, .image, .video, .threeD, .knowledge, .missions, .browser,
+        .connectors, .skills, .performance, .help
     ]
 
     var title: String {
@@ -31,6 +31,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .agents: return "Agents"
         case .forge: return "Forge"
         case .models: return "Model Shop"
+        case .qcib: return "QCIB Benchmark"
         case .image: return "Image"
         case .video: return "Video"
         case .threeD: return "3D"
@@ -52,6 +53,7 @@ enum WorkspacePage: String, CaseIterable, Identifiable, Hashable {
         case .agents: return "person.3.fill"
         case .forge: return "hammer"
         case .models: return "bag.fill"
+        case .qcib: return "checklist.checked"
         case .image: return "photo"
         case .video: return "film"
         case .threeD: return "cube.transparent"

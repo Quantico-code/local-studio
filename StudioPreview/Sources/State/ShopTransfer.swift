@@ -149,6 +149,19 @@ final class ShopTransfer: NSObject, URLSessionDownloadDelegate {
         }
         do {
             let manager = FileManager.default
+            let size = try location.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            guard size > 0, files[index].bytes <= 0 || Int64(size) == files[index].bytes else {
+                pendingFailure = "Incomplete download: \(files[index].name). Retry to fetch the full file."
+                return
+            }
+            if files[index].name.lowercased().hasSuffix(".gguf") {
+                let input = try FileHandle(forReadingFrom: location)
+                defer { try? input.close() }
+                guard try input.read(upToCount: 4) == Data("GGUF".utf8) else {
+                    pendingFailure = "Invalid GGUF header: \(files[index].name)"
+                    return
+                }
+            }
             try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             if manager.fileExists(atPath: destination.path) { try manager.removeItem(at: destination) }
             try manager.moveItem(at: location, to: destination)

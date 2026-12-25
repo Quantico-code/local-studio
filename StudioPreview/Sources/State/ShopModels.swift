@@ -138,6 +138,14 @@ struct InstalledModel: Codable, Identifiable, Equatable {
             }
             .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
+
+    var availabilityIssue: String? {
+        guard engine == .llama, !path.isEmpty else { return nil }
+        if HuggingFaceCodec.isAccessoryGGUF(path) {
+            return "This is an MTP draft head, not the model weights. Download a complete GGUF quant before using it."
+        }
+        return nil
+    }
 }
 
 enum ShopTransferState: Equatable {

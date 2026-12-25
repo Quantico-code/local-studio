@@ -11,6 +11,8 @@ struct PageRouter: View {
             AgentsView()
         case .forge:
             ForgePage()
+        case .qcib:
+            BenchmarkView()
         case .models:
             ModelsView()
         case .image:

@@ -238,7 +238,7 @@ final class ShopStore: ObservableObject {
         transfer = nil
         if outcome.success {
             let folder = ShopPaths.folder(for: product.repo, root: root)
-            let singleURL = variant.files.count == 1
+            let singleURL = variant.engine == .llama && !variant.files.isEmpty
                 ? ShopPaths.fileURL(root: root, repo: product.repo, file: variant.files[0].path)
                 : nil
             let path = singleURL?.path ?? folder.path

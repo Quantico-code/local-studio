@@ -94,6 +94,7 @@ struct ShopGhostButton: View {
     var systemImage: String?
     var tint: Color?
     var compact = false
+    var enabled = true
     let action: () -> Void
     @Environment(\.studioTheme) private var theme
 
@@ -119,6 +120,8 @@ struct ShopGhostButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.55)
         .help(title)
     }
 }

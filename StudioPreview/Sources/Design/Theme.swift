@@ -148,7 +148,7 @@ struct Theme {
         positive: Brand.mint,
         warning: Color(studioHex: 0xF5B84C),
         critical: Color(studioHex: 0xF25C78),
-        corners: Corners(composer: 22, card: 14, control: 10, badge: 7),
+        corners: Corners(composer: 26, card: 20, control: 14, badge: 10),
         spacing: Spacing(xxs: 4, xs: 8, sm: 12, md: 16, lg: 24, xl: 32),
         fonts: Typography(),
         motion: Motion(
@@ -176,7 +176,7 @@ struct Theme {
         positive: Color(studioHex: 0x18A96F),
         warning: Color(studioHex: 0xB87810),
         critical: Color(studioHex: 0xC23B55),
-        corners: Corners(composer: 22, card: 14, control: 10, badge: 7),
+        corners: Corners(composer: 26, card: 20, control: 14, badge: 10),
         spacing: Spacing(xxs: 4, xs: 8, sm: 12, md: 16, lg: 24, xl: 32),
         fonts: Typography(),
         motion: Motion(

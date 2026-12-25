@@ -128,12 +128,17 @@ enum HuggingFaceCodec {
         return String(path[..<token.lowerBound])
     }
 
-    /// Groups split GGUF shards back into one choice, skips vision projectors,
-    /// and puts the recommended quant first.
+    static func isAccessoryGGUF(_ path: String) -> Bool {
+        let lower = path.lowercased()
+        let parts = lower.split(separator: "/")
+        return parts.contains("mtp") || lower.contains("mmproj")
+            || (parts.last.map { $0.hasPrefix("mtp-") || $0.hasPrefix("dflash-") } ?? false)
+    }
+
     static func ggufVariants(_ files: [ShopFile]) -> [ShopVariant] {
         let ggufs = files.filter {
             let lower = $0.path.lowercased()
-            return lower.hasSuffix(".gguf") && !lower.contains("mmproj")
+            return lower.hasSuffix(".gguf") && !isAccessoryGGUF(lower)
         }
         var singles: [ShopFile] = []
         var groups: [String: [ShopFile]] = [:]

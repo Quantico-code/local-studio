@@ -265,13 +265,22 @@ struct ShopLibraryRow: View {
                             ShopBadge(text: "In chat", tint: theme.positive)
                         }
                         if !model.owned {
-                            ShopBadge(text: "Ollama")
+                            ShopBadge(text: "Imported")
+                        }
+                        if model.availabilityIssue != nil {
+                            ShopBadge(text: "Not runnable", tint: theme.critical)
                         }
                     }
                     Text(model.repo.isEmpty ? model.variantLabel : "\(model.repo) · \(model.variantLabel)")
                         .font(theme.fonts.caption)
                         .foregroundStyle(theme.textTertiary)
                         .lineLimit(1)
+                    if let issue = model.availabilityIssue {
+                        Text(issue)
+                            .font(theme.fonts.caption)
+                            .foregroundStyle(theme.critical)
+                            .lineLimit(2)
+                    }
                 }
                 Spacer(minLength: 6)
                 EnginePill(engine: model.engine)

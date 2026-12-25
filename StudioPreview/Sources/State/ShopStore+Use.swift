@@ -4,6 +4,10 @@ import Foundation
 /// Ollama or llama.cpp, and says plainly which piece is missing if it cannot.
 extension ShopStore {
     func use(_ model: InstalledModel, harness: HarnessStore, store: PreviewStore) {
+        if let issue = model.availabilityIssue {
+            notice = .error("\(model.name) cannot run", issue)
+            return
+        }
         switch model.engine {
         case .ollama:
             guard let tag = model.ollamaTag else { return }
