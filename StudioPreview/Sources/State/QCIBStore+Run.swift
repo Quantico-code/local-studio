@@ -18,12 +18,10 @@ extension QCIBStore {
         }
     }
 
+    /// Everything a run needs is prepared here: the qcib runner, the container
+    /// engine and the model's own server. Missing pieces are installed.
     func start(choice: QCIBModelChoice) {
-        guard !phase.isActive, let qcib = qcibPath else { return }
-        guard dockerState.canStartRun || dockerState.isReady else {
-            error = "QCIB needs a Docker sandbox to run assignments. \(dockerState.label)"
-            return
-        }
+        guard !phase.isActive else { return }
         error = nil
         report = nil
         assignments = []
@@ -34,17 +32,23 @@ extension QCIBStore {
         endpointNote = ""
         startedAt = Date()
         elapsed = 0
-        if dockerState.isReady {
-            begin(choice: choice, qcib: qcib)
-            return
-        }
-        statusLine = "Starting the container engine QCIB runs in…"
-        startDocker { [weak self] ok in
+        statusLine = "Preparing QCIB…"
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
-            guard ok else {
-                self.phase = .failed
-                self.error = self.dockerState.label
-                self.statusLine = "The container engine did not start."
+            guard let qcib = self.ensureRunner() else {
+                DispatchQueue.main.async {
+                    self.phase = .failed
+                    self.error = self.install.label
+                    self.statusLine = "The QCIB runner could not be installed."
+                }
+                return
+            }
+            guard self.ensureDockerEngine() != nil else {
+                DispatchQueue.main.async {
+                    self.phase = .failed
+                    self.error = self.dockerState.label
+                    self.statusLine = "The container engine is not ready."
+                }
                 return
             }
             self.begin(choice: choice, qcib: qcib)
@@ -55,11 +59,7 @@ extension QCIBStore {
     /// tests, scoring, report) with the bundled reference solutions. It is
     /// labelled a self-test everywhere and cannot be submitted as a result.
     func startSelfTest() {
-        guard !phase.isActive, let qcib = qcibPath else { return }
-        guard dockerState.canStartRun || dockerState.isReady else {
-            error = "QCIB needs a Docker sandbox to run assignments. \(dockerState.label)"
-            return
-        }
+        guard !phase.isActive else { return }
         error = nil
         report = nil
         assignments = []
@@ -70,16 +70,21 @@ extension QCIBStore {
         endpointNote = ""
         startedAt = Date()
         elapsed = 0
-        if dockerState.isReady {
-            beginSelfTest(qcib: qcib)
-            return
-        }
-        statusLine = "Starting the container engine QCIB runs in…"
-        startDocker { [weak self] ok in
+        statusLine = "Preparing QCIB…"
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
-            guard ok else {
-                self.phase = .failed
-                self.error = self.dockerState.label
+            guard let qcib = self.ensureRunner() else {
+                DispatchQueue.main.async {
+                    self.phase = .failed
+                    self.error = self.install.label
+                }
+                return
+            }
+            guard self.ensureDockerEngine() != nil else {
+                DispatchQueue.main.async {
+                    self.phase = .failed
+                    self.error = self.dockerState.label
+                }
                 return
             }
             self.beginSelfTest(qcib: qcib)
@@ -122,8 +127,8 @@ extension QCIBStore {
         case .ollama:
             guard model.ollamaTag != nil else { return (nil, "This Ollama model has no tag.") }
             if !ollamaReachable() {
-                guard let ollama = QCIBStore.findExecutable("ollama") else {
-                    return (nil, "Ollama is not installed.")
+                guard let ollama = ensureOllama() else {
+                    return (nil, "Ollama could not be installed. Install Homebrew, then press Run again.")
                 }
                 let log = root.appendingPathComponent("ollama.log")
                 guard servers.launch(key: "qcib-ollama", executable: ollama, arguments: ["serve"], logURL: log) else {
@@ -133,8 +138,8 @@ extension QCIBStore {
             }
             return ("http://127.0.0.1:11434/v1", nil)
         case .llama:
-            guard let server = QCIBStore.findExecutable("llama-server") else {
-                return (nil, "llama-server is not installed. Install llama.cpp, then press Run again.")
+            guard let server = ensureLlamaServer() else {
+                return (nil, "llama-server could not be installed. Install Homebrew (brew install llama.cpp), then press Run again.")
             }
             let port = 8089
             let log = root.appendingPathComponent("llama-server-\(port).log")
@@ -150,8 +155,8 @@ extension QCIBStore {
             return ("http://127.0.0.1:\(port)/v1", nil)
         case .mlx:
             guard ShopServers.isAppleSilicon else { return (nil, "MLX runs on Apple Silicon only.") }
-            guard let server = QCIBStore.findExecutable("mlx_lm.server") else {
-                return (nil, "mlx_lm.server is not installed. Install MLX LM, then press Run again.")
+            guard let server = ensureMLX() else {
+                return (nil, "MLX LM could not be installed. Check the network, then press Run again.")
             }
             let port = 8081
             let log = root.appendingPathComponent("mlx-server-\(port).log")

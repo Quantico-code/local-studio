@@ -14,10 +14,7 @@ struct BenchmarkView: View {
     @State private var selectedID: String?
 
     private var choices: [QCIBModelChoice] {
-        let installed = qcib.choices(shop: shop, harness: harness)
-        return installed + qcib.importedChoices().filter { item in
-            !installed.contains { $0.installed.path == item.installed.path }
-        }
+        qcib.choices(shop: shop, harness: harness)
     }
 
     private var selected: QCIBModelChoice? {
@@ -85,7 +82,7 @@ struct BenchmarkView: View {
                     if case .installing = qcib.install {
                         ProgressView().controlSize(.small)
                     } else {
-                        ShopGradientButton(title: "Install QCIB", systemImage: "arrow.down.circle.fill", compact: true) {
+                        ShopGradientButton(title: "Install now", systemImage: "arrow.down.circle.fill", compact: true) {
                             qcib.installQCIB()
                         }
                     }
@@ -129,9 +126,9 @@ struct BenchmarkView: View {
         case .ready:
             return "QCIB runs every model command and hidden test in a no-network container (1 GB RAM, 1 CPU)."
         case .noRuntime:
-            return "No Docker engine is installed. Install OrbStack or Docker Desktop once, then press Check again. QCIB refuses to run without its sandbox."
+            return "No container engine yet. Run downloads OrbStack (the Docker engine QCIB's sandbox uses) and starts it — nothing to install yourself."
         case .stopped:
-            return "The engine is installed but stopped. Run starts it automatically, or press Start now."
+            return "Installed but stopped. Run starts it automatically, or press Start now."
         case .starting(let step):
             return step
         case .failed(let detail):
@@ -148,15 +145,14 @@ struct BenchmarkView: View {
             ProgressView().controlSize(.small)
         case .stopped, .failed:
             HStack(spacing: 6) {
-                ShopGradientButton(title: "Start Docker", systemImage: "play.fill", compact: true) {
+                ShopGradientButton(title: qcib.dockerState == .stopped ? "Start now" : "Retry", systemImage: "play.fill", compact: true) {
                     qcib.startDocker()
                 }
-                ShopGhostButton(title: "Check again", systemImage: "arrow.clockwise", compact: true) { qcib.refresh() }
             }
         case .noRuntime:
-            Link("Get OrbStack", destination: URL(string: "https://orbstack.dev/download")!)
-                .font(theme.fonts.captionMedium)
-                .foregroundStyle(theme.textSecondary)
+            ShopGradientButton(title: "Set up now", systemImage: "arrow.down.circle.fill", compact: true) {
+                qcib.startDocker()
+            }
         case .ready, .checking:
             ShopGhostButton(title: "Check again", systemImage: "arrow.clockwise", compact: true) { qcib.refresh() }
         }
@@ -170,7 +166,7 @@ struct BenchmarkView: View {
                 Text("No installed model is ready to benchmark.")
                     .font(theme.fonts.bodyMedium)
                     .foregroundStyle(theme.textPrimary)
-                Text("Open the Model Shop, install a runnable GGUF or MLX model, then return here. An incomplete download or an MTP draft head cannot be benchmarked.")
+                Text("Open the Model Shop and install a runnable GGUF or MLX model, then return here. An incomplete download or an MTP draft head cannot be benchmarked.")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -191,8 +187,7 @@ struct BenchmarkView: View {
                         ShopGradientButton(
                             title: "Run QCIB",
                             systemImage: "play.fill",
-                            enabled: qcib.install.isReady
-                                && qcib.dockerState.canStartRun && selected != nil
+                            enabled: selected != nil
                         ) {
                             if let selected { qcib.start(choice: selected) }
                         }
@@ -200,7 +195,7 @@ struct BenchmarkView: View {
                 }
                 HStack(spacing: 8) {
                     ShopGhostButton(title: "No-model self-test", systemImage: "checkmark.seal", compact: true,
-                                    enabled: qcib.install.isReady && qcib.dockerState.canStartRun && !qcib.phase.isActive) {
+                                    enabled: !qcib.phase.isActive) {
                         qcib.startSelfTest()
                     }
                     Text("Applies the reference solutions to check the sandbox and scoring. Not a model result.")
@@ -351,7 +346,7 @@ struct BenchmarkView: View {
             Image(systemName: "shield.lefthalf.filled")
                 .font(.system(size: 10))
                 .foregroundStyle(theme.textTertiary)
-            Text("QCIB is an open-source Python benchmark by Quanti AI. This page is a front end to the official qcib command: it writes only QCIB's non-secret configuration and reads QCIB's own reports. No API key is stored or sent.")
+            Text("QCIB is an open-source Python benchmark by Quanti AI. This page is a front end to the official qcib command: it writes only QCIB's non-secret configuration and reads QCIB's own reports. Anything missing — the QCIB runner, its OrbStack container engine, MLX LM or llama.cpp — is installed by the app on first run. No API key is stored or sent.")
                 .font(theme.fonts.caption)
                 .foregroundStyle(theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

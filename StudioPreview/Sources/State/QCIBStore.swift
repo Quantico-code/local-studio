@@ -76,30 +76,33 @@ final class QCIBStore: ObservableObject {
     /// Refreshes the container engine's state (never starts it).
     func checkDocker() { refreshDocker() }
 
-    /// One-button install: a private virtualenv under Application Support, with
-    /// the official qcib package from the pinned GitHub release.
+    /// One-button install: fetches uv when the Mac has none, then builds a
+    /// private virtualenv with the official qcib package from the pinned tag.
     func installQCIB() {
-        guard case .installing = install else {
-            guard !install.isReady else { return }
-            let uv = QCIBStore.findExecutable("uv")
+        guard !install.isReady, !install.isInstalling else { return }
+        install = .installing("Preparing the QCIB environment…")
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self else { return }
+            let uv = self.ensureUV()
             let python = QCIBStore.findExecutable("python3.12") ?? QCIBStore.findExecutable("python3.11")
             guard uv != nil || python != nil else {
-                install = .failed("Python 3.11+ or uv is required. Install uv with `brew install uv`, then press Install again.")
+                self.finishInstall(.failed("Neither uv nor Python 3.11+ could be found or downloaded."))
                 return
             }
-            install = .installing("Preparing the QCIB environment…")
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in self?.performInstall(uv: uv, python: python) }
-            return
+            _ = self.performInstall(uv: uv, python: python)
         }
     }
 
-    private func performInstall(uv: String?, python: String?) {
+    /// Builds the private virtualenv and installs the pinned qcib release.
+    /// Returns the qcib command's path, or nil when a step fails.
+    @discardableResult
+    func performInstall(uv: String?, python: String?) -> String? {
         let manager = FileManager.default
         do {
             try manager.createDirectory(at: root, withIntermediateDirectories: true)
         } catch {
             finishInstall(.failed("Could not create \(root.path): \(error.localizedDescription)"))
-            return
+            return nil
         }
         let venv = root.appendingPathComponent("venv")
         var steps: [(String, [String])] = []
@@ -119,15 +122,16 @@ final class QCIBStore: ObservableObject {
             guard outcome.status == 0 else {
                 let tail = outcome.output.trimmingCharacters(in: .whitespacesAndNewlines)
                 finishInstall(.failed("QCIB install failed: \(String(tail.suffix(240)))"))
-                return
+                return nil
             }
         }
         let qcib = venv.path + "/bin/qcib"
         if manager.isExecutableFile(atPath: qcib) {
             finishInstall(.ready(qcib))
-        } else {
-            finishInstall(.failed("The install finished but the qcib command was not created."))
+            return qcib
         }
+        finishInstall(.failed("The install finished but the qcib command was not created."))
+        return nil
     }
 
     private func updateInstall(_ state: QCIBInstallState) { DispatchQueue.main.async { self.install = state } }

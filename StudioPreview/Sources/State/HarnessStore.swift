@@ -332,7 +332,8 @@ final class HarnessStore: ObservableObject {
             .sorted(by: >)
             .map { opt + "/" + $0 + "/bin" }
             .filter { FileManager.default.isExecutableFile(atPath: $0 + "/node") }
-        return runtimes + [
+        let managed = ShopPaths.supportRoot.appendingPathComponent("Tools", isDirectory: true)
+        return [managed.appendingPathComponent("mlx/bin").path, managed.appendingPathComponent("bin").path] + runtimes + [
             home + "/.local/share/pi-node/current/bin",
             home + "/.local/bin",
             home + "/.pi/agent/bin",

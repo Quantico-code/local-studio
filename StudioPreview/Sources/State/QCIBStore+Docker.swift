@@ -1,7 +1,8 @@
 import Foundation
 
-/// The container runtime QCIB's sandbox needs, and the machinery to start it
-/// from inside the app so a run never begins with a Docker problem.
+/// The container runtime QCIB's sandbox needs, and the machinery to detect,
+/// install and start it from inside the app so a run never begins with a
+/// Docker problem the user has to solve.
 enum DockerEngine {
     case orbStack
     case dockerDesktop
@@ -17,17 +18,27 @@ enum DockerEngine {
 
     var appPath: String? {
         switch self {
-        case .orbStack: return "/Applications/OrbStack.app"
+        case .orbStack: return DockerEngine.orbStackApp
         case .dockerDesktop: return "/Applications/Docker.app"
         case .colima: return nil
         }
+    }
+
+    /// OrbStack lives in /Applications, or in the user's own Applications
+    /// folder when the app installed it itself (no admin rights needed).
+    static var orbStackApp: String? {
+        for path in ["/Applications/OrbStack.app", NSHomeDirectory() + "/Applications/OrbStack.app"] {
+            if FileManager.default.fileExists(atPath: path) { return path }
+        }
+        return nil
     }
 
     /// Extra folders the bundled docker CLI can live in, checked before PATH.
     var cliFolders: [String] {
         switch self {
         case .orbStack:
-            return ["/Applications/OrbStack.app/Contents/MacOS/xbin", NSHomeDirectory() + "/.orbstack/bin"]
+            let app = DockerEngine.orbStackApp ?? "/Applications/OrbStack.app"
+            return [app + "/Contents/MacOS/xbin", app + "/Contents/MacOS/bin", NSHomeDirectory() + "/.orbstack/bin"]
         case .dockerDesktop:
             return ["/Applications/Docker.app/Contents/Resources/bin", NSHomeDirectory() + "/.docker/bin"]
         case .colima:
@@ -39,7 +50,8 @@ enum DockerEngine {
     var startCommand: (executable: String, arguments: [String])? {
         switch self {
         case .orbStack:
-            let orbctl = "/Applications/OrbStack.app/Contents/MacOS/bin/orbctl"
+            guard let app = DockerEngine.orbStackApp else { return nil }
+            let orbctl = app + "/Contents/MacOS/bin/orbctl"
             return FileManager.default.isExecutableFile(atPath: orbctl) ? (orbctl, ["start"]) : nil
         case .dockerDesktop:
             return ("/usr/bin/open", ["-gj", "-a", "/Applications/Docker.app"])
@@ -50,9 +62,8 @@ enum DockerEngine {
     }
 
     static func detect() -> DockerEngine? {
-        let manager = FileManager.default
-        if manager.fileExists(atPath: "/Applications/OrbStack.app") { return .orbStack }
-        if manager.fileExists(atPath: "/Applications/Docker.app") { return .dockerDesktop }
+        if orbStackApp != nil { return .orbStack }
+        if FileManager.default.fileExists(atPath: "/Applications/Docker.app") { return .dockerDesktop }
         if QCIBStore.findExecutable("colima") != nil { return .colima }
         return nil
     }
@@ -71,20 +82,14 @@ enum DockerState: Equatable {
         return false
     }
 
-    /// Run is allowed while the engine boots: the app finishes starting it.
-    var canStartRun: Bool {
-        switch self {
-        case .ready, .stopped: return true
-        case .starting: return true
-        case .checking, .noRuntime, .failed: return false
-        }
-    }
+    /// Run is always allowed: the app installs or starts whatever is missing.
+    var canStartRun: Bool { true }
 
     var label: String {
         switch self {
         case .checking: return "Looking for a container engine…"
-        case .noRuntime: return "No container engine installed"
-        case .stopped: return "Installed but not running"
+        case .noRuntime: return "No container engine yet — the app installs OrbStack when you run"
+        case .stopped: return "Installed but stopped — the app starts it for you"
         case .starting(let step): return step
         case .ready(let version): return "Running · Docker engine \(version)"
         case .failed(let detail): return detail
@@ -93,13 +98,11 @@ enum DockerState: Equatable {
 }
 
 extension QCIBStore {
-    static var orbStackCLI: String { "/Applications/OrbStack.app/Contents/MacOS/xbin" }
-
     /// The docker command, from any engine installed on this Mac.
     static func findDocker() -> (path: String, engine: DockerEngine?)? {
         let engine = DockerEngine.detect()
         var folders = engine?.cliFolders ?? []
-        folders += [orbStackCLI, "/Applications/Docker.app/Contents/Resources/bin"]
+        folders += ["/Applications/OrbStack.app/Contents/MacOS/xbin", "/Applications/Docker.app/Contents/Resources/bin"]
         folders += HarnessStore.executableFolders
         let manager = FileManager.default
         for folder in folders {
@@ -119,7 +122,7 @@ extension QCIBStore {
         return version
     }
 
-    /// Reads the engine's state without starting anything.
+    /// Reads the engine's state without installing or starting anything.
     func refreshDocker() {
         guard case .starting = dockerState else {
             if let version = QCIBStore.dockerVersion() {
@@ -134,65 +137,36 @@ extension QCIBStore {
         }
     }
 
-    /// Starts the installed engine and waits for it to answer. Called by the
-    /// Docker card, and automatically by Run when the engine is merely stopped.
+    /// Installs (when absent) and starts the engine, then reports whether it
+    /// now answers. Called by the Docker card and by every run.
     func startDocker(completion: ((Bool) -> Void)? = nil) {
-        guard let engine = DockerEngine.detect() else {
-            dockerState = .noRuntime
-            dockerReady = false
-            completion?(false)
-            return
-        }
-        guard case .starting = dockerState else {
-            guard let command = engine.startCommand else {
-                dockerState = .failed("Could not find a way to start \(engine.name).")
-                completion?(false)
-                return
-            }
-            dockerState = .starting("Starting \(engine.name)…")
-            dockerReady = false
-            launchEngine(command)
-            waitForEngine(engine: engine, remaining: 90, completion: completion)
-            return
-        }
-    }
-
-    private func launchEngine(_ command: (executable: String, arguments: [String])) {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: command.executable)
-        process.arguments = command.arguments
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try? process.run()
-    }
-
-    private func waitForEngine(engine: DockerEngine, remaining: Int, completion: ((Bool) -> Void)?) {
+        guard !dockerState.isStarting else { return }
+        dockerState = .starting("Preparing the container engine…")
+        dockerReady = false
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
-            var attempts = remaining
-            while attempts > 0 {
-                if let version = QCIBStore.dockerVersion() {
-                    DispatchQueue.main.async {
-                        self.dockerState = .ready(version)
-                        self.dockerReady = true
-                        completion?(true)
-                    }
-                    return
-                }
-                attempts -= 1
-                if attempts % 5 == 0 {
-                    DispatchQueue.main.async {
-                        self.dockerState = .starting("Starting \(engine.name)… \(15 - attempts / 5)s")
-                    }
-                }
-                Thread.sleep(forTimeInterval: 1.0)
-            }
+            let version = self.ensureDockerEngine()
             DispatchQueue.main.async {
-                self.dockerState = .failed("\(engine.name) did not answer within 90 seconds. Open \(engine.name) once, finish its first-run setup, then press Retry.")
-                self.dockerReady = false
-                completion?(false)
+                if let version {
+                    self.dockerState = .ready(version)
+                    self.dockerReady = true
+                } else if case .ready = self.dockerState {
+                    self.dockerReady = true
+                } else if case .failed = self.dockerState {
+                    self.dockerReady = false
+                } else {
+                    self.dockerState = .failed("The container engine did not come up.")
+                    self.dockerReady = false
+                }
+                completion?(version != nil)
             }
         }
+    }
+}
+
+extension DockerState {
+    var isStarting: Bool {
+        if case .starting = self { return true }
+        return false
     }
 }

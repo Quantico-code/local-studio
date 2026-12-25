@@ -57,6 +57,11 @@ enum QCIBInstallState: Equatable {
         return false
     }
 
+    var isInstalling: Bool {
+        if case .installing = self { return true }
+        return false
+    }
+
     var label: String {
         switch self {
         case .checking: return "Checking for the qcib command…"
