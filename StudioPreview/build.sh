@@ -65,6 +65,11 @@ fi
 if [ -d Resources/Help ]; then
   cp -R Resources/Help "${BUNDLE}/Contents/Resources/"
 fi
+# The harder pilot-2 benchmark suite (task files + weights) ships with the app
+# and is overlaid on the installed qcib package on first use.
+if [ -d Resources/QCIB ]; then
+  cp -R Resources/QCIB "${BUNDLE}/Contents/Resources/"
+fi
 # Screenshots can carry Finder metadata; codesign refuses resource forks.
 xattr -cr "${BUNDLE}"
 codesign --force --sign - "${BUNDLE}" >/dev/null

@@ -162,6 +162,7 @@ extension QCIBStore {
 
     /// QCIB itself, installed into the app's own virtualenv when missing.
     func ensureRunner() -> String? {
+        applyBundledSuiteOverlay()
         if let path = qcibPath { return path }
         report("Preparing the benchmark…")
         DispatchQueue.main.async { self.install = .installing("Preparing the benchmark…") }

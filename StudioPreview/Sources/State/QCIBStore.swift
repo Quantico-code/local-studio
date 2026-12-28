@@ -65,6 +65,7 @@ final class QCIBStore: ObservableObject {
 
 
     func refresh() {
+        applyBundledSuiteOverlay()
         if let path = qcibPath {
             install = .ready(path)
         } else if case .installing = install {
@@ -73,6 +74,58 @@ final class QCIBStore: ObservableObject {
             install = .missing
         }
         checkDocker()
+    }
+
+    /// The harder pilot-2 task files and scoring weights ship inside the app.
+    /// They are overlaid on the installed qcib package once (before a run and
+    /// right after an install), so first-use provisioning and an existing
+    /// install both use the suite the app metadata describes.
+    func applyBundledSuiteOverlay() {
+        guard let bundled = Bundle.main.resourceURL?.appendingPathComponent("QCIB", isDirectory: true),
+              let package = installedPackageDir() else { return }
+        let manager = FileManager.default
+        let initFile = package.appendingPathComponent("__init__.py")
+        let current = (try? String(contentsOf: initFile, encoding: .utf8)) ?? ""
+        guard !current.contains("pilot-2") else { return }
+
+        for relative in ["runner.py", "scoring/weights.py"] {
+            let source = bundled.appendingPathComponent(relative)
+            let target = package.appendingPathComponent(relative)
+            guard manager.fileExists(atPath: source.path) else { continue }
+            try? manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if manager.fileExists(atPath: target.path) { try? manager.removeItem(at: target) }
+            try? manager.copyItem(at: source, to: target)
+        }
+        let assignmentsSource = bundled.appendingPathComponent("benchmark/assignments", isDirectory: true)
+        let assignmentsTarget = package.appendingPathComponent("benchmark/assignments", isDirectory: true)
+        if manager.fileExists(atPath: assignmentsSource.path) {
+            if manager.fileExists(atPath: assignmentsTarget.path) { try? manager.removeItem(at: assignmentsTarget) }
+            try? manager.createDirectory(at: assignmentsTarget.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? manager.copyItem(at: assignmentsSource, to: assignmentsTarget)
+        }
+        // Write the marker file last, so a copy interrupted midway retries later.
+        let initSource = bundled.appendingPathComponent("__init__.py")
+        if manager.fileExists(atPath: initSource.path) {
+            if manager.fileExists(atPath: initFile.path) { try? manager.removeItem(at: initFile) }
+            try? manager.copyItem(at: initSource, to: initFile)
+        }
+        if let enumerator = manager.enumerator(at: package, includingPropertiesForKeys: nil) {
+            for case let url as URL in enumerator where url.pathExtension == "pyc" {
+                try? manager.removeItem(at: url)
+            }
+        }
+    }
+
+    private func installedPackageDir() -> URL? {
+        let lib = root.appendingPathComponent("venv/lib", isDirectory: true)
+        guard let versions = try? FileManager.default.contentsOfDirectory(at: lib, includingPropertiesForKeys: nil) else {
+            return nil
+        }
+        for version in versions {
+            let package = version.appendingPathComponent("site-packages/qcib", isDirectory: true)
+            if FileManager.default.fileExists(atPath: package.path) { return package }
+        }
+        return nil
     }
 
     /// Refreshes the container engine's state (never starts it).
@@ -129,6 +182,7 @@ final class QCIBStore: ObservableObject {
         }
         let qcib = venv.path + "/bin/qcib"
         if manager.isExecutableFile(atPath: qcib) {
+            applyBundledSuiteOverlay()
             finishInstall(.ready(qcib))
             return qcib
         }

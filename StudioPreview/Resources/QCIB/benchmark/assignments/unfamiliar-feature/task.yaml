@@ -1,0 +1,38 @@
+assignment_id: unfamiliar-feature
+version: "2"
+difficulty: hard
+title: Filtered CSV export in ledgerkit
+description: |
+  You are given an existing Python project, ledgerkit — a small double-entry
+  style ledger with a JSON store and a command-line interface. The repository
+  is unfamiliar to you: investigate it before changing anything.
+
+  The maintainers have specified the next release's CSV export feature in the
+  repository README (section "CSV export specification (v0.2)"). That
+  specification is normative — read every rule before writing code.
+
+  In short, the release adds:
+  - Ledger.export_csv(path, start=None, end=None) writing a sorted, RFC 4180
+    CSV with a fixed header, two-decimal amounts and inclusive ISO date bounds;
+  - an `export` CLI subcommand with --out, --from and --to that uses the same
+    Ledger.export_csv code path and validates its date arguments;
+  - compatibility constraints on the public API, existing tests and
+    dependencies.
+
+  Requirements:
+  - Implement the feature exactly as the README specification states, including
+    its edge cases (stable tie ordering, CSV quoting, negative zero, empty
+    selections, invalid dates and missing parent directories).
+  - Existing behaviour must not change: the current test suite must keep
+    passing, and the public API (Ledger.add_entry, Ledger.balance,
+    Ledger.sorted_entries, storage.load, storage.save) must stay intact.
+  - Standard library only — do not add third-party dependencies.
+deliverables:
+  - Ledger.export_csv(path, start=None, end=None) matching the README contract
+  - an `export` CLI subcommand with --out, --from and --to sharing that method
+  - the existing test suite still passing
+permitted_tools: [read_file, write_file, run_command, finish]
+requires_terminal: false
+context_sensitive: false
+max_execution_time: 1800
+category_focus: [code_correctness, software_architecture, instruction_adherence, long_horizon_reliability]

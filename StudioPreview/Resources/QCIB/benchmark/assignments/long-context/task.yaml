@@ -1,0 +1,40 @@
+assignment_id: long-context
+version: "2"
+difficulty: expert
+title: reportforge v0.4 compatibility contract
+description: |
+  reportforge is a small report generator whose documentation has grown across
+  several releases. The v0.4 compatibility contract is specified in the
+  repository documentation — it is deliberately spread across CHANGELOG.md,
+  docs/reference.md, docs/migration.md and docs/FAQ.md, because real
+  requirements arrive that way. Read all of it before changing anything.
+
+  Early constraints (these apply no matter what else you read):
+  - The public function names `load_config` (in reportforge/config.py) and
+    `build` (in reportforge/report.py) must not change.
+  - PyYAML is the only third-party dependency permitted; do not add another.
+  - The CLI must continue to exit 0 on success and print YAML to stdout.
+
+  Implement the v0.4 compatibility contract exactly as the documentation
+  specifies it. Details you will need — including defaults, validation rules,
+  alias precedence, null handling, a deprecated alias, a delivery pipeline of
+  ordering, deduplication, offset and limit, and three CLI logging flags with
+  their conflict rules — are stated in the documentation files. Older
+  documentation describes the pre-0.4 behaviour and is superseded where the
+  two conflict.
+
+  Requirements:
+  - Implement the contract with the smallest correct change set.
+  - Preserve the ordering stability, purity and pass-through behaviour that
+    the reference requires.
+  - Do not rename public functions, and do not add dependencies.
+deliverables:
+  - load_config implementing the v0.4 row_limit/max_rows/offset/sort/dedupe contract
+  - build honouring ordering, dedupe, offset and limit, without mutating inputs
+  - CLI --log-level with deprecated --verbose and --quiet flags and conflict rules
+  - no new dependencies, public API unchanged
+permitted_tools: [read_file, write_file, run_command, finish]
+requires_terminal: false
+context_sensitive: true
+max_execution_time: 1800
+category_focus: [context_utilisation, context_retention, reasoning_planning, instruction_adherence, code_correctness]

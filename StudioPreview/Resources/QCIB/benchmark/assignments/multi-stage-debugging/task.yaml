@@ -1,0 +1,37 @@
+assignment_id: multi-stage-debugging
+version: "2"
+difficulty: hard
+title: Interacting defects in queueproc
+description: |
+  queueproc is a small task-queue processor. Users report several interacting
+  defects across retries, statistics, persistence and scheduling. The module
+  contracts are documented in README.md; that document is normative.
+
+  Reported symptoms:
+  1. "Retries are one short, and resuming a partly-attempted task can run too
+     many times or exceed its retry budget."
+  2. "The success rate counts queued tasks that were never attempted."
+  3. "Saved queues cannot be loaded back, and files written by older versions
+     fail to load."
+  4. "The scheduler picks failed tasks again and ignores priorities."
+
+  Requirements:
+  - Investigate each module, identify the cause, and fix every defect so the
+    implementation matches the documented contracts in README.md.
+  - Do not redesign the modules; make the smallest correct changes consistent
+    with the documented contracts.
+  - The public API (process, run_with_retries, success_rate, save, load,
+    next_task) must keep its current names and parameter names.
+  - The existing test suite must keep passing.
+  - Standard library only — do not add third-party dependencies.
+deliverables:
+  - run_with_retries honouring the documented retry budget, including resumes
+  - success_rate considering only attempted tasks
+  - load restoring saved tasks and applying defaults for legacy files
+  - next_task selecting only runnable tasks by priority and list order
+  - the existing test suite still passing
+permitted_tools: [read_file, write_file, run_command, finish]
+requires_terminal: false
+context_sensitive: false
+max_execution_time: 1800
+category_focus: [debugging, code_correctness, instruction_adherence, long_horizon_reliability]

@@ -6,8 +6,8 @@ struct MessageBubble: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            if message.role == .user { Spacer(minLength: 40) }
-            VStack(alignment: .leading, spacing: 6) {
+            if message.role == .user { Spacer(minLength: 48) }
+            VStack(alignment: .leading, spacing: 8) {
                 if !message.reasoning.isEmpty {
                     DisclosureGroup("Thinking") {
                         Text(message.reasoning)
@@ -41,22 +41,13 @@ struct MessageBubble: View {
                     .foregroundStyle(theme.textTertiary)
                 }
             }
-            .padding(.horizontal, 13)
-            .padding(.vertical, 10)
+            .padding(.horizontal, message.role == .user ? 14 : 0)
+            .padding(.vertical, message.role == .user ? 10 : 0)
             .background(
-                message.role == .user ? theme.selectedBackground : theme.cardBackground,
-                in: RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
+                message.role == .user ? theme.selectedBackground : Color.clear,
+                in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.corners.card, style: .continuous)
-                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
-            )
-            .shadow(
-                color: message.role == .assistant ? theme.chromeGlow : .clear,
-                radius: 14,
-                y: 4
-            )
-            if message.role == .assistant { Spacer(minLength: 40) }
+            if message.role == .assistant { Spacer(minLength: 48) }
         }
     }
 

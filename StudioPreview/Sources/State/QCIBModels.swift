@@ -1,25 +1,74 @@
 import Foundation
 
-/// The pilot suite's three assignments, as published in QCIB v0.1.1. Ids and
-/// difficulties come from the benchmark's own task files; anything the suite
-/// gains later falls back to its id.
+/// The pilot suite's assignments, as published in QCIB pilot-2. Ids, titles,
+/// difficulties, focus areas and criterion weights mirror each assignment's
+/// own task.yaml and rubric.yaml; anything the suite gains later falls back
+/// to its id.
 enum QCIBSuite {
+    struct Criterion {
+        let name, category: String
+        let weight: Double
+    }
+
     struct Entry {
         let id, title, difficulty, focus: String
+        let criteria: [Criterion]
+
+        /// The rubric weights line, for tooltips and parity with QCIB's rubric.
+        var weights: String {
+            criteria
+                .map { "\(Int(($0.weight * 100).rounded()))% \($0.name)" }
+                .joined(separator: " · ")
+        }
     }
 
     static let pilot: [Entry] = [
-        Entry(id: "unfamiliar-feature", title: "CSV export in ledgerkit",
-              difficulty: "Medium", focus: "Code correctness · long-horizon reliability"),
-        Entry(id: "multi-stage-debugging", title: "Three defects in queueproc",
-              difficulty: "Medium", focus: "Debugging · code correctness"),
-        Entry(id: "long-context", title: "v0.4 contract in reportforge",
-              difficulty: "Hard", focus: "Context · instruction adherence")
+        Entry(id: "unfamiliar-feature", title: "Filtered CSV export in ledgerkit",
+              difficulty: "Hard",
+              focus: "Code correctness · software architecture · instruction adherence · long-horizon reliability",
+              criteria: [
+                Criterion(name: "CLI export end-to-end", category: "code_correctness", weight: 0.35),
+                Criterion(name: "Ledger.export_csv method", category: "code_correctness", weight: 0.30),
+                Criterion(name: "Shared export code path", category: "software_architecture", weight: 0.10),
+                Criterion(name: "Existing behaviour preserved", category: "long_horizon_reliability", weight: 0.15),
+                Criterion(name: "Constraints and public API", category: "instruction_adherence", weight: 0.10)
+              ]),
+        Entry(id: "multi-stage-debugging", title: "Interacting defects in queueproc",
+              difficulty: "Hard",
+              focus: "Debugging · code correctness · instruction adherence · long-horizon reliability",
+              criteria: [
+                Criterion(name: "Retry budget contract", category: "debugging", weight: 0.25),
+                Criterion(name: "Success rate definition", category: "debugging", weight: 0.15),
+                Criterion(name: "Scheduler eligibility and priority", category: "debugging", weight: 0.20),
+                Criterion(name: "Persistence and legacy defaults", category: "code_correctness", weight: 0.15),
+                Criterion(name: "Existing behaviour and API", category: "long_horizon_reliability", weight: 0.15),
+                Criterion(name: "Standard library constraints", category: "instruction_adherence", weight: 0.10)
+              ]),
+        Entry(id: "long-context", title: "reportforge v0.4 compatibility contract",
+              difficulty: "Expert",
+              focus: "Context utilisation · context retention · reasoning planning · instruction adherence · code correctness",
+              criteria: [
+                Criterion(name: "row_limit contract", category: "context_utilisation", weight: 0.25),
+                Criterion(name: "Sort contract and stable ordering", category: "context_retention", weight: 0.20),
+                Criterion(name: "Delivery pipeline", category: "reasoning_planning", weight: 0.15),
+                Criterion(name: "CLI logging flags", category: "instruction_adherence", weight: 0.20),
+                Criterion(name: "Public API and build behaviour", category: "code_correctness", weight: 0.20)
+              ]),
+        Entry(id: "incremental-build", title: "Incremental build planner in minibuild",
+              difficulty: "Hard",
+              focus: "Reasoning planning · software architecture · agentic autonomy · code correctness · instruction adherence",
+              criteria: [
+                Criterion(name: "Deterministic planning", category: "reasoning_planning", weight: 0.20),
+                Criterion(name: "Cache semantics", category: "code_correctness", weight: 0.30),
+                Criterion(name: "Runner execution and failures", category: "agentic_autonomy", weight: 0.20),
+                Criterion(name: "Module contracts and CLI delegation", category: "software_architecture", weight: 0.15),
+                Criterion(name: "Constraints and CLI contract", category: "instruction_adherence", weight: 0.15)
+              ])
     ]
 
     static func entry(_ id: String) -> Entry {
         pilot.first { $0.id == id }
-            ?? Entry(id: id, title: id, difficulty: "—", focus: "—")
+            ?? Entry(id: id, title: id, difficulty: "—", focus: "—", criteria: [])
     }
 }
 
@@ -82,6 +131,8 @@ struct QCIBAssignment: Identifiable, Equatable {
 
     var title: String { QCIBSuite.entry(id).title }
     var difficulty: String { QCIBSuite.entry(id).difficulty }
+    var focus: String { QCIBSuite.entry(id).focus }
+    var weights: String { QCIBSuite.entry(id).weights }
 
     var isFinished: Bool { status == "completed" || status == "failed" }
 }

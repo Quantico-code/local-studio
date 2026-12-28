@@ -1,0 +1,27 @@
+assignment_id: incremental-build
+criteria:
+  - name: Deterministic dependency planning and graph validation
+    category: reasoning_planning
+    weight: 0.2
+    hidden_test: test_planning.py
+    description: plan_targets orders dependencies first with the documented tie-break and raises BuildError for invalid graphs.
+  - name: Content-addressed cache semantics and output verification
+    category: code_correctness
+    weight: 0.3
+    hidden_test: test_cache_semantics.py
+    description: Keys depend on command, source contents and dependency keys; hits require matching output hashes; corrupt caches recover.
+  - name: Runner execution, failure handling and shell integration
+    category: agentic_autonomy
+    weight: 0.2
+    hidden_test: test_runner_failures.py
+    description: run_build stops on failure, handles missing outputs, injects execution and runs shell commands in the root.
+  - name: Module contracts, spec validation and CLI delegation
+    category: software_architecture
+    weight: 0.15
+    hidden_test: test_module_contract.py
+    description: Documented public API, load_spec validation, no upward imports and CLI delegating through runner.run_build.
+  - name: Constraints and CLI contract
+    category: instruction_adherence
+    weight: 0.15
+    hidden_test: test_constraints.py
+    description: Standard library only, JSON summary keys and exit codes 0/1/2.

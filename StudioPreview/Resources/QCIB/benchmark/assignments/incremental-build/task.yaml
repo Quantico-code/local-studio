@@ -1,0 +1,41 @@
+assignment_id: incremental-build
+version: "1"
+difficulty: hard
+title: Incremental build planner in minibuild
+description: |
+  minibuild is a small build tool whose starter implementation runs every
+  target on every build. Implement the incremental build contract in
+  docs/spec.md — that document is normative and covers spec parsing, planning,
+  caching, execution, CLI behaviour and module boundaries.
+
+  Summary of what is required:
+  - plan_targets must produce a deterministic dependency-first order
+    (earliest input position among eligible targets) and raise BuildError for
+    duplicate names, unknown dependencies and cycles.
+  - A content-addressed cache: a target's key depends on its command, its
+    source contents and its dependency keys (never on timestamps); cached
+    targets are skipped only when their outputs still exist with matching
+    content hashes; failed targets are not cached; corrupt cache files recover
+    as an empty cache.
+  - run_build must stop at the first failure, honour injected execute
+    callables and return the exact JSON-serialisable summary dict.
+  - The CLI must delegate to runner.run_build through the module, print that
+    summary as JSON and use exit codes 0 (success), 1 (target failed) and 2
+    (spec or planning error).
+  - Keep the documented module layout and public API.
+
+  Requirements:
+  - Implement the contract exactly as docs/spec.md states.
+  - The existing test suite must keep passing.
+  - Standard library only — do not add third-party dependencies.
+deliverables:
+  - plan_targets with deterministic ordering and BuildError validation
+  - compute_key and a persistent JSON cache with output verification
+  - run_build with failure handling, injected execution and summary dict
+  - CLI --spec/--cache/--root with JSON output and exit codes 0/1/2
+  - the existing test suite still passing
+permitted_tools: [read_file, write_file, run_command, finish]
+requires_terminal: false
+context_sensitive: false
+max_execution_time: 1800
+category_focus: [reasoning_planning, code_correctness, agentic_autonomy, software_architecture, instruction_adherence]

@@ -64,7 +64,7 @@ struct QCIBReportCard: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(category.name), \(Int(category.score)) out of 100, \(Int(category.weight)) percent weight")
                 }
-                Text("The pilot covers six of QCIB's ten categories. The overall is the weighted mean of the categories that have scores.")
+                Text("The pilot suite covers nine of QCIB's ten categories. The overall is the weighted mean of the categories that have scores.")
                     .font(theme.fonts.caption)
                     .foregroundStyle(theme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)

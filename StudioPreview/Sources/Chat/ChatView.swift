@@ -14,44 +14,46 @@ struct ChatView: View {
         "Rune 1",
         "Paragraph-Novel"
     ]
+    /// One reading measure shared by the header, transcript and composer.
+    private let contentWidth: CGFloat = 760
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider().overlay(theme.hairline)
             messageArea
-            Divider().overlay(theme.hairline)
             composer
         }
         .background(theme.contentBackground)
         .onAppear { harness.start() }
     }
 
+    // MARK: - Header
+
     private var header: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(store.currentTitle)
-                    .font(theme.fonts.pageTitle)
-                    .foregroundStyle(theme.textPrimary)
-                    .lineLimit(1)
-                Text(harness.summaryLine)
-                    .font(theme.fonts.caption)
-                    .foregroundStyle(theme.textTertiary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
+        HStack(spacing: 14) {
+            Text(store.currentTitle)
+                .font(theme.fonts.sectionTitle)
+                .foregroundStyle(theme.textPrimary)
+                .lineLimit(1)
+            Spacer(minLength: 12)
             harnessMenu
             modelMenu
             Button {
                 store.newChat()
             } label: {
                 Image(systemName: "square.and.pencil")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(theme.textSecondary)
+                    .frame(width: 26, height: 26)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .help("New chat")
         }
-        .padding(.horizontal, theme.spacing.lg)
-        .padding(.vertical, theme.spacing.md)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 14)
+        .frame(maxWidth: contentWidth)
+        .frame(maxWidth: .infinity)
     }
 
     private var harnessMenu: some View {
@@ -74,11 +76,12 @@ struct ChatView: View {
             HStack(spacing: 5) {
                 Circle()
                     .fill(harness.isSample ? theme.warning : (harness.activeReady ? theme.positive : theme.critical))
-                    .frame(width: 5, height: 5)
+                    .frame(width: 6, height: 6)
                 Text(harness.isSample ? "Sample" : harness.activeName)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(theme.textTertiary)
             }
             .font(theme.fonts.captionMedium)
             .foregroundStyle(theme.textSecondary)
@@ -139,7 +142,8 @@ struct ChatView: View {
                 Text(harness.isSample ? store.modelName : harness.activeModel)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(theme.textTertiary)
             }
             .font(theme.fonts.captionMedium)
             .foregroundStyle(theme.textSecondary)
@@ -148,44 +152,51 @@ struct ChatView: View {
         .fixedSize()
     }
 
+    // MARK: - Transcript and empty state
+
     private var messageArea: some View {
+        Group {
+            if store.messages.isEmpty {
+                emptyState
+            } else {
+                transcript
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                if store.messages.isEmpty {
-                    emptyState
-                } else {
-                    LazyVStack(alignment: .leading, spacing: theme.spacing.lg) {
-                        ForEach(store.messages) { message in
-                            MessageBubble(message: message)
-                                .id(message.id)
-                                .transition(
-                                    .offset(y: 10 + 8 * theme.character.energy)
-                                        .combined(with: .opacity)
-                                )
-                        }
-                        if store.isStreaming {
-                            HStack(spacing: 8) {
-                                ProgressView()
-                                    .controlSize(.small)
-                                Text(store.phase.title)
-                                    .font(theme.fonts.caption)
-                                    .foregroundStyle(theme.textTertiary)
-                            }
-                            .padding(.leading, 4)
-                            .id("phase")
-                        }
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    ForEach(store.messages) { message in
+                        MessageBubble(message: message)
+                            .id(message.id)
+                            .transition(
+                                .offset(y: 8 + 6 * theme.character.energy)
+                                    .combined(with: .opacity)
+                            )
                     }
-                    .padding(theme.spacing.lg)
-                    .frame(maxWidth: 820, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    if store.isStreaming {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text(store.phase.title)
+                                .font(theme.fonts.caption)
+                                .foregroundStyle(theme.textTertiary)
+                        }
+                        .padding(.leading, 2)
+                        .id("phase")
+                    }
                 }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 18)
+                .frame(maxWidth: contentWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
             .onChange(of: store.messages.count) { _ in scrollToBottom(proxy) }
             .onChange(of: store.messages.last?.content ?? "") { _ in scrollToBottom(proxy) }
             .onChange(of: store.isStreaming) { _ in scrollToBottom(proxy) }
-        }
-        .background {
-            AmbientBackdrop(theme: theme)
         }
         .animation(theme.entranceAnimation(reduceMotion: reduceMotion), value: store.messages.count)
     }
@@ -201,28 +212,25 @@ struct ChatView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: theme.spacing.md) {
-            Spacer(minLength: 28)
-            VStack(spacing: theme.spacing.xs) {
+        VStack(spacing: 26) {
+            VStack(spacing: 8) {
                 Text("What are we making?")
                     .font(theme.fonts.greeting)
                     .foregroundStyle(theme.textPrimary)
-                Text("Get a model in the Model Shop, then pick its engine. Local routes never leave this Mac.")
+                Text("Chat with a local model. Nothing leaves this Mac.")
                     .font(theme.fonts.body)
                     .foregroundStyle(theme.textSecondary)
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 promptChip("Explain this error")
                 promptChip("Draft a README")
                 promptChip("Plan a small app")
             }
-
-            themeCard
-            Spacer(minLength: 28)
         }
-        .padding(.horizontal, theme.spacing.xl)
-        .frame(maxWidth: .infinity, minHeight: 380)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func promptChip(_ text: String) -> some View {
@@ -230,55 +238,24 @@ struct ChatView: View {
             store.draft = text
         } label: {
             Text(text)
-                .font(theme.fonts.captionMedium)
+                .font(theme.fonts.bodyMedium)
                 .foregroundStyle(theme.textSecondary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(
-                    theme.cardBackground,
-                    in: Capsule()
-                )
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(theme.cardBackground, in: Capsule())
                 .overlay(Capsule().strokeBorder(theme.chromeBorder, lineWidth: 1))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
 
-    private var themeCard: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "paintpalette.fill")
-                .font(.system(size: 15))
-                .foregroundStyle(theme.accent)
-                .shadow(color: theme.chromeGlow, radius: 8)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(store.themeMode.title) · \(store.theme.isLit ? "lit" : "still") palette")
-                    .font(theme.fonts.captionMedium)
-                    .foregroundStyle(theme.textPrimary)
-                Text(store.themeMode.subtitle)
-                    .font(theme.fonts.caption)
-                    .foregroundStyle(theme.textTertiary)
-            }
-            Spacer(minLength: 8)
-            Text("⌘T for the theme menu")
-                .font(theme.fonts.caption)
-                .foregroundStyle(theme.textTertiary)
-        }
-        .padding(10)
-        .frame(maxWidth: 440)
-        .background(
-            theme.cardBackground.opacity(0.75),
-            in: RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                .strokeBorder(theme.chromeBorder, lineWidth: 1)
-        )
-    }
+    // MARK: - Composer
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 if store.draft.isEmpty {
-                    Text("Message \(harness.isSample ? store.modelName : harness.activeModel)")
+                    Text(store.selectedMode.placeholder)
                         .font(theme.fonts.body)
                         .foregroundStyle(theme.textTertiary)
                         .padding(ComposerMetrics.placeholderPadding)
@@ -288,46 +265,47 @@ struct ChatView: View {
                     .frame(height: composerHeight)
             }
             .padding(ComposerMetrics.outerPadding)
-            .background(theme.fieldBackground.opacity(0.85))
-            .clipShape(RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.corners.control, style: .continuous)
-                    .strokeBorder(theme.chromeBorder, lineWidth: 1)
-            )
-            .shadow(color: theme.chromeGlow, radius: 12)
 
-            HStack(spacing: 6) {
+            HStack(spacing: 2) {
                 ForEach(ChatMode.allCases) { mode in
                     modePill(mode)
                 }
                 Spacer(minLength: 8)
-                Text("⌘↩ to send")
-                    .font(theme.fonts.caption)
-                    .foregroundStyle(theme.textTertiary)
                 if store.isStreaming {
                     Button("Stop") { store.stop() }
-                        .buttonStyle(.bordered)
-                        .tint(theme.critical)
+                        .buttonStyle(.plain)
+                        .font(theme.fonts.captionMedium)
+                        .foregroundStyle(theme.critical)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
                 } else {
                     Button {
                         store.send()
                     } label: {
                         Image(systemName: "arrow.up.circle.fill")
-                            .font(.system(size: 22))
-                            .shadow(color: theme.chromeGlow, radius: 8)
+                            .font(.system(size: 24))
+                            .foregroundStyle(store.canSend ? theme.accent : theme.textTertiary)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(store.canSend ? theme.accent : theme.textTertiary)
                     .disabled(!store.canSend)
                     .keyboardShortcut(.return, modifiers: [.command])
-                    .help("Send")
+                    .help("Send (⌘↩)")
                 }
             }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
         }
-        .padding(theme.spacing.lg)
-        .frame(maxWidth: 820)
-        .frame(maxWidth: .infinity, alignment: .center)
-        .background(theme.background.opacity(0.55))
+        .background(theme.fieldBackground)
+        .clipShape(RoundedRectangle(cornerRadius: theme.corners.composer, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: theme.corners.composer, style: .continuous)
+                .strokeBorder(theme.chromeBorder, lineWidth: 1)
+        )
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 18)
+        .frame(maxWidth: contentWidth)
+        .frame(maxWidth: .infinity)
     }
 
     private func modePill(_ mode: ChatMode) -> some View {
@@ -335,16 +313,15 @@ struct ChatView: View {
         return Button {
             store.selectedMode = mode
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Image(systemName: mode.systemImage)
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(Brand.accent(for: mode))
+                    .font(.system(size: 10, weight: .medium))
                 Text(mode.title)
                     .font(theme.fonts.captionMedium)
-                    .foregroundStyle(selected ? theme.textPrimary : theme.textTertiary)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .foregroundStyle(selected ? theme.textPrimary : theme.textTertiary)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
             .background(selected ? theme.selectedBackground : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)

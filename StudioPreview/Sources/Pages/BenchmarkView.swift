@@ -51,7 +51,7 @@ struct BenchmarkView: View {
                 Text("QCIB Benchmark")
                     .font(.system(size: 27, weight: .semibold))
                     .foregroundStyle(theme.textPrimary)
-                ShopBadge(text: "v0.1.1 pilot", tint: Brand.cyan)
+                ShopBadge(text: "v0.1.1 · pilot-2", tint: Brand.cyan)
             }
             Text("Quanti Code Intelligence Benchmark. A real repository task, hidden tests and a weighted score — run locally on a model installed in this studio. No leaderboard exists for the pilot, and a pilot score is not a definitive ranking.")
                 .font(theme.fonts.body)
@@ -176,12 +176,16 @@ struct BenchmarkView: View {
                                 .font(.system(size: 12, weight: .medium, design: .monospaced))
                                 .foregroundStyle(theme.textPrimary)
                             ShopBadge(text: item.difficulty,
-                                      tint: item.difficulty == "Hard" ? theme.warning : Brand.cyan)
+                                      tint: difficultyTint(item.difficulty))
                             if item.repetition > 1 { ShopBadge(text: "rep \(item.repetition)") }
                         }
                         Text(item.title)
                             .font(theme.fonts.caption)
                             .foregroundStyle(theme.textSecondary)
+                            .lineLimit(1)
+                        Text(item.focus)
+                            .font(theme.fonts.caption)
+                            .foregroundStyle(theme.textTertiary)
                             .lineLimit(1)
                         if let error = item.error, !error.isEmpty {
                             Text(error)
@@ -205,10 +209,19 @@ struct BenchmarkView: View {
                             .foregroundStyle(statusColor(item.status))
                     }
                 }
+                .help(item.weights.isEmpty ? item.title : "Rubric weights · \(item.weights)")
                 if item.id != qcib.assignments.last?.id {
                     Divider().overlay(theme.hairline)
                 }
             }
+        }
+    }
+
+    private func difficultyTint(_ difficulty: String) -> Color {
+        switch difficulty {
+        case "Expert": return theme.critical
+        case "Hard": return theme.warning
+        default: return Brand.cyan
         }
     }
 

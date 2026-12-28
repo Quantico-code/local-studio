@@ -1,0 +1,27 @@
+assignment_id: long-context
+criteria:
+  - name: v0.4 row_limit contract (default, alias precedence, validation)
+    category: context_utilisation
+    weight: 0.25
+    hidden_test: test_row_limit.py
+    description: Requires facts buried in the documentation about defaults, null handling, alias precedence and validation.
+  - name: v0.4 sort contract and stable ordering
+    category: context_retention
+    weight: 0.2
+    hidden_test: test_sort_and_order.py
+    description: Requires the changed default, legacy boolean mapping, validation and stable ordering.
+  - name: Delivery pipeline (order, dedupe, offset, limit)
+    category: reasoning_planning
+    weight: 0.15
+    hidden_test: test_pipeline.py
+    description: Requires composing the documented pipeline in the exact order with correct edge behaviour.
+  - name: CLI logging flags and conflict rules
+    category: instruction_adherence
+    weight: 0.2
+    hidden_test: test_log_level.py
+    description: --log-level values, deprecated --verbose and --quiet notices, and exit-2 conflicts exactly as documented.
+  - name: Public API, purity and build behaviour
+    category: code_correctness
+    weight: 0.2
+    hidden_test: test_build_contract.py
+    description: load_config keys, defaults in build, non-mutation, pass-through and CLI YAML output.

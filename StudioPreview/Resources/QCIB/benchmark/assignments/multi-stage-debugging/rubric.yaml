@@ -1,0 +1,32 @@
+assignment_id: multi-stage-debugging
+criteria:
+  - name: Retry budget contract honoured (lifetime total, resumes)
+    category: debugging
+    weight: 0.25
+    hidden_test: test_retries.py
+    description: The retry loop honours 1 + max_retries across the task's lifetime, including resumed and exhausted tasks.
+  - name: Success rate considers only attempted tasks
+    category: debugging
+    weight: 0.15
+    hidden_test: test_success_rate.py
+    description: The numerator and denominator both exclude never-attempted tasks and round correctly.
+  - name: Scheduler eligibility and priority
+    category: debugging
+    weight: 0.2
+    hidden_test: test_scheduler.py
+    description: next_task skips terminal tasks, prefers higher priority and keeps stable order on ties.
+  - name: Persistence round-trip and legacy defaults
+    category: code_correctness
+    weight: 0.15
+    hidden_test: test_persistence.py
+    description: load restores everything save wrote and applies defaults for files from older versions.
+  - name: Existing behaviour and public API preserved
+    category: long_horizon_reliability
+    weight: 0.15
+    hidden_test: test_existing_suite.py
+    description: The original test suite still passes and public function signatures are unchanged.
+  - name: Standard library constraints
+    category: instruction_adherence
+    weight: 0.1
+    hidden_test: test_constraints.py
+    description: No third-party dependencies are added.

@@ -1,0 +1,10 @@
+[project]
+name = "minibuild"
+version = "0.1.0"
+description = "Small build tool with a dependency planner"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

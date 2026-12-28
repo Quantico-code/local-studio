@@ -1,0 +1,27 @@
+assignment_id: unfamiliar-feature
+criteria:
+  - name: CLI export end-to-end (sorting, bounds, errors)
+    category: code_correctness
+    weight: 0.35
+    hidden_test: test_export_cli.py
+    description: End-to-end CLI check of CSV output, inclusive date bounds, argument errors and output paths.
+  - name: Ledger.export_csv method contract
+    category: code_correctness
+    weight: 0.3
+    hidden_test: test_export_method.py
+    description: Sorting stability, RFC 4180 quoting, two-decimal and negative-zero formatting, bounds validation and purity.
+  - name: CLI shares the Ledger.export_csv code path
+    category: software_architecture
+    weight: 0.1
+    hidden_test: test_architecture.py
+    description: The CLI delegates to the Ledger method instead of duplicating export logic.
+  - name: Existing behaviour preserved
+    category: long_horizon_reliability
+    weight: 0.15
+    hidden_test: test_existing_suite.py
+    description: The original test suite still passes unchanged after the feature lands.
+  - name: Constraints and public API preserved
+    category: instruction_adherence
+    weight: 0.1
+    hidden_test: test_constraints.py
+    description: Standard library only and the documented public signatures stay intact.
